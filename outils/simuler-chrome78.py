@@ -53,7 +53,7 @@ def convertir(src):
     def traite(texte, dans_media=''):
         res = []
         for selecteur, bloc in regles(texte):
-            s = selecteur.strip()
+            s = re.sub(r'/\*.*?\*/', '', selecteur, flags=re.S).strip()   # un commentaire devant @media masquait la règle
             if s.startswith('@media') or s.startswith('@supports'):
                 res.append(s + '{' + traite(bloc, s) + '}')
                 continue

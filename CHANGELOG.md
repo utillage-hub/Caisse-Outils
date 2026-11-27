@@ -1,5 +1,15 @@
 # Historique
 
+## v1.20
+- Nouvel onglet **Bennes** : bennes ampliroll et multibennes, du caisson de 4 m³ posé par un 3,5 t à la benne de 30 m³. Pour chacune, un dessin coté en perspective avec une silhouette de 1,75 m pour l'échelle, les dimensions, le volume annoncé, la charge utile et ce qu'on a le droit d'y mettre. Comparatif, règles d'accès et de permis, et les trois façons de poser une benne.
+- **Matériaux et foisonnement** dans le même onglet : masses volumiques en place et une fois foisonnées, coefficients de gonflement, et un calcul qui part du volume en place pour donner la masse, le volume foisonné et le nombre de rotations — en disant si c'est le volume ou la masse qui limite.
+- **Informatique** s'étoffe : câblage RJ45 (brochage T568A/B en couleurs, catégories, blindage, PoE, les six erreurs qui font tomber un lien), fibre optique (types, connecteurs, pertes, budget optique), Wi-Fi (normes, bandes, canaux 1/6/11, puissances autorisées), LoRa et Meshtastic, adressage IP avec un calculateur de masque et une marche à suivre de dépannage.
+- **Icônes de menu déplaçables** : appui long puis glisser, dans Usinage comme dans Informatique. L'ordre est mémorisé, comme pour les onglets du haut.
+- **Calculatrice** : le calcul en cours et son résultat sont plus gros et collés à l'historique. Nouvelle touche à côté de Copier pour envoyer le résultat dans Pourcentage. Sur tablette et grand écran, le clavier garde une largeur de téléphone et se pose en bas : tout le haut revient aux calculs.
+- **Pourcentage** : effacer la différence ne vide plus la valeur de départ. La case effacée laisse en place la valeur saisie la plus utile, et c'est le départ qui est gardé en priorité.
+- **Transfert de fichiers** : parcours ramené à trois étapes, une seule action visible, le reste replié. Nouvelle vérification point par point qui dit ce qui manque (pont Android, adresse Wi-Fi, port, page navigateur, dossier, droit de dépôt) au lieu d'un simple « indisponible ».
+- Outil de simulation Chrome 78 corrigé : un commentaire placé devant un `@media` lui faisait avaler les règles suivantes, et l'audit d'affichage mentait.
+
 ## v1.19
 - **Code QR** dans Transfert de fichiers : on scanne, la page de partage s'ouvre dans le navigateur d'en face. Encodeur écrit à la main (mode octet, correction M, versions 1 à 10), vérifié en décodant 68 codes avec OpenCV, dont celui affiché par l'application elle-même.
 - **Page de partage par navigateur** : à côté du serveur FTP, l'appli sert une page unique sur le port suivant. On y dépose des fichiers et on récupère ceux du téléphone, depuis n'importe quel appareil, sans rien installer. Essayée hors Android : envoi de 4 Mo, noms accentués, téléchargement, sortie du dossier refusée.

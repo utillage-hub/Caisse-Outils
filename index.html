@@ -1040,6 +1040,121 @@ main[data-tool="calc"]{padding-bottom:12px}
 @media (max-width:360px){.ccf input{font-size:1rem}.ccin{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.ccres{box-shadow:none}}
 
+/* ===== v1.20 : calculatrice lisible, clavier de taille raisonnable sur tablette ===== */
+/* Le calcul en cours et son résultat sont ce qu'on regarde : on les grossit et on les
+   rapproche de l'historique, pour que l'œil passe de l'un à l'autre sans sauter. */
+.cx{gap:4px}
+.cx .histw{margin-bottom:0}
+.cdisp{font-size:1.95rem;min-height:3rem;padding:2px 2px}
+.prev{font:600 1.45rem var(--num);color:var(--fg);min-height:1.5em;padding-right:2px}
+.prev.err{font:500 .95rem var(--num);color:var(--bad)}
+.cline{padding:2px 2px 3px}
+/* Tablette et grand écran : le clavier garde une largeur de téléphone, posé en bas,
+   et toute la hauteur restante va aux calculs. */
+.cx.large .keys,.cx.large .crow{max-width:430px;width:100%;margin-left:auto;margin-right:auto}
+.cx.large .keys{padding:3px;margin-left:auto;margin-right:auto}
+.cx.large.land .keys,.cx.large.land .crow{margin-right:0}
+.cx.large.land.side-r .keys,.cx.large.land.side-r .crow{margin-left:0;margin-right:auto}
+.cx.large .cdisp{font-size:2.2rem}
+.cx.large .hist{font-size:1.02rem}
+/* Envoi du résultat vers Pourcentage */
+.ck.cpct svg{width:17px;height:17px;display:block}
+
+/* Icônes de menu déplaçables : appui long puis glisser */
+.usit.dragging{opacity:.55;transform:scale(1.05);border-color:var(--red);box-shadow:0 6px 18px rgba(0,0,0,.22);z-index:2}
+.usig.reorder{touch-action:none}
+.usig.reorder .usit:not(.dragging){opacity:.75}
+.usig.reorder .usit{transition:transform .15s ease}
+.usiaide{margin:0 0 2px;font:400 .76rem var(--body);color:var(--muted)}
+
+/* ===== Bennes et camions bennes ===== */
+.bnchips{margin-bottom:10px}
+.bncls{margin-bottom:10px}
+.bndesc{margin:0 0 8px;font-size:.95rem;line-height:1.5}
+.bncode{font:500 .74rem var(--num);color:var(--muted);background:var(--chip);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.bnsvg{display:block;width:100%;max-width:520px;height:auto;margin:4px auto 10px}
+.bnsol{stroke:var(--line);stroke-width:1.5}
+.bnf{fill:var(--chip);stroke:var(--fg);stroke-width:1.4;stroke-linejoin:round}
+.bnt{fill:var(--field);stroke:var(--fg);stroke-width:1.2;stroke-linejoin:round}
+.bns{fill:var(--line);stroke:var(--fg);stroke-width:1.2;stroke-linejoin:round;opacity:.9}
+.bng{fill:var(--fg);stroke:none}
+.bnh{fill:none;stroke:var(--red);stroke-width:2;stroke-linecap:round}
+.bnch{fill:none;stroke:var(--red);stroke-width:1.3}
+.bnch2{fill:var(--muted)}
+.bnp{fill:var(--muted);stroke:none;opacity:.75}
+.bnlisse{fill:none;stroke:var(--fg);stroke-width:1.1;stroke-linejoin:round}
+.bnlong{fill:var(--muted);opacity:.8}
+.bngi{fill:var(--card)}
+.bnpost{stroke:var(--red);stroke-width:2.2;stroke-linecap:round;fill:none}
+.bnhk{stroke:var(--red);stroke-width:2.2;fill:none;stroke-linecap:round}
+.bnhkd{fill:var(--red)}
+.bnporte{stroke:var(--fg);stroke-width:1.4}
+.bnbarre{stroke:var(--fg);stroke-width:1;opacity:.7}
+.bncr{fill:var(--red)}
+.bncab{fill:var(--field);stroke:var(--fg);stroke-width:1.2;stroke-linejoin:round}
+.bnvit{fill:var(--line);stroke:none}
+.bndim{stroke:var(--red);stroke-width:1}
+.bnext{stroke:var(--line);stroke-width:1}
+.bndimt{font:500 8.5px var(--num);fill:var(--muted)}
+.bnlab{font:500 8.5px var(--body);fill:var(--muted)}
+.bnrib{stroke:var(--muted);stroke-width:.7;opacity:.45}
+.bnkpi{margin-top:2px}
+.bnatt{margin:10px 0}
+.ccwarn.ok{background:var(--chip);border-color:var(--line);color:var(--fg)}
+.ccvide{margin:0;padding:10px;color:var(--muted);font-size:.9rem}
+.ccres .ccr.fort strong{font-size:1.25rem}
+.bmfam{margin:14px 0 6px;font:600 .74rem var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--red)}
+.bmtbl table{font-size:.86rem}
+.bmtbl td,.bmtbl th{text-align:right}
+.bmtbl td:first-child,.bmtbl th:first-child{text-align:left}
+.bmtbl td{font-variant-numeric:tabular-nums}
+.bmapp{color:var(--muted);font-size:.9em}
+#bmCard select{width:100%;min-height:42px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--fg);font:500 .95rem var(--body);padding:0 8px;box-sizing:border-box}
+@media (max-width:420px){.bnsvg{margin-bottom:6px}.bndimt{font-size:9.5px}.bnlab{font-size:9px}}
+
+/* Brochage RJ45 */
+.rjsvg{display:block;width:100%;max-width:420px;height:auto;margin:10px auto 0}
+.rjbody{fill:var(--field);stroke:var(--fg);stroke-width:1.3}
+.rjclip{fill:var(--field);stroke:var(--fg);stroke-width:1.3}
+.rjnum{font:600 9px var(--num);fill:var(--muted)}
+.rjcode{font:600 10px var(--num);fill:var(--red)}
+.rjtbl table{font-size:.88rem}
+.rjtbl .rjb{font:600 .9rem var(--num);text-align:center;width:3.2em}
+.rjp{display:inline-block;width:15px;height:15px;border-radius:3px;border:1px solid rgba(0,0,0,.25);
+  margin-right:7px;vertical-align:-3px;position:relative;overflow:hidden}
+.rjp i{position:absolute;left:0;right:0;top:4px;height:3px;display:block}
+.nettbl table{font-size:.86rem}
+.nettbl td,.nettbl th{vertical-align:top}
+.nettbl td:first-child{white-space:nowrap}
+.rjtbl td:first-child{white-space:normal}
+/* Canaux Wi-Fi */
+.wfsvg{display:block;width:100%;max-width:420px;height:auto;margin:10px auto 2px}
+.wfax{stroke:var(--line);stroke-width:1.2}
+.wfk{stroke:var(--line);stroke-width:1}
+.wfk.on{stroke:var(--red);stroke-width:1.6}
+.wfn{font:500 8px var(--num);fill:var(--muted)}
+.wfn.on{fill:var(--red);font-weight:700}
+.wfb{fill:var(--red);opacity:.14;stroke:var(--red);stroke-width:1}
+.wfl{font:700 9px var(--num);fill:var(--red)}
+.wfc{font:400 8px var(--body);fill:var(--muted)}
+#ipCard select{width:100%;min-height:42px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--fg);font:500 .92rem var(--num);padding:0 8px;box-sizing:border-box}
+
+/* Transfert : parcours simplifié et vérification */
+.ftetapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 6px;padding:0;list-style:none}
+.ftetapes li{display:grid;gap:4px;border-top:2px solid var(--line);padding-top:6px}
+.ftetapes b{font:700 1rem var(--num);color:var(--red)}
+.ftetapes span{font:500 .76rem var(--body);color:var(--muted);line-height:1.3}
+.ftsimple{margin:2px 0 10px}
+.ftdiag:empty{display:none}
+.ftcheck{display:grid;gap:8px;margin-top:10px}
+.ftck{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start}
+.ftck span{font:700 1rem var(--num);line-height:1.2}
+.ftck.ok span{color:var(--ok,#2e7d32)}
+.ftck.ko span{color:var(--bad)}
+.ftck b{display:block;font:600 .92rem var(--body)}
+.ftck i{display:block;font-style:normal;font:400 .84rem var(--body);color:var(--muted);line-height:1.4;word-break:break-word}
+.ftmode button{font-size:.88rem}
+
 </style>
 
 <script>
@@ -1155,7 +1270,7 @@ main[data-tool="calc"]{padding-bottom:12px}
 </script>
 
 <header>
-  <div class="bar"><div class="brand"><h1>Caisse à Outils</h1><span class="ver">v1.19</span></div>
+  <div class="bar"><div class="brand"><h1>Caisse à Outils</h1><span class="ver">v1.20</span></div>
     <div class="search" role="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11 L14.5 14.5"/></svg><input id="q" type="text" enterkeyhint="search" placeholder="Recherche" autocomplete="off" spellcheck="false" aria-label="Recherche" role="combobox" aria-controls="sugg" aria-expanded="false" aria-autocomplete="list"></div>
     <button type="button" class="menubtn" id="menuBtn" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
     <div class="sugg" id="sugg" role="listbox" aria-label="Suggestions" hidden></div></div>
@@ -1182,6 +1297,7 @@ const TOOLS = [
   {id:'per', label:'Éléments', aria:'Classification périodique', icon:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="6" y="1.5" width="18" height="21" rx="2"/><text x="15" y="17" text-anchor="middle" font-size="10" font-weight="700" font-family="sans-serif" fill="currentColor" stroke="none">Fe</text><path d="M9 5.5h4" stroke-width="1.5"/></svg>', render:renderPer},
   {id:'prof', label:'Profilés', icon:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 3 H23 V7 H17 V17 H23 V21 H7 V17 H13 V7 H7 Z"/></svg>', render:renderProf},
   {id:'cont', label:'Conteneurs', icon:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 9 L9 4.5 H28 L21 9 Z"/><path d="M2 9 H21 V21 H2 Z"/><path d="M21 9 L28 4.5 V16.5 L21 21"/><path d="M5 11.5V18.5M8 11.5V18.5M11 11.5V18.5M14 11.5V18.5M17 11.5V18.5" stroke-width="1.2"/><path d="M23.3 9.6V18.6M25.8 8V17" stroke-width="1.4"/></svg>', render:renderCont},
+  {id:'ben', label:'Bennes', aria:'Bennes et camions bennes', icon:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7 H20 L18 17 H6 Z"/><path d="M20 7 L24 4"/><circle cx="24" cy="3.4" r="1.6"/><path d="M2 19.5 H28" stroke-width="1.6"/><circle cx="9" cy="19.5" r="2.1"/><circle cx="17" cy="19.5" r="2.1"/></svg>', render:renderBen},
   {id:'net', label:'Informatique', aria:'Informatique : transfert de fichiers', icon:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="17" height="12" rx="2"/><path d="M7 19 H14"/><path d="M10.5 15 V19"/><path d="M22 9 V21"/><path d="M18.5 12.5 L22 9 L25.5 12.5"/><path d="M27 21 H17"/></svg>', render:renderNet},
   {id:'trigo', label:'Trigo', icon:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 H27 V3 Z" stroke-linejoin="round"/><path d="M22 21 V16 H27" stroke-width="1.5"/></svg>', render:renderTrigo},
 ];
@@ -1195,6 +1311,7 @@ if(TAB_ORD.includes('tap')||TAB_ORD.includes('drill')){
 }
 // un onglet nouveau se place à côté de son voisin naturel (Éléments à droite de Matières)
 if(TAB_ORD.length&&!TAB_ORD.includes('per')){ const i=TAB_ORD.indexOf('mat'); TAB_ORD.splice(i<0?TAB_ORD.length:i+1,0,'per'); }
+if(TAB_ORD.length&&!TAB_ORD.includes('ben')){ const i=TAB_ORD.indexOf('cont'); TAB_ORD.splice(i<0?TAB_ORD.length:i+1,0,'ben'); }
 [...TOOLS].sort((a,b)=>{ const ia=TAB_ORD.indexOf(a.id), ib=TAB_ORD.indexOf(b.id); return (ia<0?99:ia)-(ib<0?99:ib); }).forEach(t=>{
   const b=document.createElement('button'); b.role='tab'; b.id='tab-'+t.id;
   b.setAttribute('aria-label',t.aria||t.label);
@@ -1328,13 +1445,23 @@ function renderPct(view){
     }
     syncs.forEach(f=>f());
   }
-  // effacer une case : on garde une seule valeur saisie, la case vidée attend la nouvelle valeur
-  const clearOne=key=>{ order=order.filter(x=>x!==key&&isFinite(parse(F[x].value))); if(order.length>1) order=order.slice(-1);
+  // Effacer une case : il reste une seule valeur saisie, et c'est la valeur de départ qui
+  // est gardée en priorité. Vider la différence ne doit pas faire disparaître le départ :
+  // on n'enlève que ce qui ne peut plus servir à refaire le calcul voulu.
+  const clearOne=key=>{
+    const restants=order.filter(x=>x!==key&&isFinite(parse(F[x].value)));
+    order = restants.length<2 ? restants : (restants.indexOf('A')>=0 && key!=='A' ? ['A'] : restants.slice(0,1));
     for(const x in F) if(!order.includes(x)){ F[x].value=''; F[x].classList.remove('calc'); } solve(); };
   Object.entries(F).forEach(([key,inp])=>{ inp.addEventListener('input',()=>{ order=order.filter(x=>x!==key); order.push(key); solve(); }); syncs.push(addClear(inp,()=>clearOne(key))); });
   cS.onclick=()=>{ s=-s; paint(); const k=order.filter(x=>isFinite(parse(F[x].value))).slice(-2); if(k.includes('A')&&k.includes('F')) order=order.filter(x=>x!=='F'); solve(); };
   cR.onclick=()=>{ for(const x in F){F[x].value='';F[x].classList.remove('calc');} order=[]; s=-1; paint(); solve(); };
   paint(); cA.value='120'; cP.value='25'; order=['A','P']; solve();
+  // valeur arrivée de la calculatrice : elle devient la valeur de départ, les autres cases attendent
+  const venu=store('pctVers');
+  if(venu){ store('pctVers','');
+    for(const x in F){ F[x].value=''; F[x].classList.remove('calc'); }
+    cA.value=venu; order=['A']; s=-1; paint(); solve(); showTab('pct');
+    setTimeout(function(){ try{ cP.focus({preventScroll:true}); }catch(e){} },60); }
 
   // --- TVA : zone (métropole / outre-mer) puis un taux en grosses tuiles ---
   const ZONES={fr:['Métropole',TVA_RATES],dom:['Outre-mer',TVA_DOM]};
@@ -2272,8 +2399,19 @@ function ftUrl(etat){
 // ---------- INFORMATIQUE : transfert de fichiers ----------
 // Le partage est tenu par l'application Android (serveur FTP natif) : une page web ne peut pas
 // ouvrir de port. Hors APK, l'écran explique la situation au lieu de proposer un bouton inerte.
-const NET_SECS=[['ft','Transfert de fichiers','Recevoir ou envoyer des fichiers entre ce téléphone et un ordinateur, par le Wi-Fi.']];
-const NET_IC={ft:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="17" height="12" rx="2"/><path d="M7 19 H14"/><path d="M10.5 15 V19"/><path d="M22 9 V21"/><path d="M18.5 12.5 L22 9 L25.5 12.5"/><path d="M27 21 H17"/></svg>'};
+const NET_SECS=[
+ ['ft','Transfert de fichiers','Recevoir ou envoyer des fichiers entre ce téléphone et un ordinateur, par le Wi-Fi.'],
+ ['rj45','Câblage RJ45','Codes de couleur, catégories, blindage, PoE et les erreurs qui font tomber un lien.'],
+ ['fibre','Fibre optique','Monomode et multimode, connecteurs, pertes et budget optique.'],
+ ['wifi','Wi-Fi','Normes 802.11, bandes, canaux qui ne se recouvrent pas, puissances autorisées.'],
+ ['radio','Radio longue portée','LoRa et Meshtastic : porter à plusieurs kilomètres sans réseau ni abonnement.'],
+ ['ip','Adressage et dépannage','Masques et plages privées, ports courants, la marche à suivre quand « ça ne marche pas ».']];
+const NET_IC={ft:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="17" height="12" rx="2"/><path d="M7 19 H14"/><path d="M10.5 15 V19"/><path d="M22 9 V21"/><path d="M18.5 12.5 L22 9 L25.5 12.5"/><path d="M27 21 H17"/></svg>',
+ rj45:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h12v12l-3 3h-6l-3-3z"/><path d="M12 15v3M15 15v3M18 15v3" stroke-width="1.2"/><path d="M13 3V1.5h4V3"/><path d="M9 9H2"/></svg>',
+ fibre:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20C10 20 8 4 16 4"/><path d="M16 4h8v6h-8z"/><circle cx="26" cy="7" r="1.6" fill="currentColor" stroke="none"/><path d="M2 20h5" stroke-width="1.2"/></svg>',
+ wifi:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 9a16 16 0 0 1 22 0"/><path d="M8 13.5a10 10 0 0 1 14 0"/><path d="M11.5 18a5 5 0 0 1 7 0"/><circle cx="15" cy="21.5" r="1.4" fill="currentColor" stroke="none"/></svg>',
+ radio:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21V8"/><path d="M11 21h8"/><circle cx="15" cy="5.5" r="2.2"/><path d="M8.5 10a9 9 0 0 1 0-9"/><path d="M21.5 1a9 9 0 0 1 0 9"/><path d="M5 12.5a13 13 0 0 1 0-14" stroke-width="1.2"/><path d="M25 -1.5a13 13 0 0 1 0 14" stroke-width="1.2"/></svg>',
+ ip:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="12" r="9.5"/><path d="M5.5 12h19"/><path d="M15 2.5c3 3.4 3 15.6 0 19M15 2.5c-3 3.4-3 15.6 0 19"/></svg>'}
 const NET={sec:store('netSec')||''};
 function ftpAppel(nom,arg){ try{ const P=window.NB; if(!P||typeof P[nom]!=='function') return null;
   return arg===undefined?P[nom]():P[nom](arg); }catch(e){ return null; } }
@@ -2288,10 +2426,274 @@ function ftReglages(){ let r={}; try{ r=JSON.parse(store('ftCfg')||'{}')||{}; }c
 function ftClient(){ let r={}; try{ r=JSON.parse(store('ftCli')||'{}')||{}; }catch(e){ r={}; }
   return Object.assign({hote:'',port:21,utilisateur:'',motDePasse:'',chemin:''},r); }
 
+// ---------- Base documentaire informatique ----------
+// Paires du RJ45 dans l'ordre des broches, pour les deux codes de couleur.
+const RJ_B=[['1','Blanc-orange','#f0f0ee','#e8762c'],['2','Orange','#e8762c',''],['3','Blanc-vert','#f0f0ee','#3a9a4e'],
+ ['4','Bleu','#2f6fd0',''],['5','Blanc-bleu','#f0f0ee','#2f6fd0'],['6','Vert','#3a9a4e',''],
+ ['7','Blanc-marron','#f0f0ee','#8a5a32'],['8','Marron','#8a5a32','']];
+const RJ_A=[['1','Blanc-vert','#f0f0ee','#3a9a4e'],['2','Vert','#3a9a4e',''],['3','Blanc-orange','#f0f0ee','#e8762c'],
+ ['4','Bleu','#2f6fd0',''],['5','Blanc-bleu','#f0f0ee','#2f6fd0'],['6','Orange','#e8762c',''],
+ ['7','Blanc-marron','#f0f0ee','#8a5a32'],['8','Marron','#8a5a32','']];
+
+const RJ_CAT=[
+ ['Cat 5e','100 MHz','1 Gbit/s sur 100 m','Le minimum encore acceptable. Tient 2,5 Gbit/s sur une courte longueur.'],
+ ['Cat 6','250 MHz','1 Gbit/s sur 100 m · 10 Gbit/s sur 37 à 55 m','Le bon rapport prix/performance pour une maison ou un atelier.'],
+ ['Cat 6A','500 MHz','10 Gbit/s sur 100 m','Plus gros et plus raide : prévois des chemins de câbles et des rayons de courbure larges.'],
+ ['Cat 7 / 7A','600 à 1 000 MHz','10 Gbit/s sur 100 m','Normalisée avec les connecteurs GG45 ou TERA, pas avec le RJ45 : en pratique on reste en 6A.'],
+ ['Cat 8','2 000 MHz','25 à 40 Gbit/s sur 30 m','Pour relier deux baies de serveurs, pas pour câbler un bâtiment.']];
+const RJ_BLIND=[
+ ['U/UTP','Aucun blindage','Chez soi, en l\'absence de perturbation. Le moins cher, le plus souple.'],
+ ['F/UTP','Feuillard autour des 4 paires','Le standard en entreprise : bonne tenue aux parasites, mise à la terre nécessaire.'],
+ ['U/FTP','Feuillard autour de chaque paire','Limite la diaphonie : utile en Cat 6A et au-dessus.'],
+ ['S/FTP','Tresse générale + feuillard par paire','Atelier, local technique, proximité de variateurs et de machines à souder.']];
+const RJ_POE=[
+ ['802.3af (PoE)','15,4 W au port, 12,95 W utiles','Téléphone IP, point d\'accès simple, caméra fixe.'],
+ ['802.3at (PoE+)','30 W au port, 25,5 W utiles','Caméra motorisée, point d\'accès Wi-Fi 6, petit écran.'],
+ ['802.3bt type 3','60 W au port, 51 W utiles','Caméra chauffante, borne, écran d\'affichage.'],
+ ['802.3bt type 4','90 W au port, 71 W utiles','Éclairage LED piloté, client léger, borne de recharge de vélo.']];
+const RJ_ERR=[
+ ['Paires détorsadées trop loin','La torsade annule les parasites : au-delà de 13 mm détorsadés, la diaphonie grimpe et le lien tombe à 100 Mbit/s.'],
+ ['Câble souple en prise murale','Le multibrin ne tient pas dans un connecteur à déplacement d\'isolant. Monobrin pour le fixe, multibrin pour les cordons.'],
+ ['Rayon de courbure trop serré','Au minimum 4 fois le diamètre du câble en pose, 8 fois en traction. Une agrafe trop serrée suffit à écraser une paire.'],
+ ['Longé le long du 230 V','Garde 20 à 30 cm d\'écart, ou croise à 90°. Dans la même goulotte, il faut une cloison.'],
+ ['Plus de 100 m','90 m de câble fixe + 2 × 5 m de cordons. Au-delà, il faut un commutateur intermédiaire, pas une rallonge.'],
+ ['Pas de test','Un testeur de continuité ne vérifie que l\'ordre des fils. Pour un lien certifié il faut un testeur de performance.']];
+
+const FIB_TYPES=[
+ ['OS1 / OS2 monomode','9 / 125 µm','Jaune','Des dizaines de kilomètres, à 1310 et 1550 nm. OS2 pour l\'extérieur et les longues liaisons.'],
+ ['OM1 multimode','62,5 / 125 µm','Orange','Ancien. 1 Gbit/s sur 275 m, 10 Gbit/s sur 33 m.'],
+ ['OM2 multimode','50 / 125 µm','Orange','1 Gbit/s sur 550 m, 10 Gbit/s sur 82 m.'],
+ ['OM3 optimisé laser','50 / 125 µm','Turquoise','10 Gbit/s sur 300 m, à 850 nm. Le minimum dans une baie récente.'],
+ ['OM4 optimisé laser','50 / 125 µm','Turquoise ou violet','10 Gbit/s sur 400 à 550 m, 100 Gbit/s sur 150 m.'],
+ ['OM5 large bande','50 / 125 µm','Vert lime','Plusieurs longueurs d\'onde de 850 à 950 nm sur une seule fibre.']];
+const FIB_CONN=[
+ ['LC','Petit, à clip, en duplex','Le connecteur des baies et des modules SFP : deux fois plus dense que le SC.'],
+ ['SC','Carré, push-pull','Très répandu sur les boîtiers d\'arrivée fibre des opérateurs.'],
+ ['ST','Baïonnette ronde','Ancien, encore présent sur les réseaux industriels multimode.'],
+ ['FC','Vissé','Mesure et laboratoire : il ne bouge pas, même avec des vibrations.'],
+ ['MPO / MTP','12 à 24 fibres dans un seul corps','Liens 40 et 100 Gbit/s entre baies.']];
+const FIB_PERTE=[
+ ['Fibre monomode à 1310 nm','0,35 dB par km'],
+ ['Fibre monomode à 1550 nm','0,22 dB par km'],
+ ['Fibre multimode à 850 nm','environ 3 dB par km'],
+ ['Soudure par fusion','0,05 à 0,1 dB'],
+ ['Connecteur (paire de férules)','0,3 à 0,5 dB'],
+ ['Connecteur mécanique sur site','0,2 à 0,5 dB, et il vieillit moins bien qu\'une soudure']];
+const FIB_REG=[
+ ['Ne jamais regarder dans une fibre','L\'infrarouge ne se voit pas et la pupille ne se ferme pas. On contrôle avec une caméra ou un détecteur, jamais à l\'œil.'],
+ ['Nettoyer avant chaque connexion','Une poussière sur une férule de 9 µm suffit à couper la liaison. Stylo nettoyeur ou lingette non pelucheuse, à chaque branchement.'],
+ ['Rayon de courbure','30 mm au minimum sur une fibre classique, 10 à 15 mm sur une G.657 dite insensible aux courbures. Un coude trop serré fuit de la lumière.'],
+ ['APC ou UPC, pas les deux','Vert (APC, poli à 8°) et bleu (UPC, poli droit) ne se mélangent pas : les relier abîme les férules et renvoie le signal.'],
+ ['Budget optique','Puissance d\'émission − sensibilité du récepteur = marge disponible. On enlève les pertes de la fibre, des soudures et des connecteurs, et on garde 3 dB de réserve.']];
+
+const WIFI_NORMES=[
+ ['802.11b (1999)','2,4 GHz','11 Mbit/s','Historique. Ralentit tout le réseau s\'il reste un appareil en b.'],
+ ['802.11g (2003)','2,4 GHz','54 Mbit/s','Encore présent sur de vieux automates.'],
+ ['Wi-Fi 4 — 802.11n (2009)','2,4 et 5 GHz','600 Mbit/s','Première norme à plusieurs antennes (MIMO).'],
+ ['Wi-Fi 5 — 802.11ac (2013)','5 GHz','3,5 Gbit/s','Canaux larges de 80 et 160 MHz.'],
+ ['Wi-Fi 6 — 802.11ax (2019)','2,4 et 5 GHz','9,6 Gbit/s','Gère la foule : OFDMA, meilleure autonomie des objets connectés.'],
+ ['Wi-Fi 6E (2021)','ajoute 6 GHz','9,6 Gbit/s','Bande neuve, vide, mais qui traverse mal les murs.'],
+ ['Wi-Fi 7 — 802.11be (2024)','2,4, 5 et 6 GHz','46 Gbit/s','Canaux de 320 MHz, et un appareil peut utiliser deux bandes à la fois.']];
+const WIFI_BANDES=[
+ ['2,4 GHz','13 canaux en Europe, 3 seulement sans recouvrement : 1, 6 et 11','Traverse les murs, porte loin, mais saturée (Bluetooth, micro-ondes, caméras).'],
+ ['5 GHz','19 canaux de 20 MHz, dont une partie sous DFS','Le bon choix par défaut : rapide et moins encombrée. Le DFS impose de libérer le canal si un radar est détecté.'],
+ ['6 GHz','24 canaux de 20 MHz, bande récente','Vide, donc rapide, mais très atténuée par les murs : une borne par pièce.']];
+const WIFI_REG=[
+ ['Puissance autorisée en Europe','100 mW (20 dBm) PIRE en 2,4 GHz · 200 mW en intérieur sur 5 150 à 5 350 MHz · 1 W sur 5 470 à 5 725 MHz avec DFS et TPC.'],
+ ['Canaux 2,4 GHz','Ne prends que 1, 6 ou 11, et reste en 20 MHz. Un canal de 40 MHz en 2,4 GHz gêne tous les voisins et n\'apporte rien.'],
+ ['Débit réel','Compte 40 à 60 % du débit annoncé, partagé entre tous les appareils connectés à la borne.'],
+ ['Sécurité','WPA2-AES au minimum, WPA3 si tous les appareils suivent. WEP et WPS sont à désactiver : ils se cassent en quelques minutes.'],
+ ['Plusieurs bornes','Même nom de réseau (SSID), même mot de passe, canaux différents, et au moins 15 % de recouvrement pour que le passage d\'une borne à l\'autre soit propre.'],
+ ['Atelier métallique','Une cloison métallique arrête le 5 GHz. Mieux vaut plusieurs petites bornes qu\'une grosse, et du câble pour les relier.']];
+
+const LORA_SF=[
+ ['SF7','5 470 bit/s','La plus rapide, la plus courte : quelques centaines de mètres en ville.'],
+ ['SF8','3 125 bit/s','Compromis urbain.'],
+ ['SF9','1 760 bit/s','Réglage courant d\'un réseau maillé de chantier.'],
+ ['SF10','980 bit/s','Péri-urbain, 3 à 5 km.'],
+ ['SF11','440 bit/s','Campagne, jusqu\'à une dizaine de kilomètres.'],
+ ['SF12','250 bit/s','Portée maximale, mais un message met plusieurs secondes à passer.']];
+const LORA_REG=[
+ ['Bande et puissance','863 à 870 MHz en Europe, 25 mW (14 dBm) sur la plupart des sous-bandes, 500 mW (27 dBm) sur 869,4 à 869,65 MHz.'],
+ ['Cycle d\'utilisation','1 % du temps sur la bande principale : un message long en SF12 interdit d\'émettre pendant plusieurs minutes. 10 % sur la sous-bande à 500 mW.'],
+ ['Portée réaliste','2 à 5 km en ville, 10 à 15 km en terrain dégagé, plus de 100 km en vue directe depuis un point haut. L\'antenne et sa hauteur comptent plus que la puissance.'],
+ ['LoRaWAN','Réseau opéré par des passerelles reliées à Internet (The Things Network, Objenious). Il faut une couverture : c\'est le modèle des capteurs.'],
+ ['Meshtastic','Maillage libre, sans opérateur ni abonnement : chaque boîtier relaie les messages des autres, jusqu\'à 3 sauts par défaut, 7 au maximum. Messages texte et position GPS, chiffrés en AES-256, pilotés depuis le téléphone en Bluetooth.'],
+ ['Matériel courant','LilyGO T-Beam (GPS intégré), Heltec V3, RAK WisBlock, Seeed T1000-E. Compte 30 à 80 € par nœud, antenne comprise.'],
+ ['Ce que ça ne fait pas','Pas de voix, pas d\'images, pas d\'Internet. Quelques dizaines d\'octets par message : c\'est du texte court et des coordonnées, rien d\'autre.']];
+
+const IP_PRIV=[
+ ['10.0.0.0/8','10.0.0.0 à 10.255.255.255','16 777 214 adresses. Grandes entreprises, réseaux industriels.'],
+ ['172.16.0.0/12','172.16.0.0 à 172.31.255.255','1 048 574 adresses. Souvent utilisée par Docker.'],
+ ['192.168.0.0/16','192.168.0.0 à 192.168.255.255','65 534 adresses. Les box et les petits réseaux.'],
+ ['169.254.0.0/16','169.254.0.0 à 169.254.255.255','APIPA : l\'appareil s\'est attribué une adresse tout seul, faute de DHCP. C\'est un symptôme, pas un réglage.']];
+const IP_PORTS=[
+ ['20 / 21','FTP','Transfert de fichiers. 21 pour les commandes, 20 ou un port haut pour les données.'],
+ ['22','SSH / SFTP','Console à distance et transfert chiffré.'],
+ ['53','DNS','Traduit les noms en adresses. S\'il tombe, « plus d\'Internet » alors que le ping passe.'],
+ ['67 / 68','DHCP','Distribution automatique des adresses.'],
+ ['80 / 443','HTTP / HTTPS','Web. 443 est chiffré.'],
+ ['123','NTP','Heure réseau. Une heure fausse casse les certificats.'],
+ ['445','SMB','Partage de fichiers Windows.'],
+ ['502','Modbus TCP','Automates et supervision industrielle.'],
+ ['1883 / 8883','MQTT','Objets connectés. 8883 est chiffré.'],
+ ['3389','RDP','Bureau à distance Windows.']];
+const IP_DEP=[
+ ['1. Le lien physique','La LED du port est-elle allumée des deux côtés ? Pas de LED = câble, prise ou port. Change de cordon avant de chercher plus loin.'],
+ ['2. L\'adresse','<code>ipconfig</code> sous Windows, <code>ip a</code> sous Linux. Une adresse en 169.254.x.x veut dire que le DHCP n\'a pas répondu.'],
+ ['3. La passerelle','<code>ping</code> de l\'adresse de la box ou du routeur. Si ça ne passe pas, le problème est dans le réseau local.'],
+ ['4. L\'extérieur','<code>ping 1.1.1.1</code>. Ça passe ? Alors le routage va jusqu\'à Internet.'],
+ ['5. Les noms','<code>ping www.example.com</code>. L\'adresse passe mais pas le nom : c\'est le DNS.'],
+ ['6. Le chemin','<code>tracert</code> ou <code>traceroute</code> montre où ça s\'arrête. <code>nslookup</code> interroge directement un serveur DNS.']];
+
+// Brochage d'un connecteur RJ45 : la fiche vue de face, clip en dessous, broche 1 à gauche.
+function rjSVG(code){
+  const L=code==='A'?RJ_A:RJ_B, W=300, H=86, bx=46, by=10, bw=214, bh=50, pas=bw/8;
+  let fils='';
+  L.forEach(function(f,i){
+    const x=bx+pas*i+2.2, w=pas-4.4;
+    fils+=`<rect x="${x.toFixed(1)}" y="${by+7}" width="${w.toFixed(1)}" height="${bh-14}" fill="${f[2]}" stroke="#2a2522" stroke-width=".7" rx="1.5"/>`;
+    if(f[3]) fils+=`<rect x="${x.toFixed(1)}" y="${(by+7+(bh-14)*0.26).toFixed(1)}" width="${w.toFixed(1)}" height="${((bh-14)*0.16).toFixed(1)}" fill="${f[3]}"/>`
+                 + `<rect x="${x.toFixed(1)}" y="${(by+7+(bh-14)*0.58).toFixed(1)}" width="${w.toFixed(1)}" height="${((bh-14)*0.16).toFixed(1)}" fill="${f[3]}"/>`;
+    fils+=`<text x="${(x+w/2).toFixed(1)}" y="${by+bh+14}" text-anchor="middle" class="rjnum">${f[0]}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" class="rjsvg" role="img" aria-label="Brochage T568${code}, broche 1 à gauche">`
+    + `<rect x="${bx-4}" y="${by}" width="${bw+8}" height="${bh}" rx="3" class="rjbody"/>`
+    + `<path d="M${bx+bw*0.38} ${by+bh} h${(bw*0.24).toFixed(1)} v8 h-${(bw*0.24).toFixed(1)} z" class="rjclip"/>`
+    + fils
+    + `<text x="${bx-10}" y="${by+bh/2}" text-anchor="end" dominant-baseline="middle" class="rjcode">T568${code}</text></svg>`;
+}
+// Le même brochage en toutes lettres : c'est ce qu'on lit en sertissant.
+function rjTable(){
+  const pastille=f=>`<span class="rjp" style="background:${f[2]}">`+(f[3]?`<i style="background:${f[3]}"></i>`:'')+`</span>`;
+  return '<div class="tbl nettbl rjtbl"><table><thead><tr><th>Broche</th><th>T568B</th><th>T568A</th></tr></thead><tbody>'
+    + RJ_B.map(function(f,i){ const a=RJ_A[i];
+        return '<tr><td class="rjb">'+f[0]+'</td><td>'+pastille(f)+esc(f[1])+'</td><td>'+pastille(a)+esc(a[1])+'</td></tr>'; }).join('')
+    + '</tbody></table></div>';
+}
+// Les trois canaux qui ne se recouvrent pas en 2,4 GHz
+function wifiCanaux(){
+  const W=330,H=78,x0=26,x1=316,y=46;
+  let g='';
+  for(let c=1;c<=13;c++){ const x=x0+(x1-x0)*(c-1)/12;
+    const fort=(c===1||c===6||c===11);
+    g+=`<line x1="${x.toFixed(1)}" y1="${y}" x2="${x.toFixed(1)}" y2="${y+6}" class="wfk${fort?' on':''}"/>`
+     + `<text x="${x.toFixed(1)}" y="${y+17}" text-anchor="middle" class="wfn${fort?' on':''}">${c}</text>`;
+    if(fort){ const l=(x1-x0)*22/(13*5);
+      g+=`<path d="M${(x-l).toFixed(1)} ${y} q${l.toFixed(1)} -30 ${l.toFixed(1)} -30 q0 0 ${l.toFixed(1)} 30 z" class="wfb"/>`
+       + `<text x="${x.toFixed(1)}" y="${y-34}" text-anchor="middle" class="wfl">${c}</text>`; }
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" class="wfsvg" role="img" aria-label="Canaux 1, 6 et 11 en 2,4 GHz">`
+    + `<line x1="${x0-8}" y1="${y}" x2="${x1+8}" y2="${y}" class="wfax"/>${g}`
+    + `<text x="${x0-8}" y="${y+28}" class="wfc">2,412 GHz</text><text x="${x1+8}" y="${y+28}" text-anchor="end" class="wfc">2,472 GHz</text></svg>`;
+}
+const tbl=(cols,rows)=>'<div class="tbl nettbl"><table><thead><tr>'+cols.map(function(c){ return '<th>'+esc(c)+'</th>'; }).join('')+
+  '</tr></thead><tbody>'+rows.map(function(r){ return '<tr>'+r.map(function(v){ return '<td>'+v+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table></div>';
+const defs=l=>'<div class="tbl ctt"><table><tbody>'+l.map(function(r){ return '<tr><td>'+esc(r[0])+'</td><td>'+r[1]+'</td></tr>'; }).join('')+'</tbody></table></div>';
+
+function netDoc(sec,hote){
+  if(sec==='rj45'){
+    hote.append(el('<section class="card"><h2>Les huit fils, dans l\'ordre</h2>'+
+      '<p class="hint" style="margin:0">Deux codes de couleur existent, T568A et T568B. Peu importe lequel tu choisis : ce qui compte, c\'est d\'avoir le même aux deux bouts. En France, le B est le plus répandu.</p>'+
+      rjSVG('B')+rjSVG('A')+rjTable()+
+      '<p class="note">Les paires 1-2 et 3-6 portent le 100 Mbit/s ; en gigabit, les quatre paires travaillent. C\'est pourquoi un câble à deux paires « marche » en 100 Mbit/s et jamais en 1 Gbit/s.</p></section>'));
+    hote.append(el('<section class="card"><h2>Droit, croisé, et pourquoi on ne croise plus</h2>'+
+      defs([['Câble droit','Même code aux deux extrémités. C\'est le câble normal : poste vers prise, prise vers commutateur.'],
+        ['Câble croisé','T568A d\'un côté, T568B de l\'autre. Il servait à relier deux ordinateurs ou deux commutateurs directement.'],
+        ['Auto-MDI/X','Depuis le gigabit, tout port détecte et inverse tout seul. Le câble croisé ne sert plus qu\'à du vieux matériel.'],
+        ['Longueur maximale','90 m de câble fixe plus 2 × 5 m de cordons, soit 100 m. Au-delà, il faut un commutateur intermédiaire ou de la fibre.']])+'</section>'));
+    hote.append(el('<section class="card"><h2>Quelle catégorie choisir</h2>'+
+      tbl(['Catégorie','Bande passante','Débit tenu','Pour quoi'],RJ_CAT.map(function(r){ return [esc(r[0]),esc(r[1]),esc(r[2]),esc(r[3])]; }))+
+      '<h3 class="bmfam">Blindage</h3>'+
+      tbl(['Sigle','Ce qu\'il y a dedans','Où l\'employer'],RJ_BLIND.map(function(r){ return [esc(r[0]),esc(r[1]),esc(r[2])]; }))+
+      '<p class="note">Le sigle se lit : blindage général / blindage des paires. U = aucun, F = feuillard, S = tresse. Un câble blindé non relié à la terre est moins bon qu\'un câble non blindé.</p></section>'));
+    hote.append(el('<section class="card"><h2>Alimentation par le câble (PoE)</h2>'+
+      tbl(['Norme','Puissance','Exemples'],RJ_POE.map(function(r){ return [esc(r[0]),esc(r[1]),esc(r[2])]; }))+
+      '<p class="note">L\'écart entre les deux puissances, c\'est ce que le câble dissipe en chaleur sur 100 m. En Cat 5e, un faisceau serré de câbles en PoE++ chauffe : espace-les ou monte en Cat 6A.</p></section>'));
+    hote.append(el('<section class="card"><h2>Les six erreurs qui font tomber un lien</h2>'+defs(RJ_ERR)+'</section>'));
+    return;
+  }
+  if(sec==='fibre'){
+    hote.append(el('<section class="card"><h2>Monomode ou multimode</h2>'+
+      '<p class="hint" style="margin:0">Le monomode a un cœur de 9 µm et un seul chemin pour la lumière : il va loin. Le multimode a un cœur de 50 µm, plusieurs chemins, des émetteurs bon marché : il va vite mais pas loin.</p>'+
+      tbl(['Type','Cœur / gaine','Couleur','Portée et longueurs d\'onde'],FIB_TYPES.map(function(r){ return r.map(esc); }))+
+      '<p class="note">La couleur de la gaine est une convention, pas une obligation : vérifie toujours le marquage imprimé sur le câble.</p></section>'));
+    hote.append(el('<section class="card"><h2>Connecteurs</h2>'+
+      tbl(['Modèle','Forme','Où on le trouve'],FIB_CONN.map(function(r){ return r.map(esc); }))+
+      '<p class="note">Le polissage compte autant que la forme : <b>UPC</b> (corps bleu) est poli droit, <b>APC</b> (corps vert) à 8°. On ne relie jamais un APC à un UPC.</p></section>'));
+    hote.append(el('<section class="card"><h2>Ce que la lumière perd en route</h2>'+
+      tbl(['Élément','Perte'],FIB_PERTE.map(function(r){ return r.map(esc); }))+
+      '<p class="note">Exemple : 3 km de monomode à 1310 nm (1,05 dB), deux soudures (0,2 dB) et deux paires de connecteurs (0,8 dB) font environ 2 dB. Avec un module qui émet à −8 dBm et reçoit jusqu\'à −20 dBm, il reste 10 dB de marge : largement de quoi vieillir.</p></section>'));
+    hote.append(el('<section class="card"><h2>Les règles à ne pas oublier</h2>'+defs(FIB_REG)+'</section>'));
+    return;
+  }
+  if(sec==='wifi'){
+    hote.append(el('<section class="card"><h2>Les normes, de la plus vieille à la plus récente</h2>'+
+      tbl(['Norme','Bandes','Débit théorique','Ce qu\'elle apporte'],WIFI_NORMES.map(function(r){ return r.map(esc); }))+
+      '<p class="note">Le débit annoncé est la somme de tous les flux dans des conditions parfaites. En vrai, compte 40 à 60 %, partagés entre tous les appareils de la borne.</p></section>'));
+    hote.append(el('<section class="card"><h2>Trois canaux seulement en 2,4 GHz</h2>'+
+      '<p class="hint" style="margin:0">Treize canaux affichés, mais chacun déborde sur ses voisins. Seuls 1, 6 et 11 ne se marchent pas dessus.</p>'+
+      wifiCanaux()+
+      tbl(['Bande','Canaux','Ce qu\'il faut savoir'],WIFI_BANDES.map(function(r){ return r.map(esc); }))+'</section>'));
+    hote.append(el('<section class="card"><h2>Régler une installation</h2>'+defs(WIFI_REG)+'</section>'));
+    return;
+  }
+  if(sec==='radio'){
+    hote.append(el('<section class="card"><h2>LoRa : loin, lentement, sans abonnement</h2>'+
+      '<p class="hint" style="margin:0">Là où le Wi-Fi porte à 30 m et la 4G demande un réseau, LoRa envoie quelques octets à plusieurs kilomètres avec une pile. C\'est la radio des capteurs et des équipes hors couverture.</p>'+
+      tbl(['Facteur d\'étalement','Débit','Portée typique'],LORA_SF.map(function(r){ return r.map(esc); }))+
+      '<p class="note">Monter d\'un facteur double à peu près le temps d\'émission : on gagne en portée ce qu\'on perd en débit et en autonomie.</p></section>'));
+    hote.append(el('<section class="card"><h2>Ce que la loi et la physique imposent</h2>'+defs(LORA_REG)+'</section>'));
+    hote.append(el('<section class="card"><h2>Meshtastic en pratique</h2>'+
+      defs([['Ce qu\'il faut','Deux boîtiers minimum, un téléphone par personne, l\'application Meshtastic en Bluetooth. Pas de carte SIM, pas de serveur, pas d\'abonnement.'],
+        ['Mise en route','Flasher le firmware depuis le site officiel, choisir la région EU_868, définir un canal et sa clé, partager le QR code du canal aux autres boîtiers.'],
+        ['Sur un chantier','Un nœud sur un point haut (grue, algeco, mât) relaie toute la zone. Les autres restent dans les poches.'],
+        ['Autonomie','Une batterie 18650 tient de 1 à 3 jours en veille active, plusieurs semaines pour un nœud en mode routeur économe avec un petit panneau solaire.'],
+        ['Les limites','Texte et position, rien d\'autre. Un message peut mettre plusieurs secondes et n\'est pas garanti : ce n\'est pas un talkie-walkie, et encore moins un téléphone de secours.']])+'</section>'));
+    return;
+  }
+  if(sec==='ip'){
+    hote.append(el('<section class="card" id="ipCard"><h2>Masque, réseau, nombre de machines</h2>'+
+      '<p class="hint" style="margin:0">Entre une adresse et un préfixe : le réseau, la plage utilisable et la diffusion se déduisent.</p>'+
+      '<div class="ccin"><label class="ccf" for="ipA"><span class="ccl">Adresse IP</span>'+
+        '<input id="ipA" inputmode="decimal" autocomplete="off" spellcheck="false" value="192.168.1.50"></label>'+
+        '<label class="ccf" for="ipM"><span class="ccl">Préfixe</span><select id="ipM"></select></label></div>'+
+      '<div class="ccres" id="ipRes" aria-live="polite"></div>'+
+      '<p class="note">Le masque dit où s\'arrête le réseau et où commencent les machines. Deux appareils ne se parlent directement que s\'ils tombent dans le même réseau ; sinon tout passe par la passerelle.</p></section>'));
+    const sel=hote.querySelector('#ipM'), zr=hote.querySelector('#ipRes'), za=hote.querySelector('#ipA');
+    let opts=''; for(let i=8;i<=30;i++){ const m=[0,0,0,0]; for(let b=0;b<32;b++) if(b<i) m[b>>3]|=128>>(b&7);
+      opts+='<option value="'+i+'"'+(i===24?' selected':'')+'>/'+i+' — '+m.join('.')+'</option>'; }
+    sel.innerHTML=opts;
+    function calcIp(){
+      const p=za.value.trim().split('.').map(Number), n=+sel.value;
+      if(p.length!==4||p.some(function(x){ return !isFinite(x)||x<0||x>255; })){
+        zr.innerHTML='<p class="ccvide">Donne une adresse du genre 192.168.1.50.</p>'; return; }
+      const ip=((p[0]<<24)>>>0)+(p[1]<<16)+(p[2]<<8)+p[3];
+      const masque=n===0?0:(0xFFFFFFFF<<(32-n))>>>0;
+      const res=(ip&masque)>>>0, dif=(res|(~masque>>>0))>>>0, nb=Math.pow(2,32-n)-2;
+      const txt=function(v){ return [(v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255].join('.'); };
+      const li=function(l,v,u){ return '<div class="ccr"><span class="ccrl">'+esc(l)+'</span><strong>'+esc(v)+(u?' <i>'+esc(u)+'</i>':'')+'</strong></div>'; };
+      zr.innerHTML=li('Masque',txt(masque))+li('Adresse du réseau',txt(res))+
+        li('Première machine',txt(res+1))+li('Dernière machine',txt(dif-1))+
+        li('Diffusion',txt(dif))+li('Machines possibles',fmt(nb,0));
+    }
+    za.addEventListener('input',calcIp); sel.addEventListener('change',calcIp); calcIp();
+    hote.append(el('<section class="card"><h2>Les adresses qu\'on peut utiliser chez soi</h2>'+
+      tbl(['Plage','De … à …','Ce qu\'elle vaut'],IP_PRIV.map(function(r){ return r.map(esc); }))+
+      '<p class="note">Ces adresses ne sortent jamais sur Internet : la box les traduit (NAT). C\'est pour cela que deux réseaux domestiques peuvent utiliser 192.168.1.0 sans se gêner — mais pas deux réseaux qu\'on relie par un VPN.</p></section>'));
+    hote.append(el('<section class="card"><h2>Les ports qu\'on croise tout le temps</h2>'+
+      tbl(['Port','Service','À quoi il sert'],IP_PORTS.map(function(r){ return r.map(esc); }))+'</section>'));
+    hote.append(el('<section class="card"><h2>Dépanner dans l\'ordre</h2>'+defs(IP_DEP)+
+      '<p class="note">Chaque étape élimine une couche. En sautant des étapes, on change la box alors que le câble est pincé derrière le meuble.</p></section>'));
+    return;
+  }
+}
+
 function netGrille(){
   return '<section class="card usicard"><h2>Informatique</h2>'+
-  '<p class="hint" style="margin:0">Les outils qui n\'ont pas besoin d\'un atelier.</p>'+
-  '<div class="usig">'+NET_SECS.map(function(x){
+  '<p class="hint" style="margin:0">Les outils et les repères qui n\'ont pas besoin d\'un atelier.</p>'+
+  '<p class="usiaide">Appui long sur une icône puis glisser : tu la mets où tu veux.</p>'+
+  '<div class="usig">'+ordreMenu('netOrdre',NET_SECS).map(function(x){
     return '<button class="usit" data-nsec="'+x[0]+'"><span class="usii">'+NET_IC[x[0]]+'</span>'+
       '<b>'+esc(x[1])+'</b><i>'+esc(x[2])+'</i></button>'; }).join('')+'</div></section>';
 }
@@ -2301,13 +2703,16 @@ function netEntete(sec){
     '<span class="usii sm">'+NET_IC[sec]+'</span><b>'+esc(x[1])+'</b></div>';
 }
 function renderNet(view){
-  view.dataset.sec=NET.sec||'';
-  if(NET.sec!=='ft'){ view.append(el(netGrille()));
+  const sec=NET.sec;
+  view.dataset.sec=sec||'';
+  if(!NET_SECS.some(function(x){ return x[0]===sec; })){ view.append(el(netGrille()));
+    grilleDeplacable(view.querySelector('.usig'),'netOrdre','data-nsec');
     view.addEventListener('click',function(e){ const b=e.target.closest('[data-nsec]'); if(!b) return;
       NET.sec=b.dataset.nsec; store('netSec',NET.sec); show('net'); window.scrollTo(0,0); });
     return; }
-  view.append(el(netEntete('ft')));
+  view.append(el(netEntete(sec)));
   view.querySelector('.usiback').addEventListener('click',function(){ NET.sec=''; store('netSec',''); show('net'); window.scrollTo(0,0); });
+  if(sec!=='ft'){ netDoc(sec,view); return; }
   view.append(el(ftCard()));
   ftBind(view);
 }
@@ -2320,12 +2725,18 @@ function ftCard(){
   return '<section class="card" id="ftCard"><h2>Transfert de fichiers</h2>'+
   (dispo?'':'<p class="ccwarn">Cet écran a besoin de l\'application Android : seule elle peut ouvrir un partage sur le réseau. Dans le navigateur, les réglages se préparent mais le partage ne démarre pas.</p>')+
   '<div class="seg ftmode" role="group" aria-label="Sens du transfert">'+
-    '<button data-md="rec" aria-pressed="true">Recevoir</button><button data-md="env" aria-pressed="false">Envoyer</button></div>'+
+    '<button data-md="rec" aria-pressed="true">Partager depuis ce téléphone</button>'+
+    '<button data-md="env" aria-pressed="false">Déposer sur un serveur</button></div>'+
 
   // ----- recevoir -----
   '<div class="ftvue" data-md="rec">'+
+    '<ol class="ftetapes"><li><b>1</b><span>Tu ouvres le partage</span></li>'+
+      '<li><b>2</b><span>En face, on scanne le code</span></li>'+
+      '<li><b>3</b><span>Les fichiers passent dans le navigateur</span></li></ol>'+
+    '<p class="hint ftsimple">Rien à installer en face : un appareil photo et un navigateur suffisent. Les deux appareils doivent être sur le même Wi-Fi.</p>'+
     '<div class="ftetat" id="ftEtat"></div>'+
     '<button class="ftgo" id="ftGo" type="button"></button>'+
+    '<div class="ftdiag" id="ftDiag"></div>'+
     '<div class="ftmode-aide" id="ftAide"></div>'+
     '<details class="sec ftsec"><summary>Réglages du partage</summary><div class="secb">'+
       '<div class="ccin">'+champ('ftPort','Port',c.port)+champ('ftUser','Identifiant',c.utilisateur)+champ('ftPass','Mot de passe',c.motDePasse)+'</div>'+
@@ -2336,7 +2747,7 @@ function ftCard(){
 
   // ----- envoyer -----
   '<div class="ftvue" data-md="env" hidden>'+
-    '<p class="hint" style="margin:0">Dépose des fichiers de ce téléphone sur un serveur FTP déjà en place (un ordinateur, un NAS, une machine).</p>'+
+    '<p class="hint" style="margin:0"><b>À n\'utiliser que si un serveur FTP tourne déjà en face</b> (un NAS, une machine, un ordinateur configuré). Pour envoyer à quelqu\'un qui n\'a rien installé, reviens sur « Partager depuis ce téléphone » : il lui suffira de scanner le code.</p>'+
     '<div class="ccin">'+champ('ftcHote','Adresse du serveur',k.hote,'text','192.168.1.20')+champ('ftcPort','Port',k.port)+'</div>'+
     '<div class="ccin">'+champ('ftcUser','Identifiant',k.utilisateur)+champ('ftcPass','Mot de passe',k.motDePasse,'password')+champ('ftcDir','Dossier distant',k.chemin,'text','/')+'</div>'+
     '<div class="ftacts"><button class="btn" type="button" data-a="tester">Tester la connexion</button>'+
@@ -2350,6 +2761,11 @@ function ftCard(){
   '<p class="note" id="ftDossier"></p>'+
   '<div class="ftliste" id="ftListe"></div>'+
   '<details class="sec ftsec"><summary>Journal du partage</summary><div class="secb"><div class="ftlog" id="ftLog"></div></div></details>'+
+  '<details class="sec ftsec"><summary>Ça ne marche pas : vérifier point par point</summary><div class="secb">'+
+    '<button class="btn" type="button" data-a="diag">Lancer la vérification</button>'+
+    '<div class="ftcheck" id="ftCheck"></div>'+
+    '<p class="note">La vérification regarde ce que l\'application voit : le pont avec Android, l\'adresse Wi-Fi, le port, la page navigateur et le dossier. Dis-moi ce qui s\'affiche en rouge, c\'est là qu\'il faut chercher.</p>'+
+  '</div></details>'+
   '</section>';
 }
 
@@ -2456,6 +2872,7 @@ function ftBind(view){
       if(q==='copier'){ const u=ftUrl(etat); if(u) clipCopy(u); }
       if(q==='ajouter'){ if(dispo) ftpAppel('ftpAjouter'); else toast('Disponible seulement dans l\'application Android.'); }
       if(q==='tester'){ lancerClient('ftpcLister'); }
+      if(q==='diag'){ diagnostic(); }
       if(q==='envoyer'){
         const noms=Object.keys(coches).filter(function(k){ return coches[k]; });
         if(!noms.length){ toast('Coche d\'abord les fichiers à envoyer.'); return; }
@@ -2479,6 +2896,33 @@ function ftBind(view){
     if(e.target.closest('.ftvue[data-md="rec"] .ccin')) lireReglages();
     if(e.target.closest('.ftvue[data-md="env"] .ccin')) lireClient();
   });
+
+  // Vérification point par point : on dit ce qui manque, pas « ça ne marche pas ».
+  function diagnostic(){
+    const z=card.querySelector('#ftCheck'); if(!z) return;
+    const e=dispo?ftpJson('ftpEtat'):null, c=ftReglages(), L=[];
+    const ok=function(t,d){ L.push([true,t,d]); }, ko=function(t,d){ L.push([false,t,d]); };
+    if(!dispo) ko('Pont avec Android','Cet écran tourne dans un navigateur : aucun partage réseau n\'est possible. Installe l\'application.');
+    else ok('Pont avec Android','L\'application répond.');
+    if(dispo){
+      if(!e) ko('Réponse du service','L\'application répond au pont mais pas au service de partage. Ferme et rouvre l\'application.');
+      else {
+        ok('Réponse du service','État lu correctement.');
+        const ad=e.adresses||[];
+        if(!ad.length) ko('Adresse sur le réseau','Aucune adresse IPv4 : le téléphone n\'est pas sur un Wi-Fi, ou il est en partage de connexion. Connecte-le au même réseau que l\'autre appareil.');
+        else ok('Adresse sur le réseau',ad.join(' · '));
+        if(e.actif){
+          ok('Partage ouvert','Port '+e.port+(e.portWeb?' · page navigateur sur le port '+e.portWeb:''));
+          if(!e.portWeb) ko('Page navigateur','Le port '+(e.port+1)+' est occupé : seul un logiciel FTP pourra se connecter. Change le port dans les réglages du partage.');
+          else ok('Page navigateur','http://'+(ad[0]||'…')+':'+e.portWeb);
+        } else ko('Partage ouvert','Le partage est fermé. Touche « Ouvrir le partage ».');
+        if(e.dossier) ok('Dossier partagé',e.dossier); else ko('Dossier partagé','Aucun dossier : l\'application n\'a pas pu créer son dossier de transfert.');
+        if(c.ecriture) ok('Dépôt autorisé','L\'autre appareil peut déposer des fichiers.');
+        else ko('Dépôt autorisé','Le partage est en lecture seule : personne ne peut t\'envoyer de fichier. Coche l\'option dans les réglages.');
+      }
+    }
+    z.innerHTML=L.map(function(l){ return '<div class="ftck'+(l[0]?' ok':' ko')+'"><span>'+(l[0]?'✓':'✗')+'</span><div><b>'+esc(l[1])+'</b><i>'+esc(l[2])+'</i></div></div>'; }).join('');
+  }
 
   function lancerClient(quoi,noms){
     if(!dispo){ toast('Disponible seulement dans l\'application Android.'); return; }
@@ -2839,6 +3283,7 @@ function renderCalc(view){
       <button class="ck" data-ins="Ans" data-help="Ans">Ans</button>
       <span class="sp"></span>
       <button class="ck cpk" id="cClip" aria-label="Copier ou coller" title="Copier / coller"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="9.5" rx="1.5"/><path d="M3.5 11V3a1.5 1.5 0 0 1 1.5-1.5h6"/></svg></button>
+      <button class="ck cpct" id="cPct" aria-label="Envoyer le résultat vers Pourcentage" title="Envoyer le résultat vers Pourcentage"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4.4" cy="4.4" r="2"/><circle cx="11.6" cy="11.6" r="2"/><path d="M12.5 3.5 3.5 12.5"/></svg></button>
       <button class="ck ar" data-mv="-1" aria-label="Curseur à gauche">‹</button><button class="ck ar" data-mv="1" aria-label="Curseur à droite">›</button>
       <button class="ck cside" id="cSide" aria-label="Clavier à gauche ou à droite" title="Déplacer le clavier (appui long sur le clavier aussi)">⇄</button>
     </div>
@@ -2949,6 +3394,7 @@ function renderCalc(view){
     if(b.dataset.ins) press(b.dataset.ins);
     else if(b.dataset.mv) move(Number(b.dataset.mv));
     else if(b.id==='cSide') flipSide();
+    else if(b.id==='cPct') versPourcentage();
     else if(b.dataset.fmt){ mode=crow.classList.contains('compact')?(mode==='frac'?'dec':'frac'):b.dataset.fmt; store('calcFmt',mode); paintModes(); paintHist(false); update(); }
     else if(b.dataset.ang){ deg=crow.classList.contains('compact')?!deg:b.dataset.ang==='deg'; store('calcAng',deg?'deg':'rad'); paintModes(); update(); } });
 
@@ -2969,6 +3415,8 @@ function renderCalc(view){
     // réglages : si la rangée déborde, on n'affiche que le mode actif, qui bascule au toucher
     crow.classList.remove('compact');
     const col=cx.querySelector('.cmain');
+    // tablette ou grand écran : le clavier reste large comme un téléphone, le reste va aux calculs
+    cx.classList.toggle('large', !!(col&&col.clientWidth>520));
     if(crow.scrollWidth>crow.clientWidth+2||(col&&col.clientWidth<400)) crow.classList.add('compact');
   }
   if((window.pageYOffset||0)>0) scrollTo(0,0);
@@ -2990,6 +3438,15 @@ function renderCalc(view){
   // ----- Copier / coller -----
   const plain=x=>{ let t=String(x||''); for(let i=0;i<8&&/⦃/.test(t);i++) t=t.replace(/⦃([^⦃⦄]*)⦄/g,(m,y)=>/^[\d,]+$/.test(y)?y:'('+y+')'); return t; };
   const resText=()=>{ if(!expr.trim()) return ''; try{ return plain(fmtVal(calcEval(expr,ctx),mode).raw); }catch(_){ return ''; } };
+  // Envoyer le résultat vers Pourcentage : le calcul en cours s'il donne un résultat,
+  // sinon le dernier résultat de l'historique.
+  function versPourcentage(){
+    let v=resText();
+    if(!v&&hist.length) v=plain(fmtVal(hist[hist.length-1].v,mode).raw);
+    if(!v){ toast('Rien à envoyer : fais d\'abord un calcul.'); return; }
+    store('pctVers',v); haptic('key');
+    show('pct'); toast(v+' repris comme valeur de départ dans Pourcentage.');
+  }
   function pasteCalc(t){ const z=String(t).replace(/[\s\u00a0\u202f]/g,'').replace(/\*/g,'×').replace(/\//g,'÷').replace(/\./g,',').replace(/-/g,'−'); let n=0;
     for(const ch of z){ if(/[\d,+×÷−()%^E²π]/.test(ch)){ press(ch); n++; } } if(!n) toast('Rien à coller : le presse-papiers ne contient pas de calcul.'); }
   function calcClip(rect){
@@ -4320,10 +4777,70 @@ const USI_SECS=[
  ['cout','Coûts','Coût d\'usinage à la pièce et au lot']];
 const USI_OF={perc:'perc',frai:'frai',tour:'tour',tar:'file'};
 
+// ---------- Icônes de menu : ordre mémorisé, appui long pour déplacer ----------
+// Même geste que pour les onglets du haut : on appuie, ça vibre, on glisse, on lâche.
+function ordreMenu(cle, secs){
+  const m=(store(cle)||'').split(',').filter(Boolean);
+  return secs.slice().sort(function(a,b){
+    const ia=m.indexOf(a[0]), ib=m.indexOf(b[0]);
+    return (ia<0?99:ia)-(ib<0?99:ib); });
+}
+function grilleDeplacable(grille, cle, attr){
+  if(!grille) return;
+  let lp=null, drag=null, skip=false, idDoigt=null;
+  const tuiles=function(){ return [].slice.call(grille.querySelectorAll('['+attr+']')); };
+  function debut(b,x,y){
+    annule();
+    lp={b:b,x:x,y:y,t:setTimeout(function(){
+      lp=null; drag={b:b}; b.classList.add('dragging'); grille.classList.add('reorder'); buzz();
+    },450)};
+  }
+  function bouge(x,y){
+    if(lp&&Math.hypot(x-lp.x,y-lp.y)>12) annule();
+    if(!drag) return true;
+    const autres=tuiles().filter(function(o){ return o!==drag.b; });
+    let cible=null;
+    for(let i=0;i<autres.length;i++){
+      const r=autres[i].getBoundingClientRect();
+      if(y<r.top || (y<=r.bottom && x<r.left+r.width/2)){ cible=autres[i]; break; }
+    }
+    if(cible){ if(drag.b.nextElementSibling!==cible) grille.insertBefore(drag.b,cible); }
+    else if(grille.lastElementChild!==drag.b) grille.appendChild(drag.b);
+    return false;
+  }
+  function annule(){ if(lp){ clearTimeout(lp.t); lp=null; } }
+  function fin(){
+    annule();
+    if(!drag) return;
+    drag.b.classList.remove('dragging'); grille.classList.remove('reorder');
+    skip=true; setTimeout(function(){ skip=false; },400);
+    store(cle, tuiles().map(function(b){ return b.getAttribute(attr); }).join(','));
+    drag=null; buzz();
+  }
+  grille.addEventListener('pointerdown',function(e){ if(e.pointerType==='touch') return;
+    const b=e.target.closest('['+attr+']'); if(!b||e.button>0) return;
+    debut(b,e.clientX,e.clientY); try{ b.setPointerCapture(e.pointerId); }catch(_){} });
+  grille.addEventListener('pointermove',function(e){ if(e.pointerType==='touch') return; if(!bouge(e.clientX,e.clientY)) e.preventDefault(); });
+  grille.addEventListener('pointerup',function(e){ if(e.pointerType!=='touch') fin(); });
+  grille.addEventListener('pointercancel',function(e){ if(e.pointerType!=='touch') fin(); });
+  grille.addEventListener('touchstart',function(e){
+    if(e.touches.length>1){ fin(); return; }
+    const t=e.changedTouches[0], b=t.target.closest&&t.target.closest('['+attr+']');
+    if(!b) return; idDoigt=t.identifier; debut(b,t.clientX,t.clientY); },{passive:true});
+  grille.addEventListener('touchmove',function(e){
+    const t=[].slice.call(e.changedTouches).filter(function(x){ return x.identifier===idDoigt; })[0];
+    if(!t) return; if(!bouge(t.clientX,t.clientY)) e.preventDefault(); },{passive:false});
+  const finTactile=function(e){ if([].slice.call(e.changedTouches).some(function(x){ return x.identifier===idDoigt; })){ idDoigt=null; fin(); } };
+  grille.addEventListener('touchend',finTactile); grille.addEventListener('touchcancel',finTactile);
+  grille.addEventListener('click',function(e){ if(skip){ e.stopPropagation(); e.preventDefault(); skip=false; } },true);
+  grille.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+}
+
 function usiGrille(){
   return '<section class="card usicard"><h2>Usinage</h2>'+
   '<p class="hint" style="margin:0">Choisis l\'opération. Chaque section calcule ses conditions de coupe et explique l\'usinage avec un schéma animé.</p>'+
-  '<div class="usig">'+USI_SECS.map(function(s){
+  '<p class="usiaide">Appui long sur une icône puis glisser : tu la mets où tu veux.</p>'+
+  '<div class="usig">'+ordreMenu('usiOrdre',USI_SECS).map(function(s){
     return '<button class="usit" data-sec="'+s[0]+'"><span class="usii">'+USI_IC[s[0]]+'</span>'+
       '<b>'+esc(s[1])+'</b><i>'+esc(s[2])+'</i></button>'; }).join('')+'</div></section>';
 }
@@ -4336,6 +4853,7 @@ function renderUsi(view){
   const sec=USI.sec;
   view.dataset.sec=sec||'';
   if(!sec||!USI_OF[sec]&&sec!=='info'&&sec!=='cout'){ view.append(el(usiGrille()));
+    grilleDeplacable(view.querySelector('.usig'),'usiOrdre','data-sec');
     view.addEventListener('click',function(e){ const b=e.target.closest('[data-sec]'); if(!b) return;
       USI.sec=b.dataset.sec; store('usiSec',USI.sec); show('usi'); window.scrollTo({top:0}); });
     return; }
@@ -5179,6 +5697,381 @@ function renderCont(view){
   show2(tab);
 }
 
+
+// ---------- BENNES ET CAMIONS BENNES ----------
+// sys : fixe = benne basculante du camion · amp = ampliroll (crochet) · multi = multibenne (chaînes)
+const BEN_SYS={
+ fixe:{t:'Benne basculante',h:'Elle fait corps avec le châssis et bascule par vérin. On ne la laisse pas sur place.',
+   n:'Chargement par-dessus les ridelles ou par l\'arrière une fois la porte ouverte.'},
+ amp:{t:'Ampliroll (bras à crochet)',h:'Le bras du camion attrape l\'anneau avant du caisson et le fait rouler sur ses galets. Le caisson reste sur le chantier.',
+   n:'Norme DIN 30722 : crochet à 1 570 mm sur poids lourd, environ 1 000 mm sur petit porteur. Il faut 5,5 m de hauteur libre pour lever le bras, et 3 à 4 m de recul derrière le camion.'},
+ multi:{t:'Multibenne (benne à chaînes)',h:'Deux bras munis de chaînes saisissent les tourillons latéraux et soulèvent la benne par le haut.',
+   n:'Norme NF R17-108. Elle se pose au plus près, même dans une cour étroite, mais demande de la hauteur libre au-dessus : la benne passe par le dessus du camion.'}};
+
+const BENNES=[
+ // ---------- Camion 3,5 t, permis B ----------
+ {id:'b35',n:'Benne basculante 3,5 t',cls:'vl',sys:'fixe',vol:2.5,volt:'2 à 3',ext:[3000,1800,400],tare:null,cu:1000,cumin:800,cumax:1200,
+  d:'La benne du 3,5 t de location : trois ridelles rabattables, bascule à l\'arrière, hauteur de chargement très basse. C\'est le véhicule qu\'on conduit avec un permis B.',
+  pour:['Gravats en petite quantité','Terre et déchets verts','Évacuation au fil du chantier','Livraison de sable ou de grave'],
+  att:'La charge utile tourne autour d\'une tonne : avec des gravats à 1,5 t/m³, elle est atteinte avant d\'avoir rempli 1 m³. Le volume ne sert à rien si la masse est dépassée.',src:'bl'},
+ {id:'vl4',n:'Caisson ampliroll VL 4 m³',cls:'vl',sys:'amp',vol:4,volt:'4',ext:[2900,1800,900],tare:350,cu:1000,
+  d:'Le plus petit caisson à crochet, posé par un porteur de 3,5 t. Il tient sur une place de stationnement.',
+  pour:['Gravats de salle de bains','Petits chantiers en ville','Déchets de jardin'],
+  att:'Caisson à crochet bas (≈ 1 000 mm) : il ne va pas sur un bras de poids lourd.',src:'ap'},
+ {id:'vl6',n:'Caisson ampliroll VL 6 m³',cls:'vl',sys:'amp',vol:6,volt:'6',ext:[3400,1900,1000],tare:420,cu:1100,
+  d:'Le caisson courant du porteur léger : assez grand pour un chantier de rénovation, assez petit pour une cour.',
+  pour:['Rénovation d\'une pièce','Déchets mélangés légers','Encombrants'],
+  att:'Avec des gravats, on s\'arrête vers 700 litres de matière : au-delà, le camion est en surcharge.',src:'ap'},
+ {id:'vl8',n:'Caisson ampliroll VL 8 m³',cls:'vl',sys:'amp',vol:8,volt:'8',ext:[3900,1950,1150],tare:480,cu:1200,
+  d:'La plus grande benne qu\'un porteur léger peut poser. Réservée aux déchets légers et volumineux.',
+  pour:['Cartons et emballages','Déchets verts','Débarras de maison'],
+  att:'Au-dessus de 7,5 t de PTAC il faut le permis C1 : vérifie ce que la location permet de conduire.',src:'ap'},
+ // ---------- Poids lourds : ampliroll ----------
+ {id:'a8',n:'Ampliroll 8 m³',cls:'pl',sys:'amp',vol:8,volt:'8',ext:[4500,2500,900],int:[4250,null,null],tare:1100,cu:10000,
+  d:'Benne basse à porte arrière, taillée pour le lourd : le volume est petit, la charge utile ne l\'est pas.',
+  pour:['Gravats et béton de démolition','Terre','Grave et enrobé raboté'],
+  att:'Le camion atteint sa charge bien avant le bord : 8 m³ de gravats pèsent déjà 12 t.',src:'bb'},
+ {id:'a10',n:'Ampliroll 10 m³',cls:'pl',sys:'amp',vol:10,volt:'10',ext:[6000,2500,1050],tare:1300,cu:11000,
+  d:'Benne longue et basse. En version étanche, c\'est la benne à boues : ouverture d\'un seul côté.',
+  pour:['Boues et déblais humides','Gravats','Terre de terrassement'],
+  att:'Une benne étanche ne se bâche pas de la même façon : vérifie l\'obligation de couverture avant de rouler.',src:'bb'},
+ {id:'a15',n:'Ampliroll 15 m³ ouverte',cls:'pl',sys:'amp',vol:15,volt:'15',ext:[6000,2500,1450],int:[5500,null,null],tare:1600,cu:12000,
+  d:'La benne la plus louée : porte arrière, bord à hauteur d\'homme, on y jette sans monter dessus.',
+  pour:['Déchets de chantier mélangés','Débarras','Bois et plâtre','Encombrants'],
+  att:'Avec des gravats, elle est pleine en masse à moitié remplie. Pour du lourd, prends une 8 ou une 10.',src:'bb'},
+ {id:'a15f',n:'Ampliroll 15 m³ fermée',cls:'pl',sys:'amp',vol:15,volt:'15',ext:[6000,2500,1450],int:[5500,null,null],tare:1900,cu:11500,
+  d:'Même benne, couvercle fermé par vérin hydraulique. Elle isole le contenu de la pluie et des regards.',
+  pour:['Amiante liée conditionnée','Déchets dangereux emballés','Déchets au plomb','Archives à détruire'],
+  att:'Une benne à déchets dangereux ne se partage pas avec le tout-venant : le bordereau de suivi (BSD) accompagne le transport.',src:'bb'},
+ {id:'a15om',n:'Ampliroll 15 m³ à capots (OM)',cls:'pl',sys:'amp',vol:15,volt:'15',ext:[6000,2500,1940],tare:1800,cu:11000,
+  d:'Benne haute à capots relevables, pour garder au sec ce qui perd sa valeur mouillé.',
+  pour:['Cartons et papiers','DIB secs','Films plastiques'],
+  att:'Les capots prennent de la hauteur : prévois le gabarit au passage des portails.',src:'bb'},
+ {id:'a20',n:'Ampliroll 20 m³',cls:'pl',sys:'amp',vol:20,volt:'20',ext:[6000,2300,1800],tare:2000,cu:12000,
+  d:'Le compromis entre le volume et l\'encombrement, pour des déchets de densité moyenne.',
+  pour:['Déchets industriels banals','Bois','Débarras de volume'],
+  att:'Interdite aux gravats chez la plupart des loueurs : la benne serait en surcharge bien avant d\'être pleine.',src:'bl'},
+ {id:'a30',n:'Ampliroll 30 m³',cls:'pl',sys:'amp',vol:30,volt:'30',ext:[6000,2500,2800],tare:2600,cu:11000,
+  d:'La grande benne haute, ouverte ou fermée par vérin, parfois avec un filet intégré.',
+  pour:['Polystyrène et isolants','Cartons en vrac','Déchets verts légers','Mobilier'],
+  att:'Réservée au très léger : au-delà de 0,35 t/m³ de densité, la charge utile est atteinte avant le bord.',src:'bb'},
+ // ---------- Poids lourds : multibennes ----------
+ {id:'m5',n:'Multibenne 5 m³',cls:'pl',sys:'multi',vol:5,volt:'5',ext:[3000,1800,1000],tare:600,cu:5000,
+  d:'Petite benne à chaînes, prise par le haut : elle se pose au plus près, même dans une cour fermée.',
+  pour:['Gravats','Petits chantiers','Déchets de maçonnerie'],
+  att:'Le camion passe deux bras au-dessus de la benne : il faut la hauteur libre, pas la longueur de recul.',src:'bl'},
+ {id:'m8',n:'Multibenne 8 m³',cls:'pl',sys:'multi',vol:8,volt:'8',ext:[3500,1800,1300],tare:750,cu:6000,
+  d:'La benne à chaînes la plus répandue : elle tient sur une place de livraison.',
+  pour:['Rénovation de cuisine ou de salle de bains','Toiture','Déchets mélangés'],
+  att:'Tourillons à la norme NF R17-108 : une benne ampliroll ne se prend pas avec ce camion, et l\'inverse non plus.',src:'bl'},
+ {id:'m12',n:'Multibenne 12 m³',cls:'pl',sys:'multi',vol:12,volt:'12',ext:[3600,2000,1700],tare:950,cu:7000,
+  d:'La plus haute des bennes à chaînes courantes : du volume sans allonger l\'emprise au sol.',
+  pour:['Débarras','Bois','Déchets de second œuvre'],
+  att:'Le bord est haut : prévois une rampe ou une brouette basculante pour charger.',src:'bl'}
+];
+const BEN_SRC=[
+ ['bb','Big Bennes, tableau des bennes ampliroll','https://www.bigbennes.com/wp-content/uploads/2024/10/TABLEAU-AMPLIROLL.pdf'],
+ ['bl','Benne Location, dimensions et volumes','https://benne-location.org/benne-ampliroll'],
+ ['ap','Ordre de grandeur du marché (porteurs légers), à confirmer auprès du loueur','']
+];
+
+// Masses volumiques et foisonnement. dmin/dmax : masse volumique en place, en t/m³.
+// f : gonflement au décaissement, en % (1,25 = +25 %). s : source (voir BEN_SRC2).
+const BMAT=[
+ {id:'terrev',n:'Terre végétale',fam:'Terres',dmin:1.2,dmax:1.3,fmin:15,fmax:25,s:'kc',
+  note:'Sèche. Détrempée, elle peut dépasser 1,6 t/m³ : une benne de terre après la pluie, c\'est une benne de plus en masse.'},
+ {id:'limon',n:'Terre ordinaire, limon',fam:'Terres',dmin:1.6,dmax:1.8,fmin:25,fmax:30,s:'kc',
+  note:'La valeur de référence des terrassiers : 1,7 t/m³ en place, environ 1,3 t/m³ une fois foisonnée dans la benne.'},
+ {id:'argile',n:'Argile',fam:'Terres',dmin:1.8,dmax:2.0,fmin:30,fmax:45,s:'kc',
+  note:'Elle colle à la benne et au godet : prévois du temps de vidage et un foisonnement résiduel de 5 à 10 %.'},
+ {id:'craie',n:'Craie, marne',fam:'Terres',dmin:1.8,dmax:2.0,fmin:30,fmax:50,s:'kc',
+  note:'Foisonnement résiduel important (10 à 20 %) : le remblai ne reprendra pas son volume d\'origine.'},
+ {id:'roche',n:'Roche abattue (brise-roche ou minage)',fam:'Terres',dmin:2.4,dmax:2.7,fmin:50,fmax:80,s:'kc',
+  note:'Le foisonnement double presque le volume à évacuer. C\'est le matériau qui fait exploser le nombre de rotations.'},
+ {id:'sables',n:'Sable 0/4 sec',fam:'Granulats',dmin:1.5,dmax:1.5,fmin:5,fmax:15,s:'kc',
+  note:'Après compactage il monte à 1,7 t/m³ : ne commande pas au volume foisonné ce qui sera compacté.'},
+ {id:'sableh',n:'Sable 0/4 humide',fam:'Granulats',dmin:1.75,dmax:1.75,fmin:5,fmax:15,s:'kc',
+  note:'Une pluie entre la livraison et la pose ajoute environ 250 kg au mètre cube.'},
+ {id:'grave',n:'Grave 0/31,5 naturelle',fam:'Granulats',dmin:1.65,dmax:1.65,fmin:5,fmax:15,s:'kc',
+  note:'2,15 t/m³ une fois compactée : c\'est la valeur à prendre pour commander une couche de forme.'},
+ {id:'graver',n:'Grave recyclée (béton concassé)',fam:'Granulats',dmin:1.40,dmax:1.40,fmin:5,fmax:15,s:'kc',
+  note:'Plus légère que la grave naturelle, et moins chère ; 1,85 t/m³ compactée.'},
+ {id:'gravier',n:'Gravier, gravillons',fam:'Granulats',dmin:1.4,dmax:1.7,fmin:5,fmax:15,s:'kc',note:''},
+ {id:'betona',n:'Béton armé (massif)',fam:'Démolition',dmin:2.5,dmax:2.5,fmin:50,fmax:70,s:'kc',
+  note:'Avant démolition. Une fois cassé, compte plutôt le béton concassé : les vides prennent de la place.'},
+ {id:'betonc',n:'Béton concassé de démolition',fam:'Démolition',dmin:1.45,dmax:1.45,fmin:0,fmax:0,s:'kc',
+  note:'Déjà foisonné : c\'est l\'état dans lequel il arrive dans la benne.'},
+ {id:'gravats',n:'Gravats mélangés',fam:'Démolition',dmin:1.5,dmax:1.8,fmin:0,fmax:0,s:'bg',
+  note:'Le matériau de référence de la benne de chantier. 1,5 t/m³ suffit à saturer une 8 m³ sur un camion à 12 t de charge utile.'},
+ {id:'parpaing',n:'Parpaings et briques cassés',fam:'Démolition',dmin:1.3,dmax:1.8,fmin:0,fmax:0,s:'bg',note:''},
+ {id:'tuile',n:'Tuiles et terre cuite',fam:'Démolition',dmin:1.2,dmax:2.0,fmin:0,fmax:0,s:'bg',
+  note:'Très variable selon la casse : des tuiles entières laissent beaucoup de vide, des tuiles broyées non.'},
+ {id:'mortier',n:'Mortier de maçonnerie',fam:'Démolition',dmin:1.8,dmax:2.0,fmin:0,fmax:0,s:'kc',note:''},
+ {id:'enrobe',n:'Enrobé raboté (croûtes)',fam:'Démolition',dmin:1.5,dmax:1.8,fmin:0,fmax:0,s:'~',
+  note:'Ordre de grandeur. L\'enrobé en place est plus lourd (environ 2,4 t/m³) que les croûtes foisonnées.'},
+ {id:'platre',n:'Plâtre et plaques de plâtre',fam:'Second œuvre',dmin:0.6,dmax:0.9,fmin:0,fmax:0,s:'~',
+  note:'Ordre de grandeur, en vrac. Le plâtre se trie à part : mélangé aux gravats, il déclasse toute la benne.'},
+ {id:'bois',n:'Bois, palettes en vrac',fam:'Second œuvre',dmin:0.25,dmax:0.4,fmin:0,fmax:0,s:'~',
+  note:'Ordre de grandeur. Casser les palettes double ce que la benne contient.'},
+ {id:'ferraille',n:'Ferraille en vrac',fam:'Second œuvre',dmin:0.8,dmax:1.5,fmin:0,fmax:0,s:'~',
+  note:'Ordre de grandeur, selon qu\'il s\'agit de tôle froissée ou de profilés. La ferraille se reprend, elle ne se jette pas.'},
+ {id:'vert',n:'Déchets verts (tonte, branches)',fam:'Léger',dmin:0.15,dmax:0.35,fmin:0,fmax:0,s:'bl',
+  note:'Les branches laissent des vides énormes : broyées, elles tiennent dans trois fois moins de volume.'},
+ {id:'toutven',n:'Tout-venant, encombrants',fam:'Léger',dmin:0.15,dmax:0.3,fmin:0,fmax:0,s:'bl',
+  note:'C\'est pour ces déchets que les bennes de 20 et 30 m³ existent : le volume est la contrainte, pas la masse.'},
+ {id:'carton',n:'Cartons et emballages',fam:'Léger',dmin:0.05,dmax:0.15,fmin:0,fmax:0,s:'~',
+  note:'Ordre de grandeur, non compactés. Une 30 m³ pleine de cartons pèse rarement plus de 3 tonnes.'}
+];
+const BEN_SRC2=[
+ ['kc','Koncrete, densités du BTP et coefficients de foisonnement','https://www.koncrete.fr/blog/densite-des-materiaux-du-btp-le-tableau-complet'],
+ ['bg','Bennes et gravats, combien pèse 1 m³ de gravats','https://bennes-et-gravats.fr/combien-pese-1-m3-de-gravats-tableau-des-densites-par-materiau'],
+ ['bl','Benne Location, repères de poids au mètre cube','https://benne-location.org/location-camion-benne'],
+ ['~','Ordre de grandeur usuel, non sourcé : à vérifier avant de commander','']
+];
+
+// Modélisation d'une benne : perspective cavalière cotée, avec une silhouette de 1,75 m
+// pour donner l'échelle au premier coup d'œil.
+// Silhouette humaine de référence : un pictogramme plein, pas un bonhomme bâton.
+function benHomme(cx,base,h){
+  const n=v=>(+v).toFixed(1), T=0.062*h;
+  const bras=(x)=>`<path d="M${n(cx+x)} ${n(base-0.855*h)} h${n(0.042*h)} v${n(0.355*h)} a${n(0.021*h)} ${n(0.021*h)} 0 0 1 ${n(-0.042*h)} 0 z"/>`;
+  const jambe=(x)=>`<path d="M${n(cx+x)} ${n(base-0.56*h)} h${n(0.058*h)} v${n(0.52*h)} h${n(0.022*h)} v${n(0.04*h)} h${n(-0.08*h)} z"/>`;
+  return `<g class="bnp">`
+    + `<circle cx="${n(cx)}" cy="${n(base-0.932*h)} " r="${n(T)}"/>`
+    + `<path d="M${n(cx-0.052*h)} ${n(base-0.878*h)} h${n(0.104*h)} v${n(0.02*h)} h${n(-0.104*h)} z"/>`
+    + `<path d="M${n(cx-0.098*h)} ${n(base-0.862*h)} q${n(0.098*h)} ${n(-0.03*h)} ${n(0.196*h)} 0 l${n(-0.012*h)} ${n(0.36*h)} q${n(-0.086*h)} ${n(0.03*h)} ${n(-0.172*h)} 0 z"/>`
+    + bras(-0.138*h) + bras(0.096*h) + jambe(-0.082*h) + jambe(0.024*h)
+    + `</g>`;
+}
+// Modélisation d'une benne : perspective cavalière cotée. Les formes suivent le matériel
+// réel — caisson droit sur galets avec sa barre de crochet, benne à chaînes en trapèze,
+// benne basculante sur son châssis.
+function benSVG(b){
+  const W=380, H=212, MAXL=6500, s=232/MAXL;
+  const L=b.ext[0]*s, lg=b.ext[1]*s, Ht=b.ext[2]*s;
+  const dx=lg*0.50, dy=lg*0.29;
+  const camion=b.sys==='fixe';                                 // benne portée : la caisse est sur le châssis
+  const x0=camion?96:64, sol=H-58, hsol=camion?950*s:0, y0=sol-hsol-Ht, cot=camion?64:20;
+  const n=v=>(+v).toFixed(1), P=(x,y)=>n(x)+' '+n(y);
+  const pente=b.sys==='multi'?Math.min(Ht*0.75,L*0.22):0;     // fruit des abouts d'une benne à chaînes
+  const xbg=x0+pente, xbd=x0+L-pente;                          // bas de la caisse
+  // les trois faces
+  const face=`<polygon points="${P(x0,y0)} ${P(x0+L,y0)} ${P(xbd,y0+Ht)} ${P(xbg,y0+Ht)}" class="bnf"/>`;
+  const dessus=`<polygon points="${P(x0,y0)} ${P(x0+L,y0)} ${P(x0+L+dx,y0-dy)} ${P(x0+dx,y0-dy)}" class="bnt"/>`;
+  const bout=`<polygon points="${P(x0+L,y0)} ${P(x0+L+dx,y0-dy)} ${P(xbd+dx,y0+Ht-dy)} ${P(xbd,y0+Ht)}" class="bns"/>`;
+  const lisse=`<path d="M${P(x0,y0)} L${P(x0+dx,y0-dy)} L${P(x0+L+dx,y0-dy)}" class="bnlisse"/>`;
+  let nerv='';                                                 // raidisseurs verticaux de la paroi
+  const pas=Math.max(14,L/9);
+  for(let x=xbg+pas*0.6;x<xbd-4;x+=pas){
+    const f=(x-xbg)/(xbd-xbg||1), xh=x0+(x0+L-x0)*((x-xbg)/(xbd-xbg||1));
+    nerv+=`<line x1="${n(xh)}" y1="${n(y0+2)}" x2="${n(x)}" y2="${n(y0+Ht-2)}" class="bnrib"/>`;
+  }
+  let det='';
+  if(b.sys==='amp'){
+    // longerons, galets de roulement et barre de crochet à l'avant
+    det+=`<rect x="${n(x0+3)}" y="${n(y0+Ht)}" width="${n(L-6)}" height="${n(3)}" class="bnlong"/>`
+       + `<circle cx="${n(x0+L-12)}" cy="${n(y0+Ht+6)}" r="5.5" class="bng"/><circle cx="${n(x0+L-12)}" cy="${n(y0+Ht+6)}" r="2" class="bngi"/>`
+       + `<circle cx="${n(x0+L-34)}" cy="${n(y0+Ht+6)}" r="5.5" class="bng"/><circle cx="${n(x0+L-34)}" cy="${n(y0+Ht+6)}" r="2" class="bngi"/>`;
+    const hy=Math.min(y0-4, sol-1570*s);                       // crochet DIN 30722 à 1 570 mm
+    const hb=Math.min(hy+6,y0-2);                              // la potence ne dépasse que du haut
+    det+=`<path d="M${P(x0+5,y0+1)} L${P(x0+5,hb)} M${P(x0+15,y0+1)} L${P(x0+15,hb)}" class="bnpost"/>`
+       + `<path d="M${P(x0+1,hb)} q${n(9)} ${n(-10)} ${n(18)} 0" class="bnhk"/>`
+       + `<circle cx="${n(x0+10)}" cy="${n(hb-5)}" r="2.6" class="bnhkd"/>`;
+    // porte arrière : charnières en haut, deux barres de verrouillage
+    det+=`<path d="M${P(xbd-2,y0+2)} L${P(xbd-2,y0+Ht-2)}" class="bnporte"/>`
+       + `<path d="M${P(xbd-10,y0+3)} L${P(xbd-10,y0+Ht-3)} M${P(xbd-22,y0+3)} L${P(xbd-22,y0+Ht-3)}" class="bnbarre"/>`;
+  } else if(b.sys==='multi'){
+    // tourillons de préhension et chaînes du bras
+    [0.3,0.72].forEach(function(f){ const x=x0+L*f, y=y0+Ht*0.42;
+      det+=`<circle cx="${n(x)}" cy="${n(y)}" r="4.2" class="bng"/><circle cx="${n(x)}" cy="${n(y)}" r="1.6" class="bngi"/>`
+         + `<path d="M${P(x,y)} L${P(x0+L*0.5-4,y0-20)}" class="bnch"/>`; });
+    det+=`<path d="M${P(x0+L*0.5-4,y0-20)} l4 -7 l4 7 z" class="bncr"/>`
+       + `<rect x="${n(xbg)}" y="${n(y0+Ht)}" width="${n(xbd-xbg)}" height="2.5" class="bnlong"/>`;
+  } else {
+    // benne basculante : châssis, cabine et roues
+    const chas=sol-14, cabh=sol-60;                             // châssis et cabine, schématiques
+    det+=`<rect x="${n(x0-48)}" y="${n(chas-5)}" width="${n(L+52)}" height="5" class="bnlong"/>`
+       + `<path d="M${P(x0-48,chas-5)} L${P(x0-48,cabh+10)} q0 -10 10 -10 L${P(x0-14,cabh)} L${P(x0-6,cabh+16)} L${P(x0-6,chas-5)} z" class="bncab"/>`
+       + `<path d="M${P(x0-42,cabh+13)} L${P(x0-16,cabh+6)} L${P(x0-11,cabh+17)} L${P(x0-42,cabh+17)} z" class="bnvit"/>`
+       + `<circle cx="${n(x0-30)}" cy="${n(sol-8)}" r="8" class="bng"/><circle cx="${n(x0-30)}" cy="${n(sol-8)}" r="3" class="bngi"/>`
+       + `<circle cx="${n(x0+L*0.72)}" cy="${n(sol-8)}" r="8" class="bng"/><circle cx="${n(x0+L*0.72)}" cy="${n(sol-8)}" r="3" class="bngi"/>`
+       + `<rect x="${n(x0)}" y="${n(y0+Ht)}" width="${n(L)}" height="3" class="bnlong"/>`;
+  }
+  // silhouette de 1,75 m, calée à droite
+  const hp=1750*s, px=Math.max(x0+L+dx+26, W-28);
+  const homme=benHomme(px,sol,hp)
+    + `<text x="${n(px)}" y="${n(sol+12)}" text-anchor="middle" class="bnlab">1,75 m</text>`;
+  // cotes
+  const yL=sol+24;
+  const cotes=`<line x1="${n(x0)}" y1="${n(y0+Ht+3)}" x2="${n(x0)}" y2="${n(yL+4)}" class="bnext"/>`
+    + `<line x1="${n(x0+L)}" y1="${n(y0+Ht+3)}" x2="${n(x0+L)}" y2="${n(yL+4)}" class="bnext"/>`
+    + `<line x1="${n(x0)}" y1="${n(yL)}" x2="${n(x0+L)}" y2="${n(yL)}" class="bndim" marker-start="url(#bA)" marker-end="url(#bA)"/>`
+    + `<text x="${n(x0+L/2)}" y="${n(yL+14)}" text-anchor="middle" class="bndimt">${fmt(b.ext[0],0)} mm de long</text>`
+    + `<line x1="${n(x0-cot)}" y1="${n(y0)}" x2="${n(x0-cot)}" y2="${n(y0+Ht)}" class="bndim" marker-start="url(#bA)" marker-end="url(#bA)"/>`
+    + `<line x1="${n(x0-cot-3)}" y1="${n(y0)}" x2="${n(x0-2)}" y2="${n(y0)}" class="bnext"/>`
+    + `<line x1="${n(x0-cot-3)}" y1="${n(y0+Ht)}" x2="${n(x0-2)}" y2="${n(y0+Ht)}" class="bnext"/>`
+    + `<text x="${n(x0-cot-4)}" y="${n(y0+Ht/2)}" text-anchor="end" dominant-baseline="middle" class="bndimt">${fmt(b.ext[2],0)}</text>`
+    + `<line x1="${n(x0+L+4)}" y1="${n(y0-2)}" x2="${n(x0+L+dx+4)}" y2="${n(y0-dy-2)}" class="bndim" marker-start="url(#bA)" marker-end="url(#bA)"/>`
+    + `<text x="${n(x0+L+dx+7)}" y="${n(y0-dy-4)}" class="bndimt">${fmt(b.ext[1],0)} mm</text>`;
+  const prise=b.sys==='amp'?'Caisson sur galets, pris par la barre de crochet'
+    :b.sys==='multi'?'Benne à chaînes, prise par les deux tourillons'
+    :'Benne basculante, solidaire du châssis';
+  return `<svg viewBox="0 0 ${W} ${H}" class="bnsvg" role="img" aria-label="${esc(b.n)} : ${fmt(b.ext[0],0)} sur ${fmt(b.ext[1],0)} sur ${fmt(b.ext[2],0)} millimètres">`
+    + `<defs><marker id="bA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--red)"/></marker></defs>`
+    + `<line x1="8" y1="${sol}" x2="${W-8}" y2="${sol}" class="bnsol"/>${dessus}${bout}${face}${nerv}${lisse}${det}${homme}${cotes}`
+    + `<text x="${W/2}" y="${H-4}" text-anchor="middle" class="bnlab">${esc(prise)}</text></svg>`;
+}
+const BEN_CLS={vl:'Camion 3,5 t · permis B',pl:'Poids lourd'};
+const BEN_REG=[
+ ['Permis et PTAC','Jusqu\'à 3,5 t de PTAC, le permis B suffit. De 3,5 à 7,5 t il faut le C1, au-delà le C. Le PTAC est sur la carte grise (case F.2) : c\'est camion + benne + chargement, pas la charge utile.'],
+ ['Charge utile réelle','Charge utile = PTAC − poids à vide du camion équipé. Sur un 3,5 t, il reste 800 kg à 1,2 t. Sur un porteur ampliroll, compte 10 à 14 t, caisson compris.'],
+ ['Hauteur libre','Un bras ampliroll a besoin d\'environ 5,5 m au-dessus du camion pour lever le caisson, et de 3 à 4 m de recul derrière. Une multibenne demande la hauteur, pas la longueur.'],
+ ['Sol et accès','Le camion chargé fait 19 à 26 t sur quatre essieux : pavés, dalles, regards et fosses septiques ne supportent pas forcément. Une plaque de répartition évite la mauvaise surprise.'],
+ ['Sur la voie publique','Benne sur le domaine public : autorisation d\'occupation en mairie, signalisation réfléchissante, éclairage la nuit. Le délai de demande va de 48 h à 15 jours selon les communes.'],
+ ['Bâchage','Le chargement ne doit ni dépasser les bords ni s\'envoler. Filet ou bâche obligatoire pour le léger ; la benne ne se charge pas « en dôme ».'],
+ ['Tri et interdits','Amiante, déchets dangereux, DEEE, pneus, bouteilles de gaz, batteries et peintures ne vont pas dans une benne de chantier ordinaire. Mélanger du plâtre à des gravats déclasse toute la benne, et la facture suit.'],
+ ['Traçabilité','Pour les déchets dangereux, le bordereau de suivi (BSD) voyage avec le chargement. Pour le reste, le bon d\'enlèvement du loueur tient lieu de preuve de traitement.']
+];
+
+function renderBen(view){
+  let tab=store('benTab')||'types', bid=store('benSel')||'a15', cls=store('benCls')||'tous';
+  const T=[['types','Bennes'],['comp','Comparatif'],['mat','Matériaux'],['reg','Règles']];
+  if(!T.some(t=>t[0]===tab)) tab='types';
+  if(!BENNES.some(b=>b.id===bid)) bid='a15';
+  view.append(el('<div class="subnav" role="tablist" aria-label="Rubriques bennes">'+
+    T.map(function(t){ return '<button role="tab" data-bt="'+t[0]+'">'+t[1]+'</button>'; }).join('')+'</div>'));
+  const P={}; T.forEach(function(t){ P[t[0]]=el('<div class="dpanels"></div>'); view.append(P[t[0]]); });
+  const voir=function(k){ tab=k; store('benTab',k);
+    view.querySelectorAll('[data-bt]').forEach(function(b){ b.setAttribute('aria-selected',b.dataset.bt===k); });
+    Object.keys(P).forEach(function(kk){ P[kk].hidden=kk!==k; }); };
+  view.querySelector('.subnav').addEventListener('click',function(e){ const b=e.target.closest('[data-bt]'); if(b){ voir(b.dataset.bt); if(scrollY>0) scrollTo({top:0}); } });
+  const kg=v=>v==null?'—':fmt(v,0)+' kg';
+  const t=v=>v==null?'—':fmt(v/1000,v<10000?1:0)+' t';
+
+  // ---------- Bennes ----------
+  P.types.append(el('<section class="card">'+
+    '<div class="seg bncls" role="radiogroup" aria-label="Classe de camion">'+
+      '<button type="button" role="radio" data-cl="tous">Toutes</button>'+
+      '<button type="button" role="radio" data-cl="vl">3,5 t</button>'+
+      '<button type="button" role="radio" data-cl="pl">Poids lourd</button></div>'+
+    '<div class="chips bnchips" id="bnChips"></div><div id="bnDet"></div></section>'));
+  const chips=P.types.querySelector('#bnChips'), det=P.types.querySelector('#bnDet');
+  function listeChips(){
+    const l=BENNES.filter(function(b){ return cls==='tous'||b.cls===cls; });
+    chips.innerHTML=l.map(function(b){ return '<button class="chip" data-b="'+b.id+'" aria-pressed="'+(b.id===bid)+'">'+esc(b.n)+'</button>'; }).join('');
+    P.types.querySelectorAll('[data-cl]').forEach(function(x){ x.setAttribute('aria-checked',x.dataset.cl===cls); });
+    if(!l.some(function(b){ return b.id===bid; })&&l.length){ bid=l[0].id; store('benSel',bid); }
+  }
+  function peindre(){
+    const b=BENNES.filter(function(x){ return x.id===bid; })[0], sy=BEN_SYS[b.sys];
+    chips.querySelectorAll('[data-b]').forEach(function(x){ x.setAttribute('aria-pressed',x.dataset.b===bid); });
+    const geo=b.ext[0]*b.ext[1]*b.ext[2]/1e9;
+    const srcN=BEN_SRC.filter(function(s){ return s[0]===b.src; })[0];
+    det.innerHTML='<div class="mhead"><h2>'+esc(b.n)+'</h2><span class="bncode">'+esc(BEN_CLS[b.cls])+'</span></div>'+
+      '<p class="bndesc">'+esc(b.d)+'</p>'+
+      benSVG(b)+
+      '<div class="ctkpi bnkpi"><div><span>Volume annoncé</span><b>'+esc(b.volt)+' m³</b></div>'+
+        '<div><span>Charge utile du camion</span><b>'+t(b.cu)+'</b></div>'+
+        '<div><span>Benne à vide</span><b>'+kg(b.tare)+'</b></div>'+
+        '<div><span>Emprise au sol</span><b>'+fmt(b.ext[0]/1000,2)+' × '+fmt(b.ext[1]/1000,2)+' m</b></div></div>'+
+      '<p class="ccwarn bnatt"><b>À surveiller.</b> '+esc(b.att)+'</p>'+
+      '<div class="tbl ctt"><table><tbody>'+
+        '<tr><td>Dimensions extérieures (L × l × h)</td><td>'+b.ext.map(function(v){ return fmt(v,0); }).join(' × ')+' mm</td></tr>'+
+        (b.int&&b.int[0]?'<tr><td>Longueur intérieure</td><td>'+fmt(b.int[0],0)+' mm</td></tr>':'')+
+        '<tr><td>Volume si on remplit le parallélépipède</td><td>'+fmt(geo,1)+' m³</td></tr>'+
+        '<tr><td>Manutention</td><td>'+esc(sy.t)+' — '+esc(sy.h)+'</td></tr>'+
+        '<tr><td>Ce qu\'il faut autour</td><td>'+esc(sy.n)+'</td></tr>'+
+        '<tr><td>Ce qu\'on y met</td><td>'+b.pour.map(esc).join(' · ')+'</td></tr>'+
+        '<tr><td>Masse à ne pas dépasser</td><td>'+t(b.cu)+' de marchandise, soit '+fmt(b.cu/1000/b.vol,2)+' t/m³ si la benne est pleine à ras bord</td></tr>'+
+      '</tbody></table></div>'+
+      '<p class="note">Le volume annoncé est le volume utile commercial : il est plus petit que le produit des trois dimensions, parce qu\'on ne charge pas une benne jusqu\'au bord. '+
+      (srcN?(srcN[2]?'Source : <a href="'+srcN[2]+'" target="_blank" rel="noopener">'+esc(srcN[1])+'</a>.':esc(srcN[1])+'.'):'')+'</p>';
+  }
+  P.types.addEventListener('click',function(e){
+    const c=e.target.closest('[data-cl]'); if(c){ cls=c.dataset.cl; store('benCls',cls); listeChips(); peindre(); return; }
+    const b=e.target.closest('[data-b]'); if(b){ bid=b.dataset.b; store('benSel',bid); peindre(); } });
+  listeChips(); peindre();
+
+  // ---------- Comparatif ----------
+  P.comp.append(el('<section class="card"><h2>Comparatif</h2>'+
+    '<div class="tbl ctcomp"><table><thead><tr><th>Benne</th><th>Camion</th><th>Prise</th><th>Volume</th><th>L × l × h (m)</th><th>Charge utile</th><th>Densité maxi</th></tr></thead><tbody>'+
+    BENNES.map(function(b){ return '<tr data-b="'+b.id+'"><td>'+esc(b.n)+'</td><td>'+(b.cls==='vl'?'3,5 t':'PL')+'</td>'+
+      '<td>'+(b.sys==='amp'?'Crochet':b.sys==='multi'?'Chaînes':'Fixe')+'</td><td>'+esc(b.volt)+' m³</td>'+
+      '<td>'+b.ext.map(function(v){ return fmt(v/1000,2); }).join(' × ')+'</td><td>'+t(b.cu)+'</td>'+
+      '<td>'+fmt(b.cu/1000/b.vol,2)+' t/m³</td></tr>'; }).join('')+'</tbody></table></div>'+
+    '<p class="note">Densité maxi = la masse volumique au-delà de laquelle le camion est en surcharge avant que la benne soit pleine. Compare-la à la densité du matériau dans l\'onglet Matériaux. Touche une ligne pour voir la benne.</p></section>'));
+  P.comp.addEventListener('click',function(e){ const r=e.target.closest('tr[data-b]'); if(!r) return;
+    bid=r.dataset.b; store('benSel',bid); cls='tous'; store('benCls',cls); listeChips(); peindre(); voir('types'); scrollTo({top:0}); });
+
+  // ---------- Matériaux et foisonnement ----------
+  P.mat.append(el('<section class="card" id="bmCard"><h2>Combien ça pèse, combien de bennes</h2>'+
+    '<p class="hint" style="margin:0">Donne le volume en place (celui du trou ou du mur avant démolition) : le foisonnement et la masse se calculent, et on regarde si la benne choisie tient le coup.</p>'+
+    '<div class="ccin">'+
+      '<label class="ccf" for="bmVol"><span class="ccl">Volume en place</span><input id="bmVol" inputmode="decimal" autocomplete="off" value="10"><span class="ccu"><i>m³</i></span></label>'+
+      '<label class="ccf" for="bmMat"><span class="ccl">Matériau</span><select id="bmMat">'+
+        BMAT.map(function(m){ return '<option value="'+m.id+'">'+esc(m.n)+'</option>'; }).join('')+'</select></label>'+
+      '<label class="ccf" for="bmBen"><span class="ccl">Benne</span><select id="bmBen">'+
+        BENNES.map(function(b){ return '<option value="'+b.id+'">'+esc(b.n)+'</option>'; }).join('')+'</select></label>'+
+    '</div>'+
+    '<div class="ccres" id="bmRes" aria-live="polite"></div>'+
+    '<p class="ccwarn" id="bmAvis" hidden></p>'+
+    '<p class="note" id="bmNote"></p></section>'));
+  const bmV=P.mat.querySelector('#bmVol'), bmM=P.mat.querySelector('#bmMat'), bmB=P.mat.querySelector('#bmBen'),
+        bmR=P.mat.querySelector('#bmRes'), bmA=P.mat.querySelector('#bmAvis'), bmN=P.mat.querySelector('#bmNote');
+  bmM.value=store('benMat')||'gravats'; bmB.value=store('benSel')||'a15';
+  if(store('benVol')) bmV.value=store('benVol');
+  function ligne(lib,val,unite,fort){ return '<div class="ccr'+(fort?' fort':'')+'"><span class="ccrl">'+esc(lib)+'</span><strong>'+val+' <i>'+esc(unite)+'</i></strong></div>'; }
+  function calcBen(){
+    const m=BMAT.filter(function(x){ return x.id===bmM.value; })[0], b=BENNES.filter(function(x){ return x.id===bmB.value; })[0];
+    if(!m||!b) return;
+    store('benMat',m.id); store('benVol',bmV.value);
+    const v=parse(bmV.value);
+    if(!isFinite(v)||v<=0){ bmR.innerHTML='<p class="ccvide">Donne un volume pour voir la masse et le nombre de bennes.</p>'; bmA.hidden=true; bmN.textContent=''; return; }
+    const d=(m.dmin+m.dmax)/2, f=1+(m.fmin+m.fmax)/200;
+    const vf=v*f, masse=v*d, nbVol=vf/b.vol, nbMasse=masse*1000/b.cu, nb=Math.max(nbVol,nbMasse);
+    const limite=nbMasse>nbVol?'la masse':'le volume';
+    bmR.innerHTML=
+      ligne('Volume une fois foisonné',fmt(vf,1),'m³')+
+      ligne('Masse à évacuer',fmt(masse,masse<10?2:1),'t',1)+
+      ligne('Bennes « '+b.volt+' m³ » nécessaires',fmt(nb,1),'→ '+Math.ceil(nb-0.02)+' rotation'+(Math.ceil(nb-0.02)>1?'s':''),1)+
+      ligne('Ce qui limite',limite==='la masse'?'Masse':'Volume',limite==='la masse'?'camion en surcharge avant le bord':'benne pleine avant la charge utile');
+    const dmax=b.cu/1000/b.vol;
+    if(d>dmax){ bmA.hidden=false;
+      bmA.innerHTML='<b>Benne mal choisie.</b> À '+fmt(d,2)+' t/m³, le camion atteint ses '+fmt(b.cu/1000,1)+' t quand la benne n\'est remplie qu\'à '+fmt(dmax/d*100,0)+' %. Une benne plus petite coûte moins cher au voyage.'; }
+    else { bmA.hidden=false;
+      bmA.className='ccwarn ok';
+      bmA.innerHTML='<b>Benne cohérente.</b> À '+fmt(d,2)+' t/m³, la benne se remplit avant que le camion soit chargé : tu profites de tout le volume.'; }
+    bmN.innerHTML='Masse volumique retenue : '+fmt(d,2)+' t/m³ (fourchette '+fmt(m.dmin,2)+' à '+fmt(m.dmax,2)+'). '+
+      (m.fmax?'Foisonnement '+m.fmin+' à '+m.fmax+' %, soit un coefficient de '+fmt(f,2)+'. ':'Matériau déjà foisonné : pas de coefficient à appliquer. ')+
+      (m.note?esc(m.note):'');
+  }
+  [bmV,bmM,bmB].forEach(function(x){ x.addEventListener('input',calcBen); x.addEventListener('change',calcBen); });
+  calcBen();
+
+  const fams=[]; BMAT.forEach(function(m){ if(fams.indexOf(m.fam)<0) fams.push(m.fam); });
+  P.mat.append(el('<section class="card"><h2>Masses volumiques et foisonnement</h2>'+
+    fams.map(function(f){ return '<h3 class="bmfam">'+esc(f)+'</h3>'+
+      '<div class="tbl bmtbl"><table><thead><tr><th>Matériau</th><th>En place</th><th>Foisonnement</th><th>Dans la benne</th></tr></thead><tbody>'+
+      BMAT.filter(function(m){ return m.fam===f; }).map(function(m){
+        const d=(m.dmin+m.dmax)/2, co=1+(m.fmin+m.fmax)/200;
+        return '<tr><td>'+esc(m.n)+(m.s==='~'?' <span class="bmapp" title="Ordre de grandeur, non sourcé">≈</span>':'')+'</td>'+
+          '<td>'+(m.dmin===m.dmax?fmt(m.dmin,2):fmt(m.dmin,2)+' à '+fmt(m.dmax,2))+'</td>'+
+          '<td>'+(m.fmax?'+ '+m.fmin+' à '+m.fmax+' %':'—')+'</td>'+
+          '<td>'+fmt(d/co,2)+'</td></tr>'; }).join('')+'</tbody></table></div>'; }).join('')+
+    '<p class="note"><b>En place</b> = masse volumique avant d\'y toucher, en t/m³. <b>Foisonnement</b> = gonflement une fois décaissé : 10 m³ de terre ordinaire donnent environ 13 m³ à évacuer. <b>Dans la benne</b> = masse volumique du matériau foisonné, celle qui remplit vraiment le camion. Le signe ≈ marque un ordre de grandeur non sourcé.</p>'+
+    '<p class="note">Sources : '+BEN_SRC2.filter(function(s){ return s[2]; }).map(function(s){ return '<a href="'+s[2]+'" target="_blank" rel="noopener">'+esc(s[1])+'</a>'; }).join(' · ')+'.</p></section>'));
+
+  // ---------- Règles ----------
+  P.reg.append(el('<section class="card"><h2>Ce qu\'il faut savoir avant de commander</h2>'+
+    '<div class="tbl ctt"><table><tbody>'+BEN_REG.map(function(r){ return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>'; }).join('')+'</tbody></table></div>'+
+    '<p class="note">Valeurs et règles courantes en France. Les arrêtés municipaux, les conditions du loueur et le règlement de la déchèterie peuvent être plus stricts.</p></section>'));
+  P.reg.append(el('<section class="card"><h2>Les trois façons de poser une benne</h2>'+
+    Object.keys(BEN_SYS).map(function(k){ const s=BEN_SYS[k];
+      return '<div class="tvi ctacc"><div><h3>'+esc(s.t)+'</h3><p>'+esc(s.h)+'</p><p class="note" style="margin:4px 0 0">'+esc(s.n)+'</p></div></div>'; }).join('')+'</section>'));
+  voir(tab);
+}
+
+
 // ---------- RECHERCHE ----------
 const nrm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\./g,',');
 let IDX=null;
@@ -5219,6 +6112,15 @@ function buildIdx(){
   add('Classification périodique','Tableau des éléments : propriétés, à retenir, usages','per','tableau periodique mendeleiev element chimique classification atome symbole',go('per'));
   PT.forEach(e=>add(e.s+' · '+e.n,'Élément n° '+e.z+' · '+PT_CAT[e.c]+(PT_NOTE[e.s]?' · '+PT_NOTE[e.s][1][0]:''),'per','element chimique '+e.s+' '+(PT_NOTE[e.s]?PT_NOTE[e.s][1].join(' '):''),go('per',()=>store('perPick',e.s))));
   add('Conteneurs','Dimensions, volumes, masses, construction des conteneurs ISO','cont','conteneur container maritime iso 20 pieds 40 pieds high cube dry',go('cont',()=>store('contTab','types')));
+  const bn=(t,pre)=>go('ben',()=>{ store('benTab',t); if(pre) pre(); });
+  const nt=sec=>go('net',()=>{ NET.sec=sec; store('netSec',sec); });
+  add('Bennes','Bennes ampliroll, multibennes, camion 3,5 t : dimensions, volumes, charge utile','ben','benne bennes ampliroll polybenne multibenne benne a chaine caisson camion 35 tonnes poids lourd gravats location volume charge utile crochet tourillon',bn('types'));
+  add('Foisonnement','Masse volumique et gonflement des matériaux, nombre de bennes','ben','foisonnement foisonne densite masse volumique tonne m3 terre sable gravats beton argile roche enrobe deblai terrassement evacuation rotation',bn('mat'));
+  add('Câblage RJ45','T568A, T568B, catégories, blindage, PoE','net','rj45 rj 45 ethernet cable reseau sertir sertissage t568a t568b couleur paire categorie cat5e cat6 cat6a blindage utp ftp poe 8023af alimentation',nt('rj45'));
+  add('Fibre optique','Monomode, multimode, connecteurs, pertes et budget optique','net','fibre optique monomode multimode om1 om2 om3 om4 om5 os2 connecteur lc sc st fc mpo apc upc soudure perte db budget optique',nt('fibre'));
+  add('Wi-Fi','Normes 802.11, bandes, canaux, puissances autorisées','net','wifi wi-fi 80211 norme ac ax be wifi6 wifi7 canal canaux 24 ghz 5 ghz 6 ghz dfs wpa wpa2 wpa3 borne point acces debit portee',nt('wifi'));
+  add('LoRa et Meshtastic','Radio longue portée sans réseau ni abonnement','net','lora lorawan meshtastic radio longue portee 868 mhz sf facteur etalement maillage mesh talkie chantier gps duty cycle antenne',nt('radio'));
+  add('Adressage IP','Masque, CIDR, plages privées, ports, dépannage réseau','net','ip adresse masque cidr sous reseau passerelle dns dhcp ping traceroute port 80 443 22 modbus mqtt depannage reseau apipa 192168',nt('ip'));
   CONT.forEach(c=>add('Conteneur '+c.n,`${c.code} · ${c.vol!=='—'?c.vol+' m³ · ':''}${c.pay?fmt(c.pay,0)+' kg utiles':''}`,'cont','conteneur container '+c.id+' '+c.code+' '+c.n.replace(/'/g,' pieds '),go('cont',()=>{ store('contTab','types'); store('contSel',c.id); })));
   add('Code conteneur ISO 6346','Lire et vérifier un numéro de conteneur','cont','iso 6346 code numero conteneur controle bic 22g1 42g1 45g1',go('cont',()=>store('contTab','iso')));
   add('Accessoires de conteneur','Pièces de coin, twist-locks, anneaux d\'arrimage, scellés…','cont','crochet piece de coin twist lock twistlock arrimage anneau levage spreader scelle cadenas',go('cont',()=>store('contTab','acc')));
