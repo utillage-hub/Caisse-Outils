@@ -1,5 +1,9 @@
 # Historique
 
+## v1.20.1
+- **Bennes** redessinées d'après les planches de loueur : la caisse est ouverte et on voit l'intérieur, les surfaces sont franches, les cotes passent en mètres. Dimensions alignées sur la planche Speed Benne pour les ampliroll de 10, 15, 20 et 30 m³ et les bennes à chaînes, avec deux formats de plus (multibenne 10 et 15 m³) et l'encombrement du porteur dans les règles.
+- **Informatique** : les tableaux larges se replient en fiches sur téléphone. Chaque ligne devient un bloc titré, chaque valeur garde son intitulé, et plus rien ne demande de faire défiler l'écran en travers — vérifié sur les cinq rubriques à 360 px.
+
 ## v1.20
 - Nouvel onglet **Bennes** : bennes ampliroll et multibennes, du caisson de 4 m³ posé par un 3,5 t à la benne de 30 m³. Pour chacune, une modélisation cotée en perspective dessinée d'après le matériel réel — caisson sur longerons et galets avec sa barre de crochet, porte arrière à barres de verrouillage, lisse haute et raidisseurs, échelle d'accès et enrouleur de bâche sur les hautes ; benne à chaînes en trapèze avec ses tourillons et ses chaînes ; benne basculante sur son porteur 3,5 t — avec une silhouette de 1,75 m pour l'échelle, les dimensions, le volume annoncé, la charge utile et ce qu'on a le droit d'y mettre. Comparatif, règles d'accès et de permis, et les trois façons de poser une benne.
 - **Matériaux et foisonnement** dans le même onglet : masses volumiques en place et une fois foisonnées, coefficients de gonflement, et un calcul qui part du volume en place pour donner la masse, le volume foisonné et le nombre de rotations — en disant si c'est le volume ou la masse qui limite.
