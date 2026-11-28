@@ -1082,22 +1082,38 @@ main[data-tool="calc"]{padding-bottom:12px}
 .bnch{fill:none;stroke:var(--red);stroke-width:1.3}
 .bnch2{fill:var(--muted)}
 .bnp{fill:var(--muted);stroke:none;opacity:.75}
-.bnlisse{fill:none;stroke:var(--fg);stroke-width:1.1;stroke-linejoin:round}
+.bnlisse{fill:none;stroke:var(--fg);stroke-width:1.6;stroke-linejoin:round;opacity:.9}
 .bnlong{fill:var(--muted);opacity:.8}
 .bngi{fill:var(--card)}
 .bnpost{stroke:var(--red);stroke-width:2.2;stroke-linecap:round;fill:none}
 .bnhk{stroke:var(--red);stroke-width:2.2;fill:none;stroke-linecap:round}
 .bnhkd{fill:var(--red)}
-.bnporte{stroke:var(--fg);stroke-width:1.4}
-.bnbarre{stroke:var(--fg);stroke-width:1;opacity:.7}
+.bnporte{fill:none;stroke:var(--fg);stroke-width:1.1;opacity:.85}
+.bnbarre{stroke:var(--fg);stroke-width:1.3;opacity:.8;fill:none}
+.bnpoig{fill:var(--red)}
+.bnchar{stroke:var(--fg);stroke-width:2;opacity:.55}
+.bnmid{stroke:var(--fg);stroke-width:1;opacity:.45;fill:none}
+.bnpost2{stroke:var(--red);stroke-width:1.6;opacity:.55;fill:none;stroke-linecap:round}
+.bnpost3{stroke:var(--red);stroke-width:1.4;fill:none;stroke-linecap:round}
+.bnbar{stroke:var(--red);stroke-width:2.6;stroke-linecap:round;fill:none}
+.bnech{stroke:var(--fg);stroke-width:1;opacity:.6;fill:none}
+.bnroul{fill:var(--field);stroke:var(--fg);stroke-width:1}
+.bnroula{stroke:var(--fg);stroke-width:1.4;opacity:.6;fill:none}
+.bnplat{fill:var(--line);stroke:var(--fg);stroke-width:.8}
+.bnporte2{stroke:var(--fg);stroke-width:.9;opacity:.6;fill:none}
+.bnmir{stroke:var(--fg);stroke-width:1.6;stroke-linecap:round;fill:none}
+.bnaile{fill:none;stroke:var(--fg);stroke-width:1;opacity:.55}
+.bnpare{fill:var(--muted);opacity:.8}
+.bnverin{stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;fill:none}
 .bncr{fill:var(--red)}
+.bncroc{fill:none;stroke:var(--red);stroke-width:2;stroke-linecap:round}
 .bncab{fill:var(--field);stroke:var(--fg);stroke-width:1.2;stroke-linejoin:round}
 .bnvit{fill:var(--line);stroke:none}
 .bndim{stroke:var(--red);stroke-width:1}
 .bnext{stroke:var(--line);stroke-width:1}
 .bndimt{font:500 8.5px var(--num);fill:var(--muted)}
 .bnlab{font:500 8.5px var(--body);fill:var(--muted)}
-.bnrib{stroke:var(--muted);stroke-width:.7;opacity:.45}
+.bnrib{stroke:var(--fg);stroke-width:.7;opacity:.3;fill:none}
 .bnkpi{margin-top:2px}
 .bnatt{margin:10px 0}
 .ccwarn.ok{background:var(--chip);border-color:var(--line);color:var(--fg)}
@@ -5831,96 +5847,131 @@ const BEN_SRC2=[
 
 // Modélisation d'une benne : perspective cavalière cotée, avec une silhouette de 1,75 m
 // pour donner l'échelle au premier coup d'œil.
-// Silhouette humaine de référence : un pictogramme plein, pas un bonhomme bâton.
+// Silhouette humaine de référence, en pictogramme plein.
 function benHomme(cx,base,h){
-  const n=v=>(+v).toFixed(1), T=0.062*h;
-  const bras=(x)=>`<path d="M${n(cx+x)} ${n(base-0.855*h)} h${n(0.042*h)} v${n(0.355*h)} a${n(0.021*h)} ${n(0.021*h)} 0 0 1 ${n(-0.042*h)} 0 z"/>`;
-  const jambe=(x)=>`<path d="M${n(cx+x)} ${n(base-0.56*h)} h${n(0.058*h)} v${n(0.52*h)} h${n(0.022*h)} v${n(0.04*h)} h${n(-0.08*h)} z"/>`;
-  return `<g class="bnp">`
-    + `<circle cx="${n(cx)}" cy="${n(base-0.932*h)} " r="${n(T)}"/>`
+  const n=v=>(+v).toFixed(1);
+  const bras=x=>`<path d="M${n(cx+x)} ${n(base-0.855*h)} h${n(0.042*h)} v${n(0.355*h)} a${n(0.021*h)} ${n(0.021*h)} 0 0 1 ${n(-0.042*h)} 0 z"/>`;
+  const jambe=x=>`<path d="M${n(cx+x)} ${n(base-0.56*h)} h${n(0.058*h)} v${n(0.52*h)} h${n(0.022*h)} v${n(0.04*h)} h${n(-0.08*h)} z"/>`;
+  return `<g class="bnp"><circle cx="${n(cx)}" cy="${n(base-0.932*h)}" r="${n(0.062*h)}"/>`
     + `<path d="M${n(cx-0.052*h)} ${n(base-0.878*h)} h${n(0.104*h)} v${n(0.02*h)} h${n(-0.104*h)} z"/>`
     + `<path d="M${n(cx-0.098*h)} ${n(base-0.862*h)} q${n(0.098*h)} ${n(-0.03*h)} ${n(0.196*h)} 0 l${n(-0.012*h)} ${n(0.36*h)} q${n(-0.086*h)} ${n(0.03*h)} ${n(-0.172*h)} 0 z"/>`
-    + bras(-0.138*h) + bras(0.096*h) + jambe(-0.082*h) + jambe(0.024*h)
-    + `</g>`;
+    + bras(-0.138*h) + bras(0.096*h) + jambe(-0.082*h) + jambe(0.024*h) + `</g>`;
 }
-// Modélisation d'une benne : perspective cavalière cotée. Les formes suivent le matériel
-// réel — caisson droit sur galets avec sa barre de crochet, benne à chaînes en trapèze,
-// benne basculante sur son châssis.
+
+/* Modélisation d'une benne, en perspective cavalière cotée.
+   Les formes suivent le matériel : caisson droit sur longerons et galets avec sa barre de
+   crochet à l'avant, porte arrière à barres de verrouillage, raidisseurs et lisse haute ;
+   benne à chaînes en trapèze avec ses tourillons ; benne basculante sur son camion. */
 function benSVG(b){
-  const W=380, H=212, MAXL=6500, s=232/MAXL;
-  const L=b.ext[0]*s, lg=b.ext[1]*s, Ht=b.ext[2]*s;
-  const dx=lg*0.50, dy=lg*0.29;
-  const camion=b.sys==='fixe';                                 // benne portée : la caisse est sur le châssis
-  const x0=camion?96:64, sol=H-58, hsol=camion?950*s:0, y0=sol-hsol-Ht, cot=camion?64:20;
+  const VW=380, VH=218, MAXL=6500, s=226/MAXL;
   const n=v=>(+v).toFixed(1), P=(x,y)=>n(x)+' '+n(y);
-  const pente=b.sys==='multi'?Math.min(Ht*0.75,L*0.22):0;     // fruit des abouts d'une benne à chaînes
-  const xbg=x0+pente, xbd=x0+L-pente;                          // bas de la caisse
-  // les trois faces
-  const face=`<polygon points="${P(x0,y0)} ${P(x0+L,y0)} ${P(xbd,y0+Ht)} ${P(xbg,y0+Ht)}" class="bnf"/>`;
-  const dessus=`<polygon points="${P(x0,y0)} ${P(x0+L,y0)} ${P(x0+L+dx,y0-dy)} ${P(x0+dx,y0-dy)}" class="bnt"/>`;
-  const bout=`<polygon points="${P(x0+L,y0)} ${P(x0+L+dx,y0-dy)} ${P(xbd+dx,y0+Ht-dy)} ${P(xbd,y0+Ht)}" class="bns"/>`;
-  const lisse=`<path d="M${P(x0,y0)} L${P(x0+dx,y0-dy)} L${P(x0+L+dx,y0-dy)}" class="bnlisse"/>`;
-  let nerv='';                                                 // raidisseurs verticaux de la paroi
-  const pas=Math.max(14,L/9);
-  for(let x=xbg+pas*0.6;x<xbd-4;x+=pas){
-    const f=(x-xbg)/(xbd-xbg||1), xh=x0+(x0+L-x0)*((x-xbg)/(xbd-xbg||1));
-    nerv+=`<line x1="${n(xh)}" y1="${n(y0+2)}" x2="${n(x)}" y2="${n(y0+Ht-2)}" class="bnrib"/>`;
+  const camion=b.sys==='fixe', amp=b.sys==='amp', multi=b.sys==='multi';
+  const L=b.ext[0]*s, lg=b.ext[1]*s, Ht=b.ext[2]*s;
+  const dx=lg*0.46, dy=lg*0.26;                       // fuite vers le haut à droite
+  const x0=camion?150:62, sol=VH-56, hsol=camion?950*s:0;
+  const yb=sol-hsol, y0=yb-Ht;                        // plancher et arase haute
+  const p=multi?Math.min(Ht*0.62,L*0.20):0;           // fruit des abouts
+  const bordG=h=>x0+p*(1-h/Ht), bordD=h=>x0+L-p*(1-h/Ht);   // h compté depuis le plancher
+  // ---- les trois faces ----
+  const A=[x0,y0], B=[x0+L,y0], C=[bordD(0),yb], D=[bordG(0),yb];
+  const faces=
+     `<polygon points="${P(A[0],A[1])} ${P(B[0],B[1])} ${P(B[0]+dx,B[1]-dy)} ${P(A[0]+dx,A[1]-dy)}" class="bnt"/>`
+   + `<polygon points="${P(B[0],B[1])} ${P(B[0]+dx,B[1]-dy)} ${P(C[0]+dx,C[1]-dy)} ${P(C[0],C[1])}" class="bns"/>`
+   + `<polygon points="${P(A[0],A[1])} ${P(B[0],B[1])} ${P(C[0],C[1])} ${P(D[0],D[1])}" class="bnf"/>`;
+  // ---- tôlerie : lisse haute, lisse médiane, raidisseurs ----
+  const tr=Math.max(2.6,Ht*0.055);
+  let tole=`<path d="M${P(x0,y0+tr)} L${P(x0+L,y0+tr)}" class="bnlisse"/>`
+    + `<path d="M${P(x0+dx,y0-dy)} L${P(x0+L+dx,y0-dy)}" class="bnlisse"/>`;
+  if(Ht>26) tole+=`<path d="M${P(bordG(Ht*0.5),y0+Ht*0.5)} L${P(bordD(Ht*0.5),y0+Ht*0.5)}" class="bnmid"/>`;
+  const nb=Math.max(4,Math.round(b.ext[0]/700));
+  for(let i=1;i<nb;i++){ const t=i/nb;
+    tole+=`<path d="M${P(x0+t*L,y0+tr+1)} L${P(bordG(0)+t*(bordD(0)-bordG(0)),yb-1.5)}" class="bnrib"/>`;
   }
+  // ---- about droit : la porte arrière ----
+  const ptE=(u,v)=>[B[0]+u*dx+(C[0]-B[0])*v, B[1]-u*dy+(C[1]-B[1])*v];
   let det='';
-  if(b.sys==='amp'){
-    // longerons, galets de roulement et barre de crochet à l'avant
-    det+=`<rect x="${n(x0+3)}" y="${n(y0+Ht)}" width="${n(L-6)}" height="${n(3)}" class="bnlong"/>`
-       + `<circle cx="${n(x0+L-12)}" cy="${n(y0+Ht+6)}" r="5.5" class="bng"/><circle cx="${n(x0+L-12)}" cy="${n(y0+Ht+6)}" r="2" class="bngi"/>`
-       + `<circle cx="${n(x0+L-34)}" cy="${n(y0+Ht+6)}" r="5.5" class="bng"/><circle cx="${n(x0+L-34)}" cy="${n(y0+Ht+6)}" r="2" class="bngi"/>`;
-    const hy=Math.min(y0-4, sol-1570*s);                       // crochet DIN 30722 à 1 570 mm
-    const hb=Math.min(hy+6,y0-2);                              // la potence ne dépasse que du haut
-    det+=`<path d="M${P(x0+5,y0+1)} L${P(x0+5,hb)} M${P(x0+15,y0+1)} L${P(x0+15,hb)}" class="bnpost"/>`
-       + `<path d="M${P(x0+1,hb)} q${n(9)} ${n(-10)} ${n(18)} 0" class="bnhk"/>`
-       + `<circle cx="${n(x0+10)}" cy="${n(hb-5)}" r="2.6" class="bnhkd"/>`;
-    // porte arrière : charnières en haut, deux barres de verrouillage
-    det+=`<path d="M${P(xbd-2,y0+2)} L${P(xbd-2,y0+Ht-2)}" class="bnporte"/>`
-       + `<path d="M${P(xbd-10,y0+3)} L${P(xbd-10,y0+Ht-3)} M${P(xbd-22,y0+3)} L${P(xbd-22,y0+Ht-3)}" class="bnbarre"/>`;
-  } else if(b.sys==='multi'){
-    // tourillons de préhension et chaînes du bras
-    [0.3,0.72].forEach(function(f){ const x=x0+L*f, y=y0+Ht*0.42;
-      det+=`<circle cx="${n(x)}" cy="${n(y)}" r="4.2" class="bng"/><circle cx="${n(x)}" cy="${n(y)}" r="1.6" class="bngi"/>`
-         + `<path d="M${P(x,y)} L${P(x0+L*0.5-4,y0-20)}" class="bnch"/>`; });
-    det+=`<path d="M${P(x0+L*0.5-4,y0-20)} l4 -7 l4 7 z" class="bncr"/>`
-       + `<rect x="${n(xbg)}" y="${n(y0+Ht)}" width="${n(xbd-xbg)}" height="2.5" class="bnlong"/>`;
-  } else {
-    // benne basculante : châssis, cabine et roues
-    const chas=sol-14, cabh=sol-60;                             // châssis et cabine, schématiques
-    det+=`<rect x="${n(x0-48)}" y="${n(chas-5)}" width="${n(L+52)}" height="5" class="bnlong"/>`
-       + `<path d="M${P(x0-48,chas-5)} L${P(x0-48,cabh+10)} q0 -10 10 -10 L${P(x0-14,cabh)} L${P(x0-6,cabh+16)} L${P(x0-6,chas-5)} z" class="bncab"/>`
-       + `<path d="M${P(x0-42,cabh+13)} L${P(x0-16,cabh+6)} L${P(x0-11,cabh+17)} L${P(x0-42,cabh+17)} z" class="bnvit"/>`
-       + `<circle cx="${n(x0-30)}" cy="${n(sol-8)}" r="8" class="bng"/><circle cx="${n(x0-30)}" cy="${n(sol-8)}" r="3" class="bngi"/>`
-       + `<circle cx="${n(x0+L*0.72)}" cy="${n(sol-8)}" r="8" class="bng"/><circle cx="${n(x0+L*0.72)}" cy="${n(sol-8)}" r="3" class="bngi"/>`
-       + `<rect x="${n(x0)}" y="${n(y0+Ht)}" width="${n(L)}" height="3" class="bnlong"/>`;
+  if(amp||camion){
+    const q=(u,v)=>{ const w=ptE(u,v); return P(w[0],w[1]); };
+    det+=`<polygon points="${q(0.14,0.10)} ${q(0.86,0.10)} ${q(0.86,0.94)} ${q(0.14,0.94)}" class="bnporte"/>`;
+    [0.34,0.66].forEach(u=>{ det+=`<path d="M${q(u,0.12)} L${q(u,0.92)}" class="bnbarre"/>`;
+      const h=ptE(u,0.55); det+=`<circle cx="${n(h[0])}" cy="${n(h[1])}" r="1.7" class="bnpoig"/>`; });
+    det+=`<path d="M${q(0.14,0.07)} L${q(0.86,0.07)}" class="bnchar"/>`;
   }
-  // silhouette de 1,75 m, calée à droite
-  const hp=1750*s, px=Math.max(x0+L+dx+26, W-28);
-  const homme=benHomme(px,sol,hp)
-    + `<text x="${n(px)}" y="${n(sol+12)}" text-anchor="middle" class="bnlab">1,75 m</text>`;
-  // cotes
-  const yL=sol+24;
-  const cotes=`<line x1="${n(x0)}" y1="${n(y0+Ht+3)}" x2="${n(x0)}" y2="${n(yL+4)}" class="bnext"/>`
-    + `<line x1="${n(x0+L)}" y1="${n(y0+Ht+3)}" x2="${n(x0+L)}" y2="${n(yL+4)}" class="bnext"/>`
+  if(amp){
+    // longerons, galets de roulement, barre de crochet DIN 30722
+    det+=`<path d="M${P(x0-5,yb)} h${n(L+5)} v${n(Math.max(3,110*s))} h${n(-L-5)} z" class="bnlong"/>`;
+    const yg=yb+Math.max(3,110*s)+4.6, rg=Math.max(4.2,170*s);
+    [x0+L-13,x0+L-13-rg*3.4].forEach(cx=>{
+      det+=`<circle cx="${n(cx)}" cy="${n(yg)}" r="${n(rg)}" class="bng"/>`
+         + `<circle cx="${n(cx)}" cy="${n(yg)}" r="${n(rg*0.34)}" class="bngi"/>`; });
+    // barre de crochet DIN 30722 : montants devant la face avant, barre en travers
+    const hy=Math.min(sol-1570*s,y0-7), hx=x0-9, prof=Math.min(dx,15), profy=prof*dy/(dx||1);
+    det+=`<path d="M${P(hx,yb+1)} V${n(hy)}" class="bnpost"/>`
+       + `<path d="M${P(hx+prof,y0-profy)} V${n(hy-profy)}" class="bnpost2"/>`
+       + `<path d="M${P(hx-3,hy)} L${P(hx+prof+3,hy-profy)}" class="bnbar"/>`
+       + `<path d="M${P(hx,yb+1)} H${n(x0)} M${P(hx,hy+6)} L${P(x0-1.5,y0+Ht*0.40)}" class="bnpost3"/>`;
+    if(b.ext[2]>=1900){                                  // échelle d'accès à l'arrière
+      const xe=x0+L-8;
+      det+=`<path d="M${P(xe-8,yb)} V${n(y0+4)} M${P(xe,yb)} V${n(y0+4)}" class="bnech"/>`;
+      for(let y=yb-9;y>y0+6;y-=11) det+=`<path d="M${P(xe-8,y)} H${n(xe)}" class="bnech"/>`;
+      det+=`<circle cx="${n(x0+7)}" cy="${n(y0-4)}" r="3.4" class="bnroul"/>`  // enrouleur de bâche
+         + `<path d="M${P(x0+7,y0-7.4)} L${P(x0+7+dx*0.55,y0-7.4-dy*0.55)}" class="bnroula"/>`;
+    }
+  }
+  if(multi){
+    det+=`<path d="M${P(D[0]-1,yb)} H${n(C[0]+1)} v${n(Math.max(2.4,90*s))} H${n(D[0]-1)} z" class="bnlong"/>`;
+    const yt=y0+Ht*0.34, xh=x0+L*0.5, yh=y0-24;
+    [0.3,0.7].forEach(u=>{ const xt=x0+u*L;
+      det+=`<path d="M${P(xt-5,yt-5)} h10 v10 h-10 z" class="bnplat"/>`
+         + `<circle cx="${n(xt)}" cy="${n(yt)}" r="3.6" class="bng"/>`
+         + `<circle cx="${n(xt)}" cy="${n(yt)}" r="1.4" class="bngi"/>`
+         + `<path d="M${P(xt,yt)} L${P(xh,yh)}" class="bnch"/>`; });
+    det+=`<path d="M${P(xh,yh+1)} a3 3 0 1 1 0.1 0 M${P(xh,yh-5)} V${n(yh-12)}" class="bncroc"/>`
+       + `<path d="M${P(xh-5,yh-12)} H${n(xh+5)}" class="bnbar"/>`;
+  }
+  if(camion){
+    // châssis, cabine et roues d'un porteur 3,5 t
+    const rw=350*s, ych=sol-700*s, yc=sol-2150*s, cw=1950*s, xc=x0-cw;
+    const ycap=sol-1560*s, ypb=sol-1680*s;                 // haut de calandre, base du pare-brise
+    det+=`<path d="M${P(xc+4,ych)} H${n(x0+L)} v${n(Math.max(3,120*s))} H${n(xc+4)} z" class="bnlong"/>`
+       // caisse de cabine : calandre, capot court, pare-brise incliné, pavillon
+       + `<path d="M${P(xc,ych+3)} V${n(ycap)} L${P(xc+0.10*cw,ypb)} L${P(xc+0.40*cw,yc)} H${n(x0)} V${n(ych+3)} z" class="bncab"/>`
+       + `<path d="M${P(xc+0.11*cw,ypb-1)} L${P(xc+0.41*cw,yc+4)} L${P(xc+0.55*cw,yc+4)} L${P(xc+0.28*cw,ypb-1)} z" class="bnvit"/>`
+       + `<path d="M${P(xc+0.60*cw,yc+4)} H${n(xc+0.95*cw)} V${n(ypb+2)} H${n(xc+0.60*cw)} z" class="bnvit"/>`
+       + `<path d="M${P(xc+0.57*cw,yc+4)} V${n(ych)}" class="bnporte2"/>`
+       + `<path d="M${P(xc+0.42*cw,ypb+3)} l-8 -5" class="bnmir"/>`
+       + `<path d="M${P(xc-1,ych+3)} h${n(0.16*cw)} v4 h${n(-0.16*cw)} z" class="bnpare"/>`
+       + `<path d="M${P(x0+4,yb)} l${n(-180*s)} ${n(260*s)}" class="bnverin"/>`;
+    [xc+0.62*cw, x0+L*0.70].forEach(cx=>{
+      if(cx<x0) det+=`<path d="M${P(cx-rw*1.1,ych+3)} a${n(rw*1.1)} ${n(rw*1.1)} 0 0 1 ${n(rw*2.2)} 0" class="bnaile"/>`;
+      det+=`<circle cx="${n(cx)}" cy="${n(sol-rw)}" r="${n(rw)}" class="bng"/>`
+         + `<circle cx="${n(cx)}" cy="${n(sol-rw)}" r="${n(rw*0.42)}" class="bngi"/>`; });
+    det+=`<path d="M${P(x0+L-2,y0+2)} V${n(yb-1)}" class="bnbarre"/>`;
+  }
+  // ---- silhouette de 1,75 m ----
+  const hp=1750*s, px=Math.max(x0+L+dx+26,VW-28);
+  const homme=benHomme(px,sol,hp)+`<text x="${n(px)}" y="${n(sol+12)}" text-anchor="middle" class="bnlab">1,75 m</text>`;
+  // ---- cotes ----
+  const yL=sol+22, cot=camion?(1950*s+20):20;
+  const cotes=`<line x1="${n(x0)}" y1="${n(yb+3)}" x2="${n(x0)}" y2="${n(yL+4)}" class="bnext"/>`
+    + `<line x1="${n(x0+L)}" y1="${n(yb+3)}" x2="${n(x0+L)}" y2="${n(yL+4)}" class="bnext"/>`
     + `<line x1="${n(x0)}" y1="${n(yL)}" x2="${n(x0+L)}" y2="${n(yL)}" class="bndim" marker-start="url(#bA)" marker-end="url(#bA)"/>`
     + `<text x="${n(x0+L/2)}" y="${n(yL+14)}" text-anchor="middle" class="bndimt">${fmt(b.ext[0],0)} mm de long</text>`
-    + `<line x1="${n(x0-cot)}" y1="${n(y0)}" x2="${n(x0-cot)}" y2="${n(y0+Ht)}" class="bndim" marker-start="url(#bA)" marker-end="url(#bA)"/>`
+    + `<line x1="${n(x0-cot)}" y1="${n(y0)}" x2="${n(x0-cot)}" y2="${n(yb)}" class="bndim" marker-start="url(#bA)" marker-end="url(#bA)"/>`
     + `<line x1="${n(x0-cot-3)}" y1="${n(y0)}" x2="${n(x0-2)}" y2="${n(y0)}" class="bnext"/>`
-    + `<line x1="${n(x0-cot-3)}" y1="${n(y0+Ht)}" x2="${n(x0-2)}" y2="${n(y0+Ht)}" class="bnext"/>`
+    + `<line x1="${n(x0-cot-3)}" y1="${n(yb)}" x2="${n(D[0]-2)}" y2="${n(yb)}" class="bnext"/>`
     + `<text x="${n(x0-cot-4)}" y="${n(y0+Ht/2)}" text-anchor="end" dominant-baseline="middle" class="bndimt">${fmt(b.ext[2],0)}</text>`
     + `<line x1="${n(x0+L+4)}" y1="${n(y0-2)}" x2="${n(x0+L+dx+4)}" y2="${n(y0-dy-2)}" class="bndim" marker-start="url(#bA)" marker-end="url(#bA)"/>`
     + `<text x="${n(x0+L+dx+7)}" y="${n(y0-dy-4)}" class="bndimt">${fmt(b.ext[1],0)} mm</text>`;
-  const prise=b.sys==='amp'?'Caisson sur galets, pris par la barre de crochet'
-    :b.sys==='multi'?'Benne à chaînes, prise par les deux tourillons'
-    :'Benne basculante, solidaire du châssis';
-  return `<svg viewBox="0 0 ${W} ${H}" class="bnsvg" role="img" aria-label="${esc(b.n)} : ${fmt(b.ext[0],0)} sur ${fmt(b.ext[1],0)} sur ${fmt(b.ext[2],0)} millimètres">`
+  const prise=amp?'Caisson sur longerons et galets, pris par la barre de crochet'
+    :multi?'Benne à chaînes, prise par le haut aux deux tourillons'
+    :'Benne basculante, solidaire du châssis du camion';
+  return `<svg viewBox="0 0 ${VW} ${VH}" class="bnsvg" role="img" aria-label="${esc(b.n)} : ${fmt(b.ext[0],0)} sur ${fmt(b.ext[1],0)} sur ${fmt(b.ext[2],0)} millimètres">`
     + `<defs><marker id="bA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--red)"/></marker></defs>`
-    + `<line x1="8" y1="${sol}" x2="${W-8}" y2="${sol}" class="bnsol"/>${dessus}${bout}${face}${nerv}${lisse}${det}${homme}${cotes}`
-    + `<text x="${W/2}" y="${H-4}" text-anchor="middle" class="bnlab">${esc(prise)}</text></svg>`;
+    + `<line x1="8" y1="${sol}" x2="${VW-8}" y2="${sol}" class="bnsol"/>${faces}${tole}${det}${homme}${cotes}`
+    + `<text x="${VW/2}" y="${VH-4}" text-anchor="middle" class="bnlab">${esc(prise)}</text></svg>`;
 }
+
 const BEN_CLS={vl:'Camion 3,5 t · permis B',pl:'Poids lourd'};
 const BEN_REG=[
  ['Permis et PTAC','Jusqu\'à 3,5 t de PTAC, le permis B suffit. De 3,5 à 7,5 t il faut le C1, au-delà le C. Le PTAC est sur la carte grise (case F.2) : c\'est camion + benne + chargement, pas la charge utile.'],
