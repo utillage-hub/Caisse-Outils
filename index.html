@@ -668,6 +668,7 @@ html.perfull,html.perfull body{overflow:hidden}
   main>.subnav,main>.dpanels,main>.pgridw,main>.perleg,main>#perList,main>.note,main>.wide{grid-column:1/-1}
   .dpanels{grid-template-columns:repeat(auto-fill,minmax(440px,1fr));grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));align-items:start;gap:16px}
   .dpanels:not(:has(>:not([hidden]) ~ :not([hidden])))>*{grid-column:1/-1}
+  .joawrap>.card,.joawrap>.dpanels{grid-column:1/-1}
   .dpanels>.mlist{grid-column:1/-1;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));align-items:start}
   main[data-tool="calc"],main[data-tool="tap"]{max-width:760px;grid-template-columns:minmax(0,1fr)}
   main[data-tool="pct"] .dpanels>.card:only-child{max-width:760px;justify-self:center;width:100%;box-sizing:border-box}
@@ -1176,18 +1177,18 @@ main[data-tool="calc"]{padding-bottom:12px}
 /* Informatique sur téléphone : les tableaux larges se replient en fiches.
    Rien ne dépasse, rien ne se lit de travers. */
 @media (max-width:620px){
-  .nettbl:not(.rjtbl) table,.nettbl:not(.rjtbl) tbody,
-  .nettbl:not(.rjtbl) tr,.nettbl:not(.rjtbl) td{display:block;width:100%}
-  .nettbl:not(.rjtbl) thead{display:none}
-  .nettbl:not(.rjtbl) tr{box-sizing:border-box;border:1px solid var(--line);border-radius:8px;
+  .nettbl:not(.rjtbl):not(.jbart) table,.nettbl:not(.rjtbl):not(.jbart) tbody,
+  .nettbl:not(.rjtbl):not(.jbart) tr,.nettbl:not(.rjtbl):not(.jbart) td{display:block;width:100%}
+  .nettbl:not(.rjtbl):not(.jbart) thead{display:none}
+  .nettbl:not(.rjtbl):not(.jbart) tr{box-sizing:border-box;border:1px solid var(--line);border-radius:8px;
     background:var(--field);padding:10px 12px;margin-bottom:8px}
-  .nettbl:not(.rjtbl) td{border:0;padding:4px 0;white-space:normal;font-family:var(--body)}
-  .nettbl:not(.rjtbl) td:first-child{font:600 1rem var(--body);color:var(--fg);
+  .nettbl:not(.rjtbl):not(.jbart) td{border:0;padding:4px 0;white-space:normal;font-family:var(--body)}
+  .nettbl:not(.rjtbl):not(.jbart) td:first-child{font:600 1rem var(--body);color:var(--fg);
     padding:0 0 6px;margin-bottom:5px;border-bottom:1px solid var(--line)}
-  .nettbl:not(.rjtbl) td+td{font-size:.9rem;line-height:1.45;color:var(--fg)}
-  .nettbl:not(.rjtbl) td+td::before{content:attr(data-l);display:block;
+  .nettbl:not(.rjtbl):not(.jbart) td+td{font-size:.9rem;line-height:1.45;color:var(--fg)}
+  .nettbl:not(.rjtbl):not(.jbart) td+td::before{content:attr(data-l);display:block;
     font:600 .64rem var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:1px}
-  .nettbl:not(.rjtbl) tr:last-child{margin-bottom:0}
+  .nettbl:not(.rjtbl):not(.jbart) tr:last-child{margin-bottom:0}
   .rjtbl td,.rjtbl th{padding:6px 4px}
   .rjtbl table{font-size:.84rem}
 }
@@ -1195,6 +1196,47 @@ main[data-tool="calc"]{padding-bottom:12px}
 #ipRes .ccr strong{font-size:1rem;word-break:break-all;text-align:right}
 #ipCard .ccin{grid-template-columns:minmax(0,1fr)}
 
+/* ===== Joaillerie ===== */
+.joasec{margin-top:2px}
+.box3d{background:linear-gradient(180deg,var(--field),var(--chip));border:1px solid var(--line);
+  border-radius:8px;overflow:hidden;min-height:190px}
+.nope3d{margin:0;padding:14px;color:var(--muted);font-size:.88rem;line-height:1.45}
+.joavues{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.joavues button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;
+  padding:7px 12px;font:600 .76rem var(--body);cursor:pointer;min-height:36px}
+.joavues button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.joat .chip,.joap .chip{font-size:.8rem;padding:5px 10px}
+.jpc{display:inline-flex;align-items:center;gap:6px}
+.jpc i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.25);display:inline-block;flex:none}
+.joainfo h3{margin:10px 0 4px;font:600 1.15rem var(--display)}
+.joainfo p{margin:0 0 6px;font-size:.93rem;line-height:1.5}
+.joakpi{margin:8px 0}
+.joacol{display:flex;gap:3px;margin:2px 0 8px}
+.joacc{flex:1 1 0;display:grid;gap:3px;justify-items:center;min-width:0}
+.joacc span{display:block;width:100%;height:30px;border-radius:4px;border:1px solid var(--line)}
+.joacc b{font:600 .66rem var(--num);color:var(--muted)}
+.jpd{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.25);
+  margin-right:7px;vertical-align:-2px}
+#joaOr select,#joaCt select{width:100%;min-height:42px;border:1px solid var(--line);border-radius:6px;
+  background:var(--field);color:var(--fg);font:500 .92rem var(--body);padding:0 8px;box-sizing:border-box}
+
+.jbar{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
+.jbar li{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.jbar b{flex:0 0 46px;min-width:46px;box-sizing:border-box;text-align:center;padding:3px 2px;border-radius:6px;
+  background:var(--field);border:1px solid var(--line);font:700 .78rem var(--body);font-variant-numeric:tabular-nums}
+.jbar div{flex:1 1 auto;min-width:0}
+.jbar strong{display:block;font:600 .84rem var(--body)}
+.jbar span{display:block;font-size:.8rem;line-height:1.35;color:var(--muted)}
+.jbart table{font-size:.82rem}
+.jbart td,.jbart th{padding:5px 8px;font-variant-numeric:tabular-nums}
+.jfic{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
+.jfic li{padding:9px 0;border-bottom:1px solid var(--line)}
+.jfic strong{display:block;font:600 .9rem var(--body)}
+.jfic em{display:block;font-style:normal;font:500 .78rem var(--body);color:var(--accent);margin-top:1px}
+.jfic span{display:block;font-size:.82rem;line-height:1.4;color:var(--muted);margin-top:3px}
+.jgem strong{display:flex;align-items:center;gap:7px}
+.jgem em{color:var(--ink)}
+.jmes{font-variant-numeric:tabular-nums}
 </style>
 
 <script>
@@ -1310,7 +1352,7 @@ main[data-tool="calc"]{padding-bottom:12px}
 </script>
 
 <header>
-  <div class="bar"><div class="brand"><h1>Caisse à Outils</h1><span class="ver">v1.20.1</span></div>
+  <div class="bar"><div class="brand"><h1>Caisse à Outils</h1><span class="ver">v1.21</span></div>
     <div class="search" role="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11 L14.5 14.5"/></svg><input id="q" type="text" enterkeyhint="search" placeholder="Recherche" autocomplete="off" spellcheck="false" aria-label="Recherche" role="combobox" aria-controls="sugg" aria-expanded="false" aria-autocomplete="list"></div>
     <button type="button" class="menubtn" id="menuBtn" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
     <div class="sugg" id="sugg" role="listbox" aria-label="Suggestions" hidden></div></div>
@@ -3691,10 +3733,516 @@ function matDetail(fam,grp,g){
     if(e.target.closest('.mgo')){ closeHelp(); USI.sec='info'; store('usiSec','info'); store('infoTab','iso'); show('usi'); window.scrollTo({top:0}); } });
 }
 
+
+// ---------- JOAILLERIE ----------
+// Tailles de pierres : contour du rondiste, proportions, nombre de facettes.
+const JOA_TAILLES=[
+ {id:'rond',n:'Brillant rond',fac:'57 ou 58',pts:16,
+  d:'La taille de référence depuis 1919 : ses proportions sont calculées pour que la lumière entrée par la table ressorte par la table. C\'est elle qui donne le plus de feu, et c\'est sur elle que tous les barèmes de prix sont construits.',
+  u:'Solitaire, alliance, boucles. La plus chère à tailler : on perd environ la moitié du brut.'},
+ {id:'ovale',n:'Ovale',fac:'56 à 58',ratio:[1,.70],pts:16,
+  d:'Un brillant étiré. À poids égal il paraît plus grand que le rond et allonge le doigt.',
+  u:'Bague de fiançailles. Attention au « nœud papillon », la zone sombre au centre des ovales mal taillés.'},
+ {id:'coussin',n:'Coussin',fac:'58 à 64',coussin:true,pts:16,
+  d:'Carré aux angles arrondis, facettes larges. Taille ancienne remise au goût du jour, elle donne des éclats colorés plutôt qu\'un scintillement fin.',
+  u:'Pierres de couleur et diamants de caractère.'},
+ {id:'poire',n:'Poire',fac:'56 à 58',poire:true,pts:18,
+  d:'Une goutte : moitié brillant, moitié marquise. La pointe doit être protégée par une griffe en V.',
+  u:'Pendentif, bague. Le rapport longueur/largeur courant va de 1,5 à 1,75.'},
+ {id:'marquise',n:'Marquise (navette)',fac:'56 à 58',ratio:[1,.48],pointes:true,pts:16,
+  d:'Une navette à deux pointes. Elle maximise la surface visible pour un poids donné.',
+  u:'Bague ancienne, entourage. Les deux pointes sont fragiles.'},
+ {id:'coeur',n:'Cœur',fac:'56 à 58',coeur:true,pts:20,
+  d:'Une poire fendue. Difficile à tailler : la symétrie et l\'écartement des lobes font tout.',
+  u:'Pendentif. Rarement en dessous de 0,50 ct, la forme ne se lit plus.'},
+ {id:'princesse',n:'Princesse',fac:'57 à 76',carre:true,pts:4,
+  d:'Carrée à facettes brillantées, pavillon en pointe. Elle garde environ 80 % du brut, d\'où un prix au carat plus doux.',
+  u:'Bague contemporaine. Les quatre angles doivent être couverts par les griffes.'},
+ {id:'emeraude',n:'Émeraude',fac:'50 à 58',octo:true,ratio:[1,.72],etages:true,pts:8,
+  d:'Taille à degrés, rectangulaire à pans coupés. Grande table, peu de scintillement : elle montre la couleur et ne pardonne aucune inclusion.',
+  u:'Émeraude véritable, saphir, diamant très pur. Exige au moins VS.'},
+ {id:'asscher',n:'Asscher',fac:'58',octo:true,etages:true,pts:8,
+  d:'L\'émeraude en carré, avec des pans coupés plus marqués et un pavillon plus profond. Effet de « puits sans fin ».',
+  u:'Art déco, pièces de caractère.'},
+ {id:'radiant',n:'Radiant',fac:'62 à 70',octo:true,ratio:[1,.78],pts:8,
+  d:'Le contour de l\'émeraude avec le facettage du brillant : pans coupés et feu.',
+  u:'Bon compromis quand on veut du rectangle sans perdre l\'éclat.'},
+ {id:'baguette',n:'Baguette',fac:'14 à 24',carre:true,ratio:[1,.42],etages:true,pts:4,
+  d:'Petit rectangle à degrés, trois ou quatre marches. Taille d\'accompagnement.',
+  u:'Entourage, pavage droit, montres. Se pose en rail ou en serti clos.'},
+ {id:'rose',n:'Rose',fac:'12 à 24',rose:true,pts:12,
+  d:'Taille ancienne : fond plat, dessus en dôme facetté, pas de pavillon. Elle rend peu de feu mais beaucoup de douceur.',
+  u:'Bijou ancien, création contemporaine à l\'ancienne. Se monte en serti clos.'},
+ {id:'cabochon',n:'Cabochon',fac:'poli, sans facette',cab:true,pts:16,
+  d:'Dôme poli sans facette, fond plat. C\'est la seule taille qui révèle l\'astérisme et la chatoyance.',
+  u:'Opale, turquoise, lapis, jade, saphir étoilé, pierre de lune.'}
+];
+
+// Pierres : famille minérale, dureté Mohs, densité, indice de réfraction, couleur de rendu.
+const JOA_PIERRES=[
+ {id:'diamant',n:'Diamant',esp:'Carbone pur',cl:'Précieuse',mohs:'10',d:'3,52',ir:'2,417',disp:'0,044',col:'#c6d5e2',op:.55,
+  note:'Le plus dur des matériaux naturels, mais cassant : il se clive. Brûle à l\'air vers 800 °C.'},
+ {id:'rubis',n:'Rubis',esp:'Corindon (Al₂O₃)',cl:'Précieuse',mohs:'9',d:'4,00',ir:'1,762 – 1,770',disp:'0,018',col:'#c0243a',op:.62,
+  note:'Corindon rouge, coloré par le chrome. Au-dessous d\'un certain rouge, on parle de saphir rose.'},
+ {id:'saphir',n:'Saphir',esp:'Corindon (Al₂O₃)',cl:'Précieuse',mohs:'9',d:'4,00',ir:'1,762 – 1,770',disp:'0,018',col:'#1e4ea8',op:.62,
+  note:'Tous les corindons non rouges : bleu, jaune, rose, orange (padparadscha), incolore.'},
+ {id:'emeraude',n:'Émeraude',esp:'Béryl (Be₃Al₂Si₆O₁₈)',cl:'Précieuse',mohs:'7,5 – 8',d:'2,72',ir:'1,577 – 1,583',disp:'0,014',col:'#148a5a',op:.6,
+  note:'Presque toujours incluse, le « jardin » fait partie de la pierre. Huilage courant et admis s\'il est déclaré.'},
+ {id:'aigue',n:'Aigue-marine',esp:'Béryl',cl:'Fine',mohs:'7,5 – 8',d:'2,72',ir:'1,577 – 1,583',disp:'0,014',col:'#88d6e6',op:.55,
+  note:'Le béryl bleu. Souvent chauffée pour retirer la nuance verte.'},
+ {id:'morganite',n:'Morganite',esp:'Béryl',cl:'Fine',mohs:'7,5 – 8',d:'2,80',ir:'1,577 – 1,583',disp:'0,014',col:'#f0b9b4',op:.55,note:'Le béryl rose.'},
+ {id:'topaze',n:'Topaze',esp:'Al₂SiO₄(F,OH)₂',cl:'Fine',mohs:'8',d:'3,53',ir:'1,619 – 1,627',disp:'0,014',col:'#7ec8e8',op:.55,
+  note:'Clivage parfait : elle se fend sur un choc. La topaze bleue du commerce est de l\'incolore irradié.'},
+ {id:'spinelle',n:'Spinelle',esp:'MgAl₂O₄',cl:'Fine',mohs:'8',d:'3,60',ir:'1,712 – 1,736',disp:'0,020',col:'#d2456b',op:.6,
+  note:'Longtemps confondue avec le rubis. Jamais traitée, ce qui en fait une valeur sûre.'},
+ {id:'grenat',n:'Grenat',esp:'Groupe des grenats',cl:'Fine',mohs:'6,5 – 7,5',d:'3,5 – 4,3',ir:'1,72 – 1,89',disp:'0,024',col:'#8e1f2a',op:.62,
+  note:'Une famille, pas une pierre : almandin, pyrope, spessartite, tsavorite, démantoïde.'},
+ {id:'tourmaline',n:'Tourmaline',esp:'Borosilicate complexe',cl:'Fine',mohs:'7 – 7,5',d:'3,06',ir:'1,624 – 1,644',disp:'0,017',col:'#2f9e6a',op:.58,
+  note:'Toutes les couleurs, parfois deux sur la même pierre (melon d\'eau). Fortement pléochroïque.'},
+ {id:'peridot',n:'Péridot',esp:'Olivine',cl:'Fine',mohs:'6,5 – 7',d:'3,34',ir:'1,654 – 1,690',disp:'0,020',col:'#8cc43c',op:.55,
+  note:'Double réfraction très visible à la loupe : les arêtes du fond paraissent dédoublées.'},
+ {id:'amethyste',n:'Améthyste',esp:'Quartz (SiO₂)',cl:'Fine',mohs:'7',d:'2,65',ir:'1,544 – 1,553',disp:'0,013',col:'#8a52c4',op:.55,
+  note:'Le quartz violet. Chauffée, elle devient citrine.'},
+ {id:'citrine',n:'Citrine',esp:'Quartz',cl:'Fine',mohs:'7',d:'2,65',ir:'1,544 – 1,553',disp:'0,013',col:'#e0a51e',op:.55,note:'Le quartz jaune, presque toujours améthyste chauffée.'},
+ {id:'tanzanite',n:'Tanzanite',esp:'Zoïsite',cl:'Fine',mohs:'6,5 – 7',d:'3,35',ir:'1,691 – 1,700',disp:'0,021',col:'#4a46b8',op:.58,
+  note:'Un seul gisement au monde, en Tanzanie. Chauffée pour fixer le bleu. Fragile aux chocs.'},
+ {id:'zircon',n:'Zircon',esp:'ZrSiO₄',cl:'Fine',mohs:'7,5',d:'4,7',ir:'1,93 – 1,99',disp:'0,039',col:'#cfe4ef',op:.5,
+  note:'Pierre naturelle, à ne pas confondre avec la zircone cubique qui est une imitation.'},
+ {id:'opale',n:'Opale',esp:'Silice hydratée',cl:'Fine',mohs:'5,5 – 6,5',d:'2,10',ir:'1,45',disp:'—',col:'#d6e2e6',op:.75,
+  note:'Jusqu\'à 10 % d\'eau : elle craint la chaleur et la sécheresse. Se taille en cabochon.'},
+ {id:'jade',n:'Jade (jadéite)',esp:'Pyroxène',cl:'Fine',mohs:'6,5 – 7',d:'3,34',ir:'1,66',disp:'—',col:'#4fa882',op:.85,
+  note:'Deux minéraux portent le nom : la jadéite, la plus recherchée, et la néphrite (densité 2,95).'},
+ {id:'lapis',n:'Lapis-lazuli',esp:'Roche (lazurite)',cl:'Fine',mohs:'5 – 6',d:'2,8',ir:'1,50',disp:'—',col:'#1f3f8f',op:.95,
+  note:'Une roche, pas un minéral. Les paillettes dorées sont de la pyrite.'},
+ {id:'turquoise',n:'Turquoise',esp:'Phosphate de cuivre',cl:'Fine',mohs:'5 – 6',d:'2,76',ir:'1,61',disp:'—',col:'#3fb7c4',op:.95,
+  note:'Poreuse : elle absorbe les corps gras et change de couleur. Très souvent stabilisée à la résine.'},
+ {id:'perle',n:'Perle',esp:'Organique (nacre)',cl:'Organique',mohs:'2,5 – 4,5',d:'2,7',ir:'1,53 – 1,69',disp:'—',col:'#f3ece0',op:.95,perle:true,
+  note:'Rayée par tout. Se met en dernier et s\'enlève en premier : parfum et laque la ternissent.'},
+ {id:'ambre',n:'Ambre',esp:'Résine fossile',cl:'Organique',mohs:'2 – 2,5',d:'1,08',ir:'1,54',disp:'—',col:'#d98b22',op:.7,
+  note:'Flotte dans l\'eau salée, ce qui la distingue du plastique. Se charge d\'électricité statique.'},
+ {id:'moissanite',n:'Moissanite de synthèse',esp:'Carbure de silicium',cl:'Synthétique',mohs:'9,25',d:'3,21',ir:'2,65 – 2,69',disp:'0,104',col:'#c8e0e0',op:.5,
+  note:'Imitation la plus convaincante du diamant, mais deux fois plus dispersive : elle fait des arcs-en-ciel. Doublement réfringente.'},
+ {id:'zircone',n:'Zircone cubique',esp:'Oxyde de zirconium',cl:'Imitation',mohs:'8 – 8,5',d:'5,7',ir:'2,15 – 2,18',disp:'0,060',col:'#c7d8e8',op:.5,
+  note:'La plus répandue des imitations. Beaucoup plus lourde que le diamant à taille égale : la balance la trahit.'}
+];
+
+// Diamant : les quatre C
+const JOA_COULEUR=[
+ ['D','Blanc exceptionnel +','Incolore'],['E','Blanc exceptionnel','Incolore'],['F','Blanc extra +','Incolore'],
+ ['G','Blanc extra','Presque incolore'],['H','Blanc','Presque incolore'],
+ ['I','Blanc nuancé','Presque incolore'],['J','Blanc nuancé','Presque incolore'],
+ ['K','Légèrement teinté','Teinte perceptible'],['L','Légèrement teinté','Teinte perceptible'],['M','Légèrement teinté','Teinte perceptible'],
+ ['N à R','Teinté','Jaune pâle visible'],['S à Z','Teinté','Jaune net']
+];
+const JOA_PURETE=[
+ ['FL','Flawless','Aucune inclusion ni défaut de surface à la loupe ×10. Moins de 1 % de la production.'],
+ ['IF','Internally Flawless','Aucune inclusion interne ; de légères marques de polissage en surface.'],
+ ['VVS1','Very Very Small 1','Inclusions extrêmement difficiles à voir à ×10, même pour un gemmologue.'],
+ ['VVS2','Very Very Small 2','Très difficiles à voir à ×10.'],
+ ['VS1','Very Small 1','Difficiles à voir à ×10. Rapport qualité-prix souvent optimal.'],
+ ['VS2','Very Small 2','Visibles à ×10 après recherche. Invisibles à l\'œil nu.'],
+ ['SI1','Small Inclusions 1','Faciles à voir à ×10. Encore propres à l\'œil nu sur la plupart des pierres.'],
+ ['SI2','Small Inclusions 2','Évidentes à ×10, parfois visibles à l\'œil nu de côté.'],
+ ['I1','Inclusions 1','Visibles à l\'œil nu. Peuvent affecter la brillance.'],
+ ['I2 / I3','Inclusions 2 et 3','Nettement visibles, brillance réduite, solidité parfois compromise.']
+];
+const JOA_TAILLE_Q=[
+ ['Excellent','La lumière entrée par la table ressort par la table. Aucune fuite visible.'],
+ ['Very Good','Fuite minime, différence invisible à l\'œil nu par rapport à Excellent.'],
+ ['Good','Pierre vivante, mais une partie de la lumière s\'échappe par le pavillon.'],
+ ['Fair','Trop plate ou trop profonde : zones mortes au centre ou sous la table.'],
+ ['Poor','Peu de retour de lumière. À éviter, quel que soit le reste.']
+];
+const JOA_PROP=[
+ ['Table','53 à 58 % du diamètre','Trop large, la pierre est plate et manque de feu.'],
+ ['Hauteur de couronne','14 à 16 %','C\'est elle qui crée la dispersion, les éclats de couleur.'],
+ ['Rondiste','2,5 à 4,5 %','Trop fin il s\'ébrèche, trop épais il cache du poids invisible.'],
+ ['Profondeur de pavillon','42,5 à 43,5 %','L\'angle critique : 40,75° est la valeur de référence.'],
+ ['Profondeur totale','59 à 62,5 % du diamètre','Hors de cette plage, la lumière fuit par le fond.'],
+ ['Colette','Pointue ou très petite','Une colette large se voit comme un point sombre sous la table.']
+];
+// Poids d'un brillant rond selon son diamètre (proportions normales)
+const JOA_CT=[[2.0,0.03],[2.4,0.05],[3.0,0.10],[3.4,0.15],[3.8,0.20],[4.1,0.25],[4.4,0.33],[5.2,0.50],
+ [5.9,0.75],[6.5,1.00],[6.9,1.25],[7.4,1.50],[8.2,2.00],[8.8,2.50],[9.4,3.00],[10.4,4.00],[11.1,5.00]];
+
+// Or : titres, poinçons, alliages
+const JOA_OR_TITRES=[
+ ['999 ‰','24 carats','Or fin. Trop mou pour être porté : lingots, feuilles, électronique.','19,32'],
+ ['916 ‰','22 carats','Souverains, bijoux indiens et moyen-orientaux. Rare en France.','17,7'],
+ ['750 ‰','18 carats','Le titre de la joaillerie française. Bon compromis tenue / couleur.','15,5'],
+ ['585 ‰','14 carats','Très courant en Europe du Nord et aux États-Unis. Plus dur, moins jaune.','13,1'],
+ ['375 ‰','9 carats','Titre légal le plus bas en France. Ternit avec le temps.','11,3']
+];
+const JOA_OR_ALLIAGES=[
+ ['Or jaune 750','75 % or · 12,5 % argent · 12,5 % cuivre','La teinte classique. Plus de cuivre le rougit, plus d\'argent le pâlit.'],
+ ['Or rouge 750','75 % or · 25 % cuivre','Sans argent. Le plus dur des ors colorés, il marque moins.'],
+ ['Or rose 750','75 % or · 22,25 % cuivre · 2,75 % argent','Une pointe d\'argent adoucit le rouge.'],
+ ['Or blanc 750','75 % or · palladium ou nickel, argent, zinc','Jamais vraiment blanc : il est rhodié. Le rhodiage s\'use en 1 à 3 ans et se refait.'],
+ ['Or gris 750','75 % or · palladium (ou argent, manganèse, cuivre)','Blanc naturel, sans rhodiage. Plus cher à cause du palladium.'],
+ ['Or vert 750','75 % or · argent, un peu de cuivre','L\'électrum des anciens. Teinte très discrète.'],
+ ['Or noir 750','75 % or · 25 % cobalt','Noirci par oxydation de surface. Fragile, il se raye et se repolit mal.']
+];
+const JOA_POINCONS=[
+ ['Or 750 ‰','Tête d\'aigle','Poinçon d\'État de garantie, en usage depuis 1838.'],
+ ['Or 585 ‰','Coquille Saint-Jacques','Garantie de l\'or 14 carats.'],
+ ['Or 375 ‰','Trèfle','Garantie de l\'or 9 carats, titre légal minimum en France.'],
+ ['Or d\'occasion ou d\'origine inconnue','Hibou','Apposé sur les ouvrages remis dans le commerce dont l\'origine ne peut être établie.'],
+ ['Argent 925 ‰ et plus','Tête de Minerve n° 1','Garantie du premier titre.'],
+ ['Argent 800 ‰','Tête de Minerve n° 2','Second titre, légal mais plus rare en bijouterie.'],
+ ['Platine 950 ‰','Tête de chien','Garantie du platine.'],
+ ['Fabricant','Losange','Poinçon de maître : les initiales du fabricant dans un losange.'],
+ ['Importateur','Ovale','Poinçon de responsabilité, dans un ovale.']
+];
+const JOA_ARGENT=[
+ ['999 ‰','Argent fin','Trop mou pour la bijouterie. Lingots, contacts électriques, brasures.'],
+ ['925 ‰','Argent sterling','Le standard mondial : 92,5 % argent, 7,5 % cuivre. Poinçon Minerve n° 1.'],
+ ['900 ‰','Argent de monnaie','Anciennes pièces françaises.'],
+ ['835 ‰','Titre courant en Allemagne et aux Pays-Bas','Admis à l\'import.'],
+ ['800 ‰','Second titre français','Légal, poinçon Minerve n° 2. Couverts anciens.'],
+ ['Métal argenté','Laiton ou maillechort recouvert','Ce n\'est pas de l\'argent : aucune valeur au poids. Marqué en grammes d\'argent déposés.']
+];
+const JOA_BLANCS=[
+ ['Argent','Ag','10,49','2,5 – 3','961 °C','Le plus réfléchissant des métaux. Ternit au contact du soufre de l\'air : c\'est du sulfure, pas de la rouille.'],
+ ['Platine','Pt','21,45','4 – 4,5','1 768 °C','Deux fois plus lourd que l\'argent, inaltérable. Il ne s\'use pas, il se déplace : les rayures forment une patine.'],
+ ['Palladium','Pd','12,02','4,75','1 555 °C','Blanc naturel, deux fois plus léger que le platine. Sert aussi à blanchir l\'or.'],
+ ['Rhodium','Rh','12,41','6','1 964 °C','Jamais massif : une couche de 0,1 à 0,2 µm déposée sur l\'or blanc pour le blanchir.']
+];
+const JOA_ESSAIS=[
+ ['Pierre de touche et acides','On trace sur une pierre basaltique et on dépose l\'acide du titre visé. Si la trace disparaît, le titre est inférieur. Méthode rapide, destructive en surface, imprécise sur les plaqués épais.'],
+ ['Densité (poussée d\'Archimède)','Peser à sec puis dans l\'eau : d = masse sèche / (masse sèche − masse immergée). Un or 750 jaune donne environ 15,5 ; une zircone 5,7 contre 3,52 pour un diamant.'],
+ ['Fluorescence X (XRF)','Non destructif, donne la composition exacte en quelques secondes. Ne voit que la surface : un plaqué épais peut tromper l\'appareil.'],
+ ['Conductivité thermique','Le testeur de diamant mesure l\'évacuation de la chaleur. Il confond diamant et moissanite : il faut un testeur combiné thermique et électrique.'],
+ ['Loupe ×10','L\'outil de base : inclusions, doublement des arêtes (moissanite, zircon), usure des angles, poinçons.']
+];
+
+// ---------- Gemmes en 3D ----------
+// Une taille se décrit par le contour de son rondiste. Le reste — couronne, table,
+// pavillon — se construit à partir de ce contour, facette par facette.
+function joaContour(t){
+  const n=t.pts||16, P=[];
+  if(t.carre){ const r=t.ratio||[1,1];
+    for(let i=0;i<4;i++){ const a=Math.PI/4+i*Math.PI/2; P.push([Math.cos(a)*r[0],Math.sin(a)*r[1]]); }
+    return P; }
+  if(t.octo){ const r=t.ratio||[1,1], c=.62;      // rectangle à pans coupés
+    [[c,1],[1,c],[1,-c],[c,-1],[-c,-1],[-1,-c],[-1,c],[-c,1]].forEach(p=>P.push([p[0]*r[0],p[1]*r[1]]));
+    return P; }
+  if(t.coussin){ for(let i=0;i<n;i++){ const a=i*2*Math.PI/n, k=4;  // super-ellipse
+      const c=Math.cos(a), s=Math.sin(a);
+      const r=1/Math.pow(Math.pow(Math.abs(c),k)+Math.pow(Math.abs(s),k),1/k);
+      P.push([c*r*.96,s*r*.96]); } return P; }
+  if(t.poire){ for(let i=0;i<n;i++){ const a=i*2*Math.PI/n;
+      const y=Math.sin(a), x=Math.cos(a)*(.62+.38*(1+y)/2)*(1-Math.pow(Math.max(0,y),3)*.92);
+      P.push([x,y*1.18]); } return P; }
+  if(t.coeur){ for(let i=0;i<n;i++){ const a=i*2*Math.PI/n;
+      const x=16*Math.pow(Math.sin(a),3)/17, y=(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/17;
+      P.push([x,y]); } return P; }
+  if(t.pointes){ const r=t.ratio||[1,.48];
+    for(let i=0;i<n;i++){ const a=i*2*Math.PI/n, s=Math.sin(a);
+      P.push([Math.cos(a)*r[0],s*r[1]*(1-Math.pow(Math.abs(Math.cos(a)),2.2)*.0)]); }
+    P[0]=[r[0]*1.12,0]; P[n/2]=[-r[0]*1.12,0]; return P; }
+  const r=t.ratio||[1,1];
+  for(let i=0;i<n;i++){ const a=i*2*Math.PI/n; P.push([Math.cos(a)*r[0],Math.sin(a)*r[1]]); }
+  return P;
+}
+// Construit la gemme : anneaux successifs reliés par des triangles, ombrage à facettes.
+function joaGeo(T,t){
+  const C=joaContour(t), n=C.length;
+  const table=t.cab?0:(t.rose?0:(t.etages?.62:.57)), ch=t.cab?.52:(t.rose?.42:.15),
+        g=t.cab?.04:.035, pd=t.cab?.04:(t.rose?0:(t.etages?.46:.43));
+  const V=[], COL=[]; let zone=1, graine=0;
+  const anneau=(k,y,alt)=>C.map((p,i)=>{ const f=alt?(i%2?1+alt:1-alt):1;
+    return [p[0]*.5*k*f, y, p[1]*.5*k*f]; });
+  // Une gemme ne renvoie pas la même lumière sur deux facettes voisines : c'est ce qui
+  // la fait scintiller. On fixe donc une clarté par facette, tirée mais toujours la même.
+  const tri=(a,b,c)=>{ graine++;
+    const r=Math.abs(Math.sin(graine*12.9898)*43758.5453)%1, f=zone*(.74+.52*r);
+    V.push(a[0],a[1],a[2], b[0],b[1],b[2], c[0],c[1],c[2]);
+    for(let k=0;k<3;k++) COL.push(f,f,f); };
+  const bande=(A,B)=>{ for(let i=0;i<n;i++){ const j=(i+1)%n; tri(A[i],B[i],B[j]); tri(A[i],B[j],A[j]); } };
+  const eventail=(A,p)=>{ for(let i=0;i<n;i++){ const j=(i+1)%n; tri(A[i],p,A[j]); } };
+  const yg=g/2, rg=anneau(1,yg), rgb=anneau(1,-yg);
+  // couronne
+  zone=1.0;
+  if(t.cab){                                            // cabochon : dôme lisse en plusieurs anneaux
+    let prev=rg;
+    for(let s=1;s<=5;s++){ const f=s/5, k=Math.cos(f*Math.PI/2), y=yg+Math.sin(f*Math.PI/2)*ch;
+      const cur=anneau(k,y); bande(prev,cur); prev=cur; }
+    eventail(prev,[0,yg+ch,0]);
+  } else if(t.etages){                                  // taille à degrés
+    let prev=rg;
+    [[.86,.42],[.72,.74],[table,1]].forEach(e=>{ const cur=anneau(e[0],yg+ch*e[1]); bande(prev,cur); prev=cur; });
+    zone=1.14; eventail(prev,[0,yg+ch,0]);
+  } else {                                              // brillant : deux rangées de facettes
+    const mid=anneau((1+table)/2,yg+ch*.55,.035), tab=anneau(table,yg+ch);
+    bande(rg,mid); bande(mid,tab); zone=1.14; eventail(tab,[0,yg+ch,0]);
+  }
+  // rondiste
+  zone=.82; bande(rgb,rg);
+  // pavillon
+  zone=.6;
+  if(t.rose){ eventail(rgb,[0,-yg,0]); }                // fond plat
+  else if(t.cab){ eventail(rgb,[0,-yg-pd,0]); }
+  else if(t.etages){ let prev=rgb;
+    [[.72,.4],[.42,.74]].forEach(e=>{ const cur=anneau(e[0],-yg-pd*e[1]); bande(prev,cur); prev=cur; });
+    eventail(prev,[0,-yg-pd,0]);
+  } else { const mp=anneau(.56,-yg-pd*.52,.03); bande(rgb,mp); eventail(mp,[0,-yg-pd,0]); }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(V,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(COL,3));
+  geo.computeVertexNormals();
+  return geo;
+}
+// Matière d'une gemme : translucide, très lisse, à facettes marquées.
+function joaMat(T,col,op,perle,fond){
+  const c=new T.Color(col); if(fond) c.multiplyScalar(.62);
+  const m=mat3D({color:c,roughness:perle?.3:.03,metalness:perle?.25:0,vertexColors:!perle,
+    transparent:op<.96,opacity:fond?Math.min(.9,op+.25):op,side:fond?T.BackSide:T.FrontSide});
+  m.flatShading=!perle; m.needsUpdate=true; return m;
+}
+// Une gemme se regarde à travers : on dessine d'abord les facettes du fond, puis celles du dessus.
+function joaMesh(T,geo,p){
+  const g=new T.Group();
+  if(p.op<.96){ const b=new T.Mesh(geo,joaMat(T,p.col,p.op,p.perle,true)); b.renderOrder=1; g.add(b); }
+  const f=new T.Mesh(geo,joaMat(T,p.col,p.op,p.perle,false)); f.renderOrder=2; g.add(f);
+  return g;
+}
+// Visualiseur : même conduite que les conteneurs — glisser pour tourner, molette pour zoomer.
+function joaViewer(box,t,pierre,surNom){
+  const T=window.THREE, ren=make3D();
+  if(!ren){ box.innerHTML='<p class="nope3d">Pas de 3D ici ('+esc(pourquoiPas3D())+'). Les tailles restent décrites juste en dessous.</p>'; return null; }
+  const scene=new T.Scene();
+  // Éclairage volontairement chiche : une gemme claire vire au blanc dès qu'on en met trop.
+  scene.add(new T.HemisphereLight(0xeaf2ff,0x241f1c,.3));
+  [[0xffffff,.55,[4,8,5]],[0xffe3c4,.34,[-6,3,-3]],[0xcfe2ff,.3,[-3,-6,4]],
+   [0xffe8f2,.22,[6,-3,-5]],[0xdcffee,.18,[0,2,-8]]].forEach(function(L){
+    const d=new T.DirectionalLight(L[0],L[1]); d.position.set(L[2][0],L[2][1],L[2][2]); scene.add(d); });
+  let maille=null;
+  const st={th:30,ph:22,zoom:1}, cam=new T.OrthographicCamera(-1,1,1,-1,.1,100);
+  box.innerHTML=''; box.appendChild(ren.domElement);
+  const cv=ren.domElement; cv.style.display='block'; cv.style.touchAction='none';
+  function pose(){ const th=st.th*Math.PI/180, ph=Math.max(-88,Math.min(88,st.ph))*Math.PI/180, R=6;
+    cam.position.set(R*Math.cos(ph)*Math.sin(th),R*Math.sin(ph),R*Math.cos(ph)*Math.cos(th));
+    cam.up.set(0,1,0); cam.lookAt(0,0,0); cam.zoom=st.zoom; cam.updateProjectionMatrix(); }
+  function rendre(){ pose(); ren.render(scene,cam); }
+  function taille(){ const w=box.clientWidth; if(!w) return;
+    const h=Math.round(Math.max(190,Math.min(300,w*.72)));
+    ren.setSize(w,h,false); cv.style.width='100%'; cv.style.height=h+'px';
+    const a=w/h, hh=.82, hw=hh*a; cam.left=-hw;cam.right=hw;cam.top=hh;cam.bottom=-hh; rendre(); }
+  function montre(tl,pr){
+    if(maille){ scene.remove(maille);
+      maille.children.forEach(function(c){ c.material.dispose(); });
+      if(maille.children[0]) maille.children[0].geometry.dispose(); }
+    maille=joaMesh(T,joaGeo(T,tl),pr);
+    scene.add(maille); rendre();
+    if(surNom) surNom(tl,pr);
+  }
+  let drag=null,pinch=null;
+  cv.addEventListener('pointerdown',e=>{ if(pinch) return; drag={x:e.clientX,y:e.clientY,th:st.th,ph:st.ph,id:e.pointerId};
+    try{ cv.setPointerCapture(e.pointerId); }catch(_){} });
+  cv.addEventListener('pointermove',e=>{ if(!drag||pinch||e.pointerId!==drag.id) return;
+    st.th=drag.th-(e.clientX-drag.x)*.5; st.ph=Math.max(-88,Math.min(88,drag.ph+(e.clientY-drag.y)*.4)); rendre(); });
+  const fin=()=>{ drag=null; };
+  cv.addEventListener('pointerup',fin); cv.addEventListener('pointercancel',fin);
+  cv.addEventListener('wheel',e=>{ e.preventDefault(); st.zoom=Math.max(.55,Math.min(5,st.zoom*Math.exp(-e.deltaY*.0018))); rendre(); },{passive:false});
+  const dist=x=>Math.hypot(x[0].clientX-x[1].clientX,x[0].clientY-x[1].clientY);
+  cv.addEventListener('touchstart',e=>{ if(e.touches.length===2){ pinch={d:dist(e.touches)||1,z:st.zoom}; drag=null; e.preventDefault(); } },{passive:false});
+  cv.addEventListener('touchmove',e=>{ if(pinch&&e.touches.length===2){ e.preventDefault();
+    st.zoom=Math.max(.55,Math.min(5,pinch.z*dist(e.touches)/pinch.d)); rendre(); } },{passive:false});
+  cv.addEventListener('touchend',e=>{ if(e.touches.length<2) setTimeout(()=>{pinch=null;},60); });
+  if(window.ResizeObserver) new T.Object3D()&&new ResizeObserver(taille).observe(box); else addEventListener('resize',taille);
+  taille(); montre(t,pierre);
+  if(!dessine3D(ren,rendre)){ box.innerHTML='<p class="nope3d">La 3D n\'a pas démarré ('+esc(pourquoiPas3D())+'). Les tailles restent décrites juste en dessous.</p>'; return null; }
+  return {montre:montre, vue:(th,ph)=>{ st.th=th; st.ph=ph; st.zoom=1; rendre(); }};
+}
+
+// ---------- Rubrique Joaillerie ----------
+function joaPanel(hote){
+  hote.classList.add('joawrap');
+  const SECS=[['tailles','Tailles et 3D'],['diam','Diamant'],['or','Or'],['blancs','Argent et platine'],['pierres','Pierres']];
+  let sec=store('joaSec'); if(!SECS.some(s=>s[0]===sec)) sec='tailles';
+  hote.append(el('<section class="card"><h2>Joaillerie</h2>'+
+    '<p class="hint" style="margin:0">Les métaux précieux, les pierres et les tailles. Les gemmes se tournent du doigt.</p>'+
+    '<div class="chips joasec">'+SECS.map(function(s){ return '<button class="chip" data-js="'+s[0]+'">'+s[1]+'</button>'; }).join('')+'</div></section>'));
+  const Z={}; SECS.forEach(function(s){ Z[s[0]]=el('<div class="dpanels"></div>'); hote.append(Z[s[0]]); });
+  const bati={};
+  function voir(k){ sec=k; store('joaSec',k);
+    hote.querySelectorAll('[data-js]').forEach(function(b){ b.setAttribute('aria-pressed',b.dataset.js===k); });
+    if(bati[k]){ var f=bati[k]; delete bati[k]; f(); }
+    SECS.forEach(function(s){ Z[s[0]].hidden=s[0]!==k; }); }
+  hote.querySelector('.joasec').addEventListener('click',function(e){ const b=e.target.closest('[data-js]');
+    if(b){ voir(b.dataset.js); if(scrollY>0) scrollTo({top:0}); } });
+  const tb=function(cols,rows,cls){ return '<div class="tbl nettbl'+(cls?' '+cls:'')+'"><table><thead><tr>'+
+    cols.map(function(c){ return '<th>'+esc(c)+'</th>'; }).join('')+'</tr></thead><tbody>'+
+    rows.map(function(r){ return '<tr>'+r.map(function(v,i){ return '<td data-l="'+esc(cols[i]||'')+'">'+v+'</td>'; }).join('')+'</tr>'; }).join('')+
+    '</tbody></table></div>'; };
+  // Un barème de 23 lignes en cartes empilées, c'est un kilomètre de défilement :
+  // pastille à gauche, texte à droite, une ligne par grade.
+  const bar=function(rows){ return '<ul class="jbar">'+rows.map(function(r){
+    return '<li><b>'+esc(r[0])+'</b><div>'+(r.length>2?'<strong>'+esc(r[1])+'</strong>':'')+
+      '<span>'+esc(r[r.length-1])+'</span></div></li>'; }).join('')+'</ul>'; };
+  // Même idée quand le premier mot est trop long pour une pastille : titre, sous-titre, phrase.
+  const fiche=function(rows){ return '<ul class="jfic">'+rows.map(function(r){
+    return '<li><strong>'+esc(r[0])+'</strong>'+(r.length>2?'<em>'+esc(r[1])+'</em>':'')+
+      '<span>'+esc(r[r.length-1])+'</span></li>'; }).join('')+'</ul>'; };
+  const df=function(l){ return '<div class="tbl ctt"><table><tbody>'+l.map(function(r){
+    return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>'; }).join('')+'</tbody></table></div>'; };
+
+  // ---------- Tailles et 3D ----------
+  let tid=store('joaTaille')||'rond', pid=store('joaPierre')||'diamant';
+  const T0=function(){ return JOA_TAILLES.filter(function(x){ return x.id===tid; })[0]||JOA_TAILLES[0]; };
+  const P0=function(){ return JOA_PIERRES.filter(function(x){ return x.id===pid; })[0]||JOA_PIERRES[0]; };
+  Z.tailles.append(el('<section class="card"><h2>La pierre en main</h2>'+
+    '<div class="box3d" id="joaBox"></div>'+
+    '<div class="cmds joavues"><button data-v="0" aria-pressed="true">Trois quarts</button>'+
+      '<button data-v="1">Dessus</button><button data-v="2">Profil</button><button data-v="3">Dessous</button></div>'+
+    '<h3 class="mh">Taille</h3><div class="chips joat">'+JOA_TAILLES.map(function(t){
+      return '<button class="chip" data-jt="'+t.id+'">'+esc(t.n)+'</button>'; }).join('')+'</div>'+
+    '<h3 class="mh">Pierre</h3><div class="chips joap">'+JOA_PIERRES.filter(function(p){ return !p.perle; }).map(function(p){
+      return '<button class="chip jpc" data-jp="'+p.id+'"><i style="background:'+p.col+'"></i>'+esc(p.n)+'</button>'; }).join('')+'</div>'+
+    '<div class="joainfo" id="joaInfo"></div></section>'));
+  bati.tailles=null;
+  const box=Z.tailles.querySelector('#joaBox'), info=Z.tailles.querySelector('#joaInfo');
+  const vue=joaViewer(box,T0(),P0(),function(t,p){
+    info.innerHTML='<h3>'+esc(t.n)+' · '+esc(p.n)+'</h3><p>'+esc(t.d)+'</p>'+
+      '<div class="ctkpi joakpi"><div><span>Facettes</span><b>'+esc(t.fac)+'</b></div>'+
+      '<div><span>Dureté Mohs</span><b>'+esc(p.mohs)+'</b></div>'+
+      '<div><span>Densité</span><b>'+esc(p.d)+'</b></div></div>'+
+      '<p class="note"><b>Où on l\'emploie.</b> '+esc(t.u)+'</p>'+
+      '<p class="note"><b>'+esc(p.n)+'.</b> '+esc(p.note)+'</p>';
+  });
+  function maj(){ Z.tailles.querySelectorAll('[data-jt]').forEach(function(b){ b.setAttribute('aria-pressed',b.dataset.jt===tid); });
+    Z.tailles.querySelectorAll('[data-jp]').forEach(function(b){ b.setAttribute('aria-pressed',b.dataset.jp===pid); });
+    if(vue) vue.montre(T0(),P0()); }
+  Z.tailles.addEventListener('click',function(e){
+    const t=e.target.closest('[data-jt]'); if(t){ tid=t.dataset.jt; store('joaTaille',tid); maj(); return; }
+    const p=e.target.closest('[data-jp]'); if(p){ pid=p.dataset.jp; store('joaPierre',pid); maj(); return; }
+    const v=e.target.closest('[data-v]'); if(v&&vue){ Z.tailles.querySelectorAll('[data-v]').forEach(function(x){ x.setAttribute('aria-pressed',x===v); });
+      const a=[[28,18],[0,88],[0,0],[0,-80]][+v.dataset.v]; vue.vue(a[0],a[1]); } });
+  maj();
+  Z.tailles.append(el('<section class="card"><h2>Proportions d\'un brillant rond</h2>'+
+    tb(['Cote','Plage recherchée','Ce qu\'elle change'],JOA_PROP.map(function(r){ return r.map(esc); }))+
+    '<p class="note">Ces valeurs sont celles de la taille dite idéale. Un diamant hors plage n\'est pas mauvais, mais il rend moins de lumière que son poids ne le laisse espérer.</p></section>'));
+
+  // ---------- Diamant ----------
+  bati.diam=function(){
+    Z.diam.append(el('<section class="card" id="joaCt"><h2>Carat et diamètre</h2>'+
+      '<p class="hint" style="margin:0">Un carat vaut exactement 0,2 gramme, soit 100 points. Le poids monte au cube du diamètre : un brillant deux fois plus large pèse huit fois plus.</p>'+
+      '<div class="ccin"><label class="ccf" for="jcD"><span class="ccl">Diamètre mesuré</span>'+
+        '<input id="jcD" inputmode="decimal" autocomplete="off" value="6,5"><span class="ccu"><i>mm</i></span></label></div>'+
+      '<div class="ccres" id="jcRes" aria-live="polite"></div>'+
+      tb(['Diamètre','Poids','Points'],JOA_CT.map(function(r){
+        return [fmt(r[0],1)+' mm',fmt(r[1],2)+' ct',fmt(r[1]*100,0)]; }),'jbart')+
+      '<p class="note">Valeurs pour un brillant rond de proportions normales. Une pierre plus profonde pèse davantage pour le même diamètre vu de dessus : c\'est du poids qui ne se voit pas.</p></section>'));
+    const jd=Z.diam.querySelector('#jcD'), jr=Z.diam.querySelector('#jcRes');
+    function calcCt(){ const D=parse(jd.value);
+      if(!isFinite(D)||D<=0){ jr.innerHTML='<p class="ccvide">Donne un diamètre en millimètres.</p>'; return; }
+      const ct=Math.pow(D/6.5,3), g=ct*.2;
+      const li=function(l,v,u,f){ return '<div class="ccr'+(f?' fort':'')+'"><span class="ccrl">'+esc(l)+'</span><strong>'+v+' <i>'+esc(u)+'</i></strong></div>'; };
+      jr.innerHTML=li('Poids approché',fmt(ct,2),'ct',1)+li('En points',fmt(ct*100,0),'pts')+
+        li('En grammes',fmt(g,3),'g')+li('Surface vue de dessus',fmt(Math.PI*D*D/4,1),'mm²'); }
+    jd.addEventListener('input',calcCt); calcCt();
+    Z.diam.append(el('<section class="card"><h2>Couleur, de D à Z</h2>'+
+      '<div class="joacol">'+JOA_COULEUR.map(function(c,i){
+        const t=Math.min(1,i/11), col='hsl(48,'+Math.round(t*62)+'%,'+Math.round(97-t*16)+'%)';
+        return '<div class="joacc"><span style="background:'+col+'"></span><b>'+esc(c[0])+'</b></div>'; }).join('')+'</div>'+
+      bar(JOA_COULEUR)+
+      '<p class="note">On classe une pierre retournée, posée sur fond blanc, à la lumière du jour. Montée en or jaune, un G et un J se distinguent difficilement : la monture réchauffe la teinte.</p></section>'));
+    Z.diam.append(el('<section class="card"><h2>Pureté</h2>'+
+      bar(JOA_PURETE)+
+      '<p class="note">Tout se juge à la loupe ×10. « Propre à l\'œil nu » commence en général à VS2, parfois à SI1 selon l\'emplacement de l\'inclusion : au bord elle se cache sous une griffe, au centre sous la table elle se voit.</p></section>'));
+    Z.diam.append(el('<section class="card"><h2>Taille, la seule main de l\'homme</h2>'+
+      bar(JOA_TAILLE_Q)+
+      '<p class="note">Des quatre C, c\'est le seul qui ne dépende pas de la nature. À budget égal, descendre d\'un grade de couleur se voit moins que descendre d\'un grade de taille.</p></section>'));
+    Z.diam.append(el('<section class="card"><h2>Reconnaître et certifier</h2>'+
+      df([['Certificats','GIA, HRD et IGI sont les trois laboratoires dont les rapports font foi. Un certificat de vendeur n\'en est pas un. Au-delà de 0,30 ct, exiger un rapport.'],
+        ['Naturel ou de synthèse','Les diamants de laboratoire (HPHT, CVD) sont de vrais diamants, mêmes propriétés. Seuls un laboratoire et des appareils dédiés les distinguent. Ils doivent être déclarés comme tels, et valent nettement moins.'],
+        ['Imitations','La zircone est 60 % plus lourde à taille égale. La moissanite est doublement réfringente : à la loupe, les arêtes du fond paraissent dédoublées, et elle lance des arcs-en-ciel que le diamant ne fait pas.'],
+        ['Fluorescence','Environ un tiers des diamants réagissent à l\'ultraviolet, le plus souvent en bleu. Faible, c\'est sans effet et parfois favorable sur les couleurs basses. Très forte, la pierre peut paraître laiteuse au soleil.'],
+        ['Gravure au laser','Beaucoup de pierres certifiées portent le numéro du rapport gravé sur le rondiste, lisible à la loupe ×10.']])+'</section>'));
+    Z.diam.append(el('<section class="card"><h2>Le diamant à l\'atelier</h2>'+
+      df([['Pourquoi il coupe tout','Dureté 10 à l\'échelle de Mohs, mais l\'échelle n\'est pas linéaire : le diamant est quatre fois plus dur que le corindon qui le suit.'],
+        ['Mais il casse','Dur ne veut pas dire tenace : il possède un clivage parfait selon l\'octaèdre. Un choc sec sur une arête le fend. C\'est ce clivage que le tailleur utilise.'],
+        ['Et il brûle','Vers 800 °C à l\'air libre il se consume en gaz carbonique. En atmosphère neutre il se transforme en graphite vers 1 500 °C. Ne jamais chauffer un bijou serti au chalumeau sans démonter.'],
+        ['Usage industriel','Outils de tournage PCD, meules diamantées, scies à béton, forets de carottage, rodage. On y emploie surtout du diamant de synthèse, moins cher et calibré.'],
+        ['Conductivité thermique','La meilleure de tous les matériaux, environ cinq fois celle du cuivre. C\'est ce que mesure le testeur de diamant.']])+'</section>'));
+  };
+
+  // ---------- Or ----------
+  bati.or=function(){
+    Z.or.append(el('<section class="card" id="joaOr"><h2>Que vaut cet or</h2>'+
+      '<p class="hint" style="margin:0">Le cours s\'entend pour l\'or fin. Un bijou de 18 carats ne contient que 750 millièmes d\'or : c\'est ce poids-là qui se paie.</p>'+
+      '<div class="ccin"><label class="ccf" for="joPo"><span class="ccl">Poids du bijou</span>'+
+        '<input id="joPo" inputmode="decimal" autocomplete="off" value="12"><span class="ccu"><i>g</i></span></label>'+
+        '<label class="ccf" for="joTi"><span class="ccl">Titre</span><select id="joTi">'+
+          JOA_OR_TITRES.map(function(t){ return '<option value="'+parseInt(t[0],10)+'"'+(t[1]==='18 carats'?' selected':'')+'>'+esc(t[0])+' — '+esc(t[1])+'</option>'; }).join('')+'</select></label>'+
+        '<label class="ccf" for="joCo"><span class="ccl">Cours de l\'or fin</span>'+
+          '<input id="joCo" inputmode="decimal" autocomplete="off" value="75"><span class="ccu"><i>€/g</i></span></label></div>'+
+      '<div class="ccres" id="joRes" aria-live="polite"></div>'+
+      '<p class="note">Le cours de l\'or fin change tous les jours : va le chercher avant de calculer. Un rachat se fait toujours en dessous du cours, la marge du professionnel va couramment de 5 à 20 % selon le poids.</p></section>'));
+    const op=Z.or.querySelector('#joPo'), ot=Z.or.querySelector('#joTi'), oc=Z.or.querySelector('#joCo'), or=Z.or.querySelector('#joRes');
+    function calcOr(){ const P=parse(op.value), t=+ot.value, c=parse(oc.value);
+      if(!isFinite(P)||P<=0||!isFinite(c)||c<=0){ or.innerHTML='<p class="ccvide">Donne un poids et un cours.</p>'; return; }
+      const fin=P*t/1000, val=fin*c;
+      const li=function(l,v,u,f){ return '<div class="ccr'+(f?' fort':'')+'"><span class="ccrl">'+esc(l)+'</span><strong>'+v+' <i>'+esc(u)+'</i></strong></div>'; };
+      or.innerHTML=li('Or fin contenu',fmt(fin,2),'g')+li('Valeur au cours',fmt(val,2),'€',1)+
+        li('Rachat à −10 %',fmt(val*.9,2),'€')+li('Rachat à −20 %',fmt(val*.8,2),'€'); }
+    [op,ot,oc].forEach(function(x){ x.addEventListener('input',calcOr); x.addEventListener('change',calcOr); });
+    calcOr();
+    Z.or.append(el('<section class="card"><h2>Les titres</h2>'+
+      bar(JOA_OR_TITRES.map(function(r){ return [r[0],r[1]+' · densité '+r[3],r[2]]; }))+
+      '<p class="note">Depuis le 1<sup>er</sup> janvier 1995, le titre légal s\'exprime en millièmes et non plus en carats. En France, en dessous de 375 millièmes, un objet ne peut pas être vendu comme de l\'or.</p></section>'));
+    Z.or.append(el('<section class="card"><h2>Les couleurs et ce qu\'il y a dedans</h2>'+
+      fiche(JOA_OR_ALLIAGES)+
+      '<p class="note">Les 25 % qui ne sont pas de l\'or font toute la couleur, la dureté et la couleur de la soudure. Deux ors 750 de teintes différentes ont exactement la même valeur au poids.</p></section>'));
+    Z.or.append(el('<section class="card"><h2>Les poinçons français</h2>'+
+      fiche(JOA_POINCONS.map(function(r){ return [r[0],'Poinçon : '+r[1],r[2]]; }))+
+      '<p class="note">Les poinçons mesurent un à deux millimètres : il faut une loupe. Le poinçon d\'État garantit le titre, le poinçon de maître dit qui l\'a fait. Un bijou sans poinçon n\'est pas forcément faux, mais il demande un essai.</p></section>'));
+    Z.or.append(el('<section class="card"><h2>Vérifier un métal</h2>'+df(JOA_ESSAIS)+'</section>'));
+  };
+
+  // ---------- Argent et platine ----------
+  bati.blancs=function(){
+    Z.blancs.append(el('<section class="card"><h2>Les titres de l\'argent</h2>'+
+      fiche(JOA_ARGENT)+
+      '<p class="note">Le titre légal minimum de l\'argent est de 800 millièmes en France. Le métal argenté n\'est pas de l\'argent : c\'est un dépôt de quelques microns sur du laiton ou du maillechort.</p></section>'));
+    Z.blancs.append(el('<section class="card"><h2>Les métaux blancs</h2>'+
+      fiche(JOA_BLANCS.map(function(r){ return [r[0]+' ('+r[1]+')','densité '+r[2]+' · Mohs '+r[3]+' · fusion '+r[4],r[5]]; }))+
+      '<p class="note">La densité est le moyen le plus simple de les séparer : à volume égal, le platine pèse deux fois l\'argent. Une chaîne qui semble trop légère pour sa taille n\'est pas en platine.</p></section>'));
+    Z.blancs.append(el('<section class="card"><h2>Entretien</h2>'+
+      df([['Argent terni','Le noir est du sulfure d\'argent, pas de la corrosion. Bain d\'eau chaude, bicarbonate et feuille d\'aluminium : la réaction rend le soufre à l\'aluminium. Ne jamais frotter une pièce patinée volontairement.'],
+        ['Or blanc jauni','Ce n\'est pas l\'or qui change, c\'est le rhodiage qui s\'use. On le refait chez le bijoutier, comptez une à trois années de port.'],
+        ['Platine','Il ne se ternit pas. Les rayures ne retirent pas de matière, elles la déplacent : un repolissage suffit, et beaucoup préfèrent la patine.'],
+        ['Pierres','Ultrasons interdits pour l\'émeraude, l\'opale, la turquoise, la perle et toute pierre traitée ou fissurée. Eau tiède savonneuse et brosse douce pour tout le reste.'],
+        ['Rangement','Chaque pièce à part : un diamant raye tout le reste, y compris un autre diamant.']])+'</section>'));
+  };
+
+  // ---------- Pierres ----------
+  bati.pierres=function(){
+    Z.pierres.append(el('<section class="card"><h2>Comment on a le droit de les appeler</h2>'+
+      df([['Pierres précieuses','Quatre seulement : le diamant, le rubis, le saphir et l\'émeraude.'],
+        ['Pierres fines','Toutes les autres gemmes naturelles, minérales ou organiques : améthyste, grenat, tourmaline, opale, perle…'],
+        ['« Semi-précieuse »','Interdit dans le commerce par le décret n° 2002-65 du 14 janvier 2002 : le terme laisse croire à une hiérarchie de valeur qui n\'existe pas.'],
+        ['Synthétique','Même composition et mêmes propriétés que la pierre naturelle, fabriquée en laboratoire. Le mot « synthétique » doit figurer en toutes lettres, sans abréviation.'],
+        ['Imitation','Ni la composition ni les propriétés : verre, plastique, zircone. Doit être annoncée comme imitation.'],
+        ['Traitements','Chauffage, huilage, irradiation, diffusion, remplissage. Le vendeur doit les déclarer : ils changent la valeur du simple au décuple.']])+
+      '<p class="note">Décret n° 2002-65 du 14 janvier 2002, applicable depuis le 1<sup>er</sup> février 2002. La DGCCRF contrôle ces appellations.</p></section>'));
+    const fams=[]; JOA_PIERRES.forEach(function(p){ if(fams.indexOf(p.cl)<0) fams.push(p.cl); });
+    Z.pierres.append(el('<section class="card"><h2>Les gemmes</h2>'+
+      fams.map(function(f){ return '<h3 class="bmfam">'+esc(f==='Fine'?'Pierres fines':f==='Précieuse'?'Pierres précieuses':f)+'</h3>'+
+        '<ul class="jfic jgem">'+JOA_PIERRES.filter(function(p){ return p.cl===f; }).map(function(p){
+          return '<li><strong><span class="jpd" style="background:'+p.col+'"></span>'+esc(p.n)+'</strong>'+
+            '<em>'+esc(p.esp)+'</em><span class="jmes">Mohs '+esc(p.mohs)+' · densité '+esc(p.d)+
+            ' · indice '+esc(p.ir)+'</span><span>'+esc(p.note)+'</span></li>'; }).join('')+'</ul>'; }).join('')+
+      '<p class="note">La dureté Mohs dit ce qui raye quoi, pas la solidité : une émeraude à 7,5 se fend plus facilement qu\'un quartz à 7. La densité et l\'indice de réfraction sont les deux mesures qui identifient une pierre sans l\'abîmer.</p></section>'));
+  };
+  voir(sec);
+}
+
+
 function renderMat(view){
   let fam=store('matFam'); if(fam!=='all'&&!MATS.some(f=>f.id===fam)) fam='all';
   const total=MATS.reduce((s,f)=>s+f.groups.reduce((t,g)=>t+g.g.length,0),0);
-  const MTABS=[['base','Base matières'],['trait','Traitements'],['cert','Formes et certificats']];
+  const MTABS=[['base','Base matières'],['trait','Traitements'],['cert','Formes et certificats'],['joa','Joaillerie']];
   const procIn=store('matProc');
   let tab=procIn?'trait':store('matPick')?'base':store('matTab');
   if(!MTABS.some(t=>t[0]===tab)) tab='base';
@@ -3714,6 +4262,7 @@ function renderMat(view){
   </section>`));
   const list=el('<div class="mlist" id="mList"></div>'); P.base.append(list);
   aConstruire.trait=()=>P.trait.append(el(`<div class="mproc"><h2 class="mproch">Traitements de surface et chimie</h2>${MAT_PROC.map(x=>`<details class="sec" data-proc="${x.id}"><summary>${esc(x.t)}</summary><div class="secb">${x.p.map(t=>`<p style="color:var(--fg)">${esc(t)}</p>`).join('')}<div class="tbl"><table><tbody>${x.kv.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table></div>${x.src?`<p class="note">Source : <a href="${x.src[1]}" target="_blank" rel="noopener">${esc(x.src[0])}</a></p>`:''}</div></details>`).join('')}</div>`));
+  aConstruire.joa=()=>joaPanel(P.joa);
   aConstruire.cert=()=>{ P.cert.append(el(`<section class="card">
     <h2>Formes, états et certificats</h2>
     <div><h3 class="mh">Formes disponibles</h3><div class="mtags">${MAT_FORMS.map(x=>`<span>${x}</span>`).join('')}</div><p class="note">Dimensions standard ou sur mesure.</p></div>

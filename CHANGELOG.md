@@ -1,5 +1,12 @@
 # Historique
 
+## v1.21
+- Nouvelle rubrique **Joaillerie** dans Matières. Les treize tailles courantes en 3D tournante — brillant rond, ovale, coussin, poire, marquise, cœur, princesse, émeraude, Asscher, radiant, baguette, rose, cabochon — avec quatre vues calées (trois quarts, dessus, profil, dessous) et vingt-quatre gemmes à poser dedans, chacune avec sa vraie couleur et sa transparence.
+- **Diamant** : les quatre C au complet. Proportions du brillant rond cote par cote avec ce que chacune change, barème carat/diamètre avec le calcul inverse à partir d'un diamètre mesuré, échelle de couleur D à Z en nuancier, échelle de pureté FL à I3, grades de taille, comment reconnaître un synthétique d'un naturel et ce que valent les certificats.
+- **Or, argent et platine** : titres légaux et carats, densités, les sept couleurs d'or avec leur composition exacte, les poinçons français d'État et de responsabilité, les titres d'argent et le métal argenté, platine, palladium et rhodium. Un calcul de valeur au poids qui part du cours du gramme d'or fin.
+- **Pierres** : les appellations que le décret du 14 janvier 2002 autorise — quatre précieuses, les fines, l'interdiction de « semi-précieuse », les règles sur le synthétique, l'imitation et les traitements — et une fiche par gemme avec espèce, dureté Mohs, densité, indice de réfraction et ce qu'elle demande à l'atelier.
+- Les barèmes longs ne s'empilent plus en fiches géantes sur téléphone : pastille à gauche, texte à droite. La rubrique Diamant perd les deux tiers de sa hauteur, les gemmes la moitié.
+
 ## v1.20.1
 - **Bennes** redessinées d'après les planches de loueur : la caisse est ouverte et on voit l'intérieur, les surfaces sont franches, les cotes passent en mètres. Dimensions alignées sur la planche Speed Benne pour les ampliroll de 10, 15, 20 et 30 m³ et les bennes à chaînes, avec deux formats de plus (multibenne 10 et 15 m³) et l'encombrement du porteur dans les règles.
 - **Informatique** : les tableaux larges se replient en fiches sur téléphone. Chaque ligne devient un bloc titré, chaque valeur garde son intitulé, et plus rien ne demande de faire défiler l'écran en travers — vérifié sur les cinq rubriques à 360 px.
