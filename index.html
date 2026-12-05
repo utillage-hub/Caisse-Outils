@@ -221,7 +221,7 @@ header.compact .search input{height:28px;font-size:.85rem}
 /* Calculatrice */
 .cx{padding:12px;gap:8px}
 .histw{position:relative}
-.hist{height:150px;height:clamp(110px,calc(100dvh - var(--hh,128px) - 490px),420px);overflow-y:auto;border:1px solid var(--line);border-radius:6px;background:var(--field);display:flex;flex-direction:column}
+.hist{height:150px;height:clamp(110px,calc(100dvh - var(--hh,128px) - 490px),420px);overflow-y:auto;display:flex;flex-direction:column}
 .hist>:first-child{margin-top:auto}
 .hempty{margin:auto;padding:12px;text-align:center;color:var(--muted);font-size:.85rem;line-height:1.5}
 .hrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;width:100%;text-align:left;background:none;border:0;padding:6px 10px;font:500 1.15rem var(--num);color:var(--fg);cursor:pointer;word-break:break-all;font-variant-numeric:tabular-nums}
@@ -1237,6 +1237,42 @@ main[data-tool="calc"]{padding-bottom:12px}
 .jgem strong{display:flex;align-items:center;gap:7px}
 .jgem em{color:var(--ink)}
 .jmes{font-variant-numeric:tabular-nums}
+/* ===== v1.22 : calculatrice et pourcentage ===== */
+/* L'encadré de l'historique est retiré : les lignes de résultat portent la couleur jusqu'au
+   bord du rectangle blanc, sans cadre intercalé. */
+.cx:not(.land) .histw{margin-left:-12px;margin-right:-12px}
+.cx:not(.land) .hrow{padding-left:12px;padding-right:12px}
+.hist{border:0;background:none}
+.hrow.res{border-radius:0}
+
+/* Grand écran : le pavé reste en bas de sa colonne, le calcul en cours juste au-dessus, et
+   la suite des calculs occupe la colonne de gauche. */
+.cx.large.land .cmain{justify-content:flex-end}
+.cx.large.land .keys{flex:0 0 auto;grid-auto-rows:minmax(44px,62px)}
+.cx.large.land .histw{flex:1 1 42%}
+.cx.large.land .cmain{flex:1 1 58%}
+/* Grand écran sans paysage (tablette debout) : même idée, le pavé collé en bas. */
+.cx.large:not(.land){justify-content:flex-end}
+.cx.large:not(.land) .cmain{flex:0 0 auto}
+
+/* Touche calculatrice du pourcentage, à côté de « Tout effacer » */
+.btn.bico{display:inline-grid;place-items:center;padding:7px 9px;min-width:44px;min-height:44px}
+.btn.bico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round}
+.foot{row-gap:8px}
+
+/* Le nombre d'une case de saisie ne doit jamais être coupé. Les cases du pourcentage et de la
+   différence partagent leur ligne avec le bouton de signe : sur un écran étroit, la place de la
+   croix d'effacement (30 px de marge intérieure) ne leur laissait que 32 px pour le nombre.
+   On resserre donc la colonne des libellés et on desserre la marge. */
+.pair .inp input,.row .inp input{min-width:0}
+@media (max-width:430px){
+  .pctc .row{grid-template-columns:minmax(0,.66fr) minmax(0,1.55fr);gap:8px}
+  .pctc .row>label,.pctc .lbls label{font-size:.85rem;line-height:1.2;overflow-wrap:break-word;word-break:break-word}
+  .pctc .pair{gap:0 7px}
+  .pctc .pair .inp{gap:5px}
+  .pctc .pair .inp input{padding-right:26px;padding-left:8px}
+  .pctc .unit{min-width:1ch;font-size:.9rem}
+}
 </style>
 
 <script>
@@ -1352,7 +1388,7 @@ main[data-tool="calc"]{padding-bottom:12px}
 </script>
 
 <header>
-  <div class="bar"><div class="brand"><h1>Caisse à Outils</h1><span class="ver">v1.21</span></div>
+  <div class="bar"><div class="brand"><h1>Caisse à Outils</h1><span class="ver">v1.22</span></div>
     <div class="search" role="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11 L14.5 14.5"/></svg><input id="q" type="text" enterkeyhint="search" placeholder="Recherche" autocomplete="off" spellcheck="false" aria-label="Recherche" role="combobox" aria-controls="sugg" aria-expanded="false" aria-autocomplete="list"></div>
     <button type="button" class="menubtn" id="menuBtn" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
     <div class="sugg" id="sugg" role="listbox" aria-label="Suggestions" hidden></div></div>
@@ -1489,6 +1525,16 @@ const TVA_DOM=[
 ];
 const TVA_SRC=[['Keobiz, Quels taux de TVA sont applicables ?','https://www.keobiz.fr/faq-articles/quelles-taux-de-tva-sont-applicables/'],['CCI Paris Île-de-France, TVA électricité et gaz au 1er août 2025','https://www.entreprises.cci-paris-idf.fr/actualites/tva-electricite-et-gaz-passage-de-55-20-au-1er-aout-2025']];
 
+// Un résultat long (une différence à quatre décimales) débordait de sa case sur un écran
+// étroit : on ne voyait qu'un morceau du nombre. On réduit l'écriture jusqu'à ce qu'elle tienne.
+const CASE_PAS=['','.94rem','.86rem','.78rem','.7rem'];
+function tenirDansCase(inp){
+  if(!inp||!inp.isConnected) return;
+  for(let i=0;i<CASE_PAS.length;i++){
+    inp.style.fontSize=CASE_PAS[i];
+    if(inp.scrollWidth<=inp.clientWidth+1) return;
+  }
+}
 function renderPct(view){
   let tab=store('pctTab')==='tva'?'tva':'pct';
   view.append(el(`<div class="subnav" role="tablist" aria-label="Calculs"><button role="tab" data-pt="pct">Pourcentage</button><button role="tab" data-pt="tva">TVA</button></div>`));
@@ -1497,7 +1543,7 @@ function renderPct(view){
   view.querySelector('.subnav').addEventListener('click',e=>{ const b=e.target.closest('[data-pt]'); if(b) showTab(b.dataset.pt); });
 
   // --- Pourcentage : on remplit 2 champs, les autres se calculent ---
-  PA.append(el(`<section class="card">
+  PA.append(el(`<section class="card pctc">
     <h2>Calcul de pourcentage</h2>
     <p class="hint">Remplis deux champs, les autres se calculent. La croix vide une case pour en saisir une autre. Touche le signe pour passer de − à +.</p>
     <div class="row"><label for="cA">Valeur de départ</label><div class="inp"><input id="cA" inputmode="decimal"></div></div>
@@ -1506,9 +1552,12 @@ function renderPct(view){
         <div class="inp"><input id="cP" inputmode="decimal"><span class="unit">%</span></div>
         <div class="inp"><input id="cD" inputmode="decimal"><span class="unit"></span></div></div></div>
     <div class="row"><label for="cF">Valeur finale</label><div class="inp"><input id="cF" inputmode="decimal"></div></div>
-    <div class="foot"><span class="tag" id="cInfo"></span><button class="btn" id="cR">Tout effacer</button></div>
+    <div class="foot"><span class="tag" id="cInfo"></span>
+      <button class="btn" id="cR">Tout effacer</button>
+      <button class="btn bico" id="cCalc" aria-label="Aller à la calculatrice" title="Aller à la calculatrice"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="1.5" width="11" height="13" rx="1.6"/><rect x="4.6" y="3.6" width="6.8" height="3" rx=".8"/><circle cx="5.3" cy="9.3" r=".95"/><circle cx="8" cy="9.3" r=".95"/><circle cx="10.7" cy="9.3" r=".95"/><circle cx="5.3" cy="12" r=".95"/><circle cx="8" cy="12" r=".95"/><circle cx="10.7" cy="12" r=".95"/></svg></button></div>
   </section>`));
   const F={A:cA,P:cP,D:cD,F:cF}; let s=-1, order=[]; const syncs=[];
+  cCalc.onclick=()=>show('calc');
   const paint=()=>{ cS.textContent=s>0?'+':'−'; cS.className='sign '+(s>0?'plus':'minus'); };
   function solve(){
     const k=order.filter(x=>isFinite(parse(F[x].value))).slice(-2);
@@ -1525,7 +1574,7 @@ function renderPct(view){
       else { A=Fi-s*D; P=D/A*100; }
       const v={A,P,D,F:Fi}; for(const x in F) if(!has(x)) F[x].value=fmtIn(v[x]);
     }
-    syncs.forEach(f=>f());
+    syncs.forEach(f=>f()); for(const x in F) tenirDansCase(F[x]);
   }
   // Effacer une case : il reste une seule valeur saisie, et c'est la valeur de départ qui
   // est gardée en priorité. Vider la différence ne doit pas faire disparaître le départ :
@@ -1533,7 +1582,8 @@ function renderPct(view){
   const clearOne=key=>{
     const restants=order.filter(x=>x!==key&&isFinite(parse(F[x].value)));
     order = restants.length<2 ? restants : (restants.indexOf('A')>=0 && key!=='A' ? ['A'] : restants.slice(0,1));
-    for(const x in F) if(!order.includes(x)){ F[x].value=''; F[x].classList.remove('calc'); } solve(); };
+    for(const x in F) if(!order.includes(x)){ F[x].value=''; F[x].classList.remove('calc'); } solve();
+    try{ F[key].focus({preventScroll:true}); }catch(e){} };
   Object.entries(F).forEach(([key,inp])=>{ inp.addEventListener('input',()=>{ order=order.filter(x=>x!==key); order.push(key); solve(); }); syncs.push(addClear(inp,()=>clearOne(key))); });
   cS.onclick=()=>{ s=-s; paint(); const k=order.filter(x=>isFinite(parse(F[x].value))).slice(-2); if(k.includes('A')&&k.includes('F')) order=order.filter(x=>x!=='F'); solve(); };
   cR.onclick=()=>{ for(const x in F){F[x].value='';F[x].classList.remove('calc');} order=[]; s=-1; paint(); solve(); };
@@ -1541,9 +1591,11 @@ function renderPct(view){
   // valeur arrivée de la calculatrice : elle devient la valeur de départ, les autres cases attendent
   const venu=store('pctVers');
   if(venu){ store('pctVers','');
+    const champ=store('pctVersChamp')==='F'?'F':'A'; store('pctVersChamp','');
     for(const x in F){ F[x].value=''; F[x].classList.remove('calc'); }
-    cA.value=venu; order=['A']; s=-1; paint(); solve(); showTab('pct');
-    setTimeout(function(){ try{ cP.focus({preventScroll:true}); }catch(e){} },60); }
+    F[champ].value=venu; order=[champ]; s=-1; paint(); solve(); showTab('pct');
+    const suite=champ==='F'?cA:cP;
+    setTimeout(function(){ try{ suite.focus({preventScroll:true}); }catch(e){} },60); }
 
   // --- TVA : zone (métropole / outre-mer) puis un taux en grosses tuiles ---
   const ZONES={fr:['Métropole',TVA_RATES],dom:['Outre-mer',TVA_DOM]};
@@ -3525,12 +3577,23 @@ function renderCalc(view){
   const resText=()=>{ if(!expr.trim()) return ''; try{ return plain(fmtVal(calcEval(expr,ctx),mode).raw); }catch(_){ return ''; } };
   // Envoyer le résultat vers Pourcentage : le calcul en cours s'il donne un résultat,
   // sinon le dernier résultat de l'historique.
+  // Le pourcentage attend un nombre. Or .raw rend « 1÷3 » pour une fraction non décimale :
+  // c'est un calcul, que les cases du pourcentage ne savent pas lire. On envoie donc toujours
+  // la valeur décimale, sans espaces de milliers.
+  const nombrePct=v=>fmtVal(v,'dec').text.replace(/^≈\s*/,'').replace(/[\s\u00a0\u202f]/g,'');
+  function envoiPct(v,champ){
+    const t=nombrePct(v);
+    store('calcDraft',expr);                 // le calcul en cours est retrouvé au retour
+    store('pctVers',t); store('pctVersChamp',champ==='F'?'F':'A'); haptic('key');
+    show('pct');
+    toast(t+(champ==='F'?' repris comme valeur finale':' repris comme valeur de départ')+' dans Pourcentage.');
+  }
   function versPourcentage(){
-    let v=resText();
-    if(!v&&hist.length) v=plain(fmtVal(hist[hist.length-1].v,mode).raw);
+    let v=null;
+    if(expr.trim()){ try{ v=calcEval(expr,ctx); }catch(_){ v=null; } }
+    if(!v&&hist.length) v=hist[hist.length-1].v;
     if(!v){ toast('Rien à envoyer : fais d\'abord un calcul.'); return; }
-    store('pctVers',v); haptic('key');
-    show('pct'); toast(v+' repris comme valeur de départ dans Pourcentage.');
+    envoiPct(v,'A');
   }
   function pasteCalc(t){ const z=String(t).replace(/[\s\u00a0\u202f]/g,'').replace(/\*/g,'×').replace(/\//g,'÷').replace(/\./g,',').replace(/-/g,'−'); let n=0;
     for(const ch of z){ if(/[\d,+×÷−()%^E²π]/.test(ch)){ press(ch); n++; } } if(!n) toast('Rien à coller : le presse-papiers ne contient pas de calcul.'); }
@@ -3548,7 +3611,10 @@ function renderCalc(view){
   // appui long sur une ligne de l'historique : copier ce calcul ou ce résultat
   let lpH=null, skipH=false;
   cHist.addEventListener('pointerdown',e=>{ const b=e.target.closest('[data-h]'); if(!b) return; clearTimeout(lpH); lpH=setTimeout(()=>{ skipH=true; buzz(); const h=hist[+b.dataset.h];
-    CLIP.acts={copyE:()=>clipCopy(plain(h.e)),copyR:()=>clipCopy(plain(fmtVal(h.v,mode).raw))}; clipBar(b.getBoundingClientRect(),[['copyR','Copier le résultat'],['copyE','Copier le calcul']]); },550); });
+    CLIP.acts={copyE:()=>clipCopy(plain(h.e)),copyR:()=>clipCopy(plain(fmtVal(h.v,mode).raw)),
+      pctA:()=>envoiPct(h.v,'A'), pctF:()=>envoiPct(h.v,'F')};
+    clipBar(b.getBoundingClientRect(),[['copyR','Copier le résultat'],['copyE','Copier le calcul'],
+      ['pctA','Vers % : valeur de départ'],['pctF','Vers % : valeur finale']]); },550); });
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>cHist.addEventListener(ev,()=>clearTimeout(lpH)));
   cHist.addEventListener('click',e=>{ if(skipH){ skipH=false; e.stopImmediatePropagation(); } },true);
   cClr.addEventListener('click',()=>{ if(!cClr.classList.contains('arm')){ cClr.classList.add('arm'); cClr.textContent='Confirmer ?'; setTimeout(()=>{ if(cClr.isConnected){ cClr.classList.remove('arm'); cClr.textContent='Vider'; } },3000); return; }
@@ -6805,7 +6871,7 @@ function initSearch(){
 function toast(msg){ document.querySelectorAll('.toast').forEach(t=>t.remove()); const t=el(`<div class="toast" role="status">${esc(msg)}</div>`); document.body.appendChild(t); setTimeout(()=>t.remove(),2600); }
 
 // ---------- Clavier à l'écran (double-tap sur une case de saisie) ----------
-const KP={el:null,inp:null,dock:store('kpDock')==='1'};
+const KP={el:null,inp:null,dock:(store('kpDock')||'')===''?innerWidth<=420:store('kpDock')==='1'};
 const kpIsNum=n=>n&&n.tagName==='INPUT'&&/^(decimal|numeric|none)$/.test(n.getAttribute('inputmode')||'')&&n.closest('#view')&&n.id!=='q';
 function kpLabel(inp){ const l=inp.id&&document.querySelector(`label[for="${inp.id}"]`); return (l?l.textContent:inp.getAttribute('aria-label')||'Saisie').trim(); }
 function kpBuild(){
@@ -6842,9 +6908,23 @@ function kpPlace(){
   const b=k.querySelector('[data-kp="dock"]'); b.textContent=KP.dock?'Détacher':'En bas'; b.setAttribute('aria-label',KP.dock?'Détacher le clavier':'Ancrer le clavier en bas');
   if(KP.dock){ k.style.left=k.style.top=k.style.right=k.style.bottom=''; }
   else { let p=null; try{ p=JSON.parse(store('kpPos')||'null'); }catch(_){}
-    if(p&&p.l){ k.style.left=p.l; k.style.top=p.t; k.style.right='auto'; k.style.bottom='auto'; } else { k.style.left=''; k.style.top=''; k.style.right=''; k.style.bottom=''; } }
+    k.style.left=''; k.style.top=''; k.style.right=''; k.style.bottom='';
+    if(p&&p.l){ k.style.left=p.l; k.style.top=p.t; k.style.right='auto'; k.style.bottom='auto'; }
+    if(kpRamener()) return; }
   document.body.classList.toggle('kpdock',KP.dock&&!k.hidden);
   root.style.setProperty('--kph',k.offsetHeight+'px');
+}
+// Une position enregistrée sur grand écran place le clavier hors du cadre sur un petit, et il
+// devient invisible. On le ramène donc toujours dans l'écran ; s'il n'y tient pas, on l'ancre en bas.
+function kpRamener(){
+  const k=KP.el; if(!k||k.hidden||KP.dock) return false;
+  const r=k.getBoundingClientRect(), W=innerWidth, H=innerHeight;
+  if(r.width>W-8||r.height>H-8){ KP.dock=true; store('kpDock','1'); kpPlace(); return true; }
+  const x=Math.max(4,Math.min(W-r.width-4,r.left)), y=Math.max(4,Math.min(H-r.height-4,r.top));
+  if(Math.abs(x-r.left)>1||Math.abs(y-r.top)>1){
+    k.style.left=x+'px'; k.style.top=y+'px'; k.style.right='auto'; k.style.bottom='auto';
+    store('kpPos',JSON.stringify({l:k.style.left,t:k.style.top})); }
+  return false;
 }
 function kpOpen(inp){
   kpBuild();
@@ -6869,6 +6949,10 @@ function kpToggle(n){ CLIP.skipUntil=Date.now()+450; clipHide(); if(KP.el&&!KP.e
   // double-clic souris : même bascule (ignoré s'il suit un double appui déjà traité)
   document.addEventListener('dblclick',e=>{ if(!kpIsNum(e.target)) return; if(Date.now()-(last.done||0)<500) return; kpToggle(e.target); });
   document.addEventListener('focusin',e=>{ if(KP.el&&!KP.el.hidden&&kpIsNum(e.target)&&e.target!==KP.inp) kpOpen(e.target); });
+  // rotation ou changement de taille : le clavier doit rester dans l'écran
+  const replacer=()=>{ if(KP.el&&!KP.el.hidden) kpPlace(); };
+  addEventListener('resize',replacer); addEventListener('orientationchange',replacer);
+  if(window.visualViewport) visualViewport.addEventListener('resize',replacer);
 })();
 
 // ---------- Démarrage : outil d'ouverture et reprise ----------

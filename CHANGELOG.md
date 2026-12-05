@@ -1,5 +1,28 @@
 # Historique
 
+## v1.22
+- **Vers Pourcentage : un nombre, plus un calcul.** L'envoi transmettait la valeur telle qu'elle
+  s'affiche : pour une fraction non décimale, c'était « 1÷3 », que les cases du pourcentage ne
+  savent pas lire. On envoie désormais toujours la valeur décimale.
+- **Le calcul en cours est retrouvé au retour** de la calculatrice : il était perdu.
+- **Touche calculatrice dans Pourcentage**, à côté de « Tout effacer ».
+- **Appui long sur une ligne de l'historique** : envoyer ce résultat vers le pourcentage, au
+  choix comme valeur de départ ou comme valeur finale.
+- **Les nombres tiennent dans leur case à 320 px.** Les cases du pourcentage et de la différence
+  partagent leur ligne avec le bouton de signe : la place réservée à la croix d'effacement
+  (30 px) ne leur laissait que 32 px pour le nombre, qui devenait illisible. Colonne des
+  libellés resserrée, marges desserrées : les quatre valeurs s'affichent en entier, en taille
+  normale, dès 320 px.
+- **L'encadré de l'historique est retiré** : les lignes de résultat portent leur couleur
+  jusqu'au bord du rectangle blanc.
+- **Grand écran** : le pavé passe en bas de sa colonne, le calcul en cours juste au-dessus, et
+  la suite des calculs occupe la colonne de gauche.
+- **Clavier à l'écran : il réapparaît.** Une position enregistrée sur grand écran le plaçait
+  hors du cadre sur un petit écran : il s'ouvrait, invisible. Sa position est maintenant
+  toujours ramenée dans l'écran, il s'ancre en bas s'il n'y tient pas, il se replace à la
+  rotation, et il est ancré par défaut sur un téléphone.
+- Effacer une case du pourcentage y place le curseur : c'est celle qu'on veut ressaisir.
+
 ## v1.21
 - Nouvelle rubrique **Joaillerie** dans Matières. Les treize tailles courantes en 3D tournante — brillant rond, ovale, coussin, poire, marquise, cœur, princesse, émeraude, Asscher, radiant, baguette, rose, cabochon — avec quatre vues calées (trois quarts, dessus, profil, dessous) et vingt-quatre gemmes à poser dedans, chacune avec sa vraie couleur et sa transparence.
 - **Diamant** : les quatre C au complet. Proportions du brillant rond cote par cote avec ce que chacune change, barème carat/diamètre avec le calcul inverse à partir d'un diamètre mesuré, échelle de couleur D à Z en nuancier, échelle de pureté FL à I3, grades de taille, comment reconnaître un synthétique d'un naturel et ce que valent les certificats.
