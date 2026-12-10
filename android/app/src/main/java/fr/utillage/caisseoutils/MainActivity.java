@@ -68,6 +68,11 @@ public class MainActivity extends Activity {
         r.setDomStorageEnabled(true);
         r.setDatabaseEnabled(true);
         r.setTextZoom(100);
+        // Sans ces deux lignes, le WebView ignore le <meta name="viewport"> de la page : il
+        // compose dans une largeur bien plus grande que la fenêtre, les règles d'affichage pour
+        // écran étroit ne s'appliquent plus, et tout se retrouve coupé à droite.
+        r.setUseWideViewPort(true);
+        r.setLoadWithOverviewMode(true);
         r.setMediaPlaybackRequiresUserGesture(false);
         r.setSupportZoom(false);
 

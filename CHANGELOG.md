@@ -1,5 +1,17 @@
 # Historique
 
+## v1.22.1
+- **L'application était composée plus large que l'écran, et coupée à droite.** Le WebView de
+  l'APK n'avait pas `setUseWideViewPort(true)` : il ignorait donc le `<meta name="viewport">`
+  de la page et composait dans une largeur bien supérieure à la fenêtre. Conséquences visibles :
+  le menu ☰ hors cadre, les cartes tronquées à droite, le champ « Port » invisible, et surtout
+  **les règles d'affichage pour écran étroit qui ne s'appliquaient plus** — d'où les étapes
+  1-2-3 affichées à la fois en trois colonnes et en liste. Le défaut datait de la première
+  compilation. `setLoadWithOverviewMode(true)` est ajouté avec, pour que la page parte à
+  l'échelle de la fenêtre.
+- Effet de bord corrigé au passage : `viewport-fit=cover` était lui aussi ignoré, donc les
+  marges de sécurité (encoche, barre de gestes) valaient zéro.
+
 ## v1.22
 - **Vers Pourcentage : un nombre, plus un calcul.** L'envoi transmettait la valeur telle qu'elle
   s'affiche : pour une fraction non décimale, c'était « 1÷3 », que les cases du pourcentage ne
