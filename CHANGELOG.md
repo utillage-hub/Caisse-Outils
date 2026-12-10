@@ -1,5 +1,22 @@
 # Historique
 
+## v1.23
+- **Les bennes passent en 3D**, dans le style des conteneurs : modèles three.js, pièces
+  nommées et cliquables, caméra orthographique, vues Iso, Côté, Avant, Arrière et Dessus,
+  flèches et zoom. Les petits dessins restent accessibles par le bouton « Dessin ».
+- Trois modèles selon le système de prise : **caisson ampliroll** (nervures verticales, lisse
+  haute, porte arrière à deux vantaux avec barres de verrouillage et cames, bandes de
+  signalisation, longerons et galets, tête d'attelage à 1 570 mm — DIN 30722),
+  **benne à chaînes** (anneaux de levage sur platines, abouts en pente, bandes de renfort) et
+  **benne basculante 3,5 t** sur son châssis.
+- Un bouton **« Le camion »** montre le porteur correspondant : 6×4 à bras ampliroll articulé,
+  ou porteur multibenne avec ses deux bras, chaînes, chevalet et béquilles.
+- Les matériaux passent par `mat3D`, donc la 3D retombe sur un rendu simplifié au lieu de
+  disparaître sur un appareil ancien ; le bouton « Dessin » prend le relais si la 3D est
+  indisponible.
+- Sous 360 px, les cinq vues passent à la ligne au lieu de défiler : une rangée qui défile
+  imposait sa largeur naturelle au premier rendu et le navigateur élargissait la page de 13 px.
+
 ## v1.22.1
 - **L'application était composée plus large que l'écran, et coupée à droite.** Le WebView de
   l'APK n'avait pas `setUseWideViewPort(true)` : il ignorait donc le `<meta name="viewport">`

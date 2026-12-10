@@ -1255,6 +1255,21 @@ main[data-tool="calc"]{padding-bottom:12px}
 .cx.large:not(.land){justify-content:flex-end}
 .cx.large:not(.land) .cmain{flex:0 0 auto}
 
+/* La visionneuse des bennes porte un groupe de boutons de plus que celle des conteneurs
+   (benne ou camion) : sa barre doit pouvoir passer à la ligne, sinon « Iso » sort du cadre. */
+.bnvis .cvbar{flex-wrap:wrap;row-gap:8px}
+.bnvis .cvstage{margin-top:8px}
+/* La rangée des vues défile ; sans largeur imposée, sa largeur naturelle dicte la mise en
+   page au premier rendu et le navigateur élargit la fenêtre pour la faire tenir. */
+.bnvis .cvfaces{width:100%;min-width:0;box-sizing:border-box}
+.bnvis{min-width:0;max-width:100%}
+/* Sous 360 px, les cinq vues passent à la ligne au lieu de défiler : une rangée qui défile
+   impose sa largeur naturelle au premier rendu, et le navigateur élargit la page. */
+@media (max-width:360px){
+  .bnvis .cvfaces{flex-wrap:wrap;overflow-x:visible;row-gap:6px}
+  .bnvis .cvfaces .hsa{display:none}
+}
+
 /* Touche calculatrice du pourcentage, à côté de « Tout effacer » */
 .btn.bico{display:inline-grid;place-items:center;padding:7px 9px;min-width:44px;min-height:44px}
 .btn.bico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round}
@@ -1388,7 +1403,7 @@ main[data-tool="calc"]{padding-bottom:12px}
 </script>
 
 <header>
-  <div class="bar"><div class="brand"><h1>Caisse à Outils</h1><span class="ver">v1.22.1</span></div>
+  <div class="bar"><div class="brand"><h1>Caisse à Outils</h1><span class="ver">v1.23</span></div>
     <div class="search" role="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11 L14.5 14.5"/></svg><input id="q" type="text" enterkeyhint="search" placeholder="Recherche" autocomplete="off" spellcheck="false" aria-label="Recherche" role="combobox" aria-controls="sugg" aria-expanded="false" aria-autocomplete="list"></div>
     <button type="button" class="menubtn" id="menuBtn" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
     <div class="sugg" id="sugg" role="listbox" aria-label="Suggestions" hidden></div></div>
@@ -6358,6 +6373,484 @@ function renderCont(view){
 
 // ---------- BENNES ET CAMIONS BENNES ----------
 // sys : fixe = benne basculante du camion · amp = ampliroll (crochet) · multi = multibenne (chaînes)
+/* Modèles 3D des bennes et des porteurs, dans le style des conteneurs :
+   trois.js, pièces nommées et cliquables, caméra orthographique, vues prédéfinies. */
+const PAL={
+  corps:'#d9423a', corpsF:'#b8322b', acier:'#b9bfc4', sombre:'#2f3133',
+  pneu:'#1d1e20', jante:'#9aa0a5', vitre:'#8fb8cc', bois:'#6b5a46', jaune:'#f0a81e'
+};
+function M3(T,col,o){ o=o||{};
+  return mat3D(Object.assign({color:col,roughness:.62,metalness:.18},o)); }
+
+/* Fabrique commune : renvoie {group, parts, rad} */
+function atelier(T){
+  const group=new T.Group(), parts=[];
+  const add=(geo,mat,x,y,z,nom,rot)=>{ const m=new T.Mesh(geo,mat); m.position.set(x,y,z);
+    if(rot) m.rotation.set(rot[0]||0,rot[1]||0,rot[2]||0); m.userData.part=nom; group.add(m); parts.push(m); return m; };
+  const B=(a,b,c)=>new T.BoxGeometry(a,b,c);
+  const C=(r,h,n)=>new T.CylinderGeometry(r,r,h,n||20);
+  return {group,parts,add,B,C};
+}
+
+/* ---------- Caisson ampliroll (benne TP à porte arrière) ----------
+   Paroi à nervures verticales régulières, lisse haute, porte arrière à deux vantaux
+   avec barres de verrouillage, bandes de signalisation, longerons et galets,
+   tête d'attelage avec barre de crochet à 1 570 mm (DIN 30722). */
+function mdlAmpliroll(T,o){
+  const L=o.L, W=o.W, H=o.H, ep=.04, ech=o.echelle, bache=o.bache;
+  const a=atelier(T), add=a.add, B=a.B, C=a.C;
+  const mC=M3(T,PAL.corps), mF=M3(T,PAL.corpsF), mA=M3(T,PAL.acier,{metalness:.55,roughness:.35}),
+        mS=M3(T,PAL.sombre,{metalness:.4,roughness:.5}), mJn=M3(T,PAL.jaune,{roughness:.35}),
+        mR=M3(T,'#c0392b',{roughness:.45}), mB=M3(T,'#f2f0ee',{roughness:.5});
+  const hx=L/2, hz=W/2, sol=.18;
+  // longerons de roulement et traverses
+  [-1,1].forEach(s=>add(B(L,.15,.14),mS,0,.075,s*(hz-.4),'Longeron de roulement'));
+  for(let x=-hx+.3;x<hx-.2;x+=.5) add(B(.08,.1,W-.52),mS,x,.09,0,'Traverse de châssis');
+  add(B(L-.08,.035,W-.08),mA,0,sol,0,'Plancher');
+  // parois : nervures verticales en U, régulières, comme sur un caisson de chantier
+  [-1,1].forEach(s=>{
+    add(B(L,H-sol,ep),mC,0,sol+(H-sol)/2,s*(hz-ep/2),'Paroi latérale');
+    add(B(L+.04,.12,.14),mF,0,H-.06,s*(hz-.04),'Lisse haute');
+    const pas=.52, n=Math.round((L-.5)/pas);
+    for(let i=0;i<=n;i++){ const x=-hx+.25+i*(L-.5)/n;
+      add(B(.1,H-sol-.12,.07),mF,x,sol+(H-sol)/2,s*(hz+.03),'Nervure verticale'); }
+    add(B(L,.09,.09),mF,0,sol+.06,s*(hz+.03),'Lisse basse');
+  });
+  add(B(ep,H-sol,W-2*ep),mC,-hx+ep/2,sol+(H-sol)/2,0,'Face avant');
+  // porte arrière : deux vantaux, charnières extérieures, barres de verrouillage et poignées
+  const dw=(W-2*ep)/2;
+  [-1,1].forEach(s=>{
+    add(B(.05,H-sol-.03,dw-.015),mC,hx-.02,sol+(H-sol)/2,s*dw/2,'Vantail de porte');
+    [.14,.5,.86].forEach(f=>add(C(.045,.14,10),mA,hx-.015,sol+(H-sol)*f,s*(W/2-.04),'Charnière',[0,0,Math.PI/2])); });
+  [-.66,-.26,.26,.66].forEach(f=>{ const z=f*W/2;
+    add(C(.026,H-sol-.12,10),mA,hx+.045,sol+(H-sol)/2,z,'Barre de verrouillage');
+    add(B(.08,.11,.1),mA,hx+.055,sol+.12,z,'Came de verrouillage');
+    add(B(.08,.11,.1),mA,hx+.055,H-.12,z,'Gâche haute');
+    add(B(.06,.06,.3),mJn,hx+.08,sol+(H-sol)*.5,z+(f<0?.12:-.12),'Poignée de manœuvre'); });
+  // bandes de signalisation rouges et blanches à l'arrière
+  for(let i=0;i<5;i++) [-1,1].forEach(s=>add(B(.02,.3,.1),i%2?mB:mR,hx+.075,sol+.25+i*.3,s*(W/2-.12),'Bande de signalisation'));
+  // tête d'attelage : deux montants et la barre de crochet à 1 570 mm
+  const hy=Math.min(1.57,H+.4);
+  [-1,1].forEach(s=>{ add(B(.16,hy-.08,.1),mA,-hx-.12,(hy+.08)/2,s*.3,'Montant de tête');
+    add(B(.5,.1,.08),mA,-hx-.03,hy*.52,s*.3,'Gousset de tête',[0,0,1.08]); });
+  add(C(.05,.78,16),mA,-hx-.12,hy,0,'Barre de crochet (DIN 30722)',[Math.PI/2,0,0]);
+  add(B(.34,.12,.8),mA,-hx-.1,.14,0,'Traverse de tête');
+  // galets de roulement
+  [-1,1].forEach(s=>{ add(C(.14,.2,20),mS,hx-.5,.14,s*(hz-.4),'Galet de roulement',[Math.PI/2,0,0]);
+    add(C(.045,.24,10),mA,hx-.5,.14,s*(hz-.4),'Axe de galet',[Math.PI/2,0,0]); });
+  // accessoires
+  [-1,1].forEach(s=>[-.3,.3].forEach(f=>add(new T.TorusGeometry(.055,.014,8,16),mA,f*L*.62,sol+.12,s*(hz+.05),'Anneau d\'arrimage',[0,Math.PI/2,0])));
+  if(ech){ const xe=hx-.6;
+    add(B(.05,H-sol,.05),mA,xe,sol+(H-sol)/2,hz+.09,'Montant d\'échelle');
+    add(B(.05,H-sol,.05),mA,xe-.42,sol+(H-sol)/2,hz+.09,'Montant d\'échelle');
+    for(let y=sol+.3;y<H-.12;y+=.34) add(B(.44,.035,.035),mA,xe-.21,y,hz+.09,'Barreau'); }
+  if(bache){ add(C(.08,W-.26,14),mA,-hx+.25,H+.14,0,'Enrouleur de bâche',[Math.PI/2,0,0]);
+    [-1,1].forEach(s=>add(B(.08,.34,.08),mA,-hx+.25,H-.02,s*(W/2-.14),'Support d\'enrouleur')); }
+  a.group.position.y=-H/2;
+  return {group:a.group,parts:a.parts,rad:Math.sqrt(L*L+W*W+H*H)/2};
+}
+
+/* ---------- Benne à chaînes (multibenne) ----------
+   Fond plat, deux abouts en pente, flancs droits, lisse haute tout autour,
+   deux bandes de renfort et quatre anneaux de levage sur la lisse. */
+function mdlMultibenne(T,o){
+  const L=o.L, W=o.W, H=o.H, ep=.04, pente=Math.min(H*.78,L*.26);
+  const a=atelier(T), add=a.add, B=a.B, C=a.C;
+  const mC=M3(T,PAL.corps), mF=M3(T,PAL.corpsF), mA=M3(T,PAL.acier,{metalness:.55,roughness:.35}),
+        mS=M3(T,PAL.sombre,{metalness:.4,roughness:.5}), mN=M3(T,'#2a2c30',{roughness:.7});
+  const hx=L/2, hz=W/2, sol=.12;
+  // flanc : profil trapézoïdal extrudé
+  const sh=new T.Shape();
+  sh.moveTo(-hx,H); sh.lineTo(hx,H); sh.lineTo(hx-pente,sol); sh.lineTo(-hx+pente,sol); sh.closePath();
+  [-1,1].forEach(s=>add(new T.ExtrudeGeometry(sh,{depth:ep,bevelEnabled:false}),mC,0,0,s>0?hz-ep:-hz,'Paroi latérale'));
+  // abouts inclinés
+  const slant=Math.sqrt(pente*pente+(H-sol)*(H-sol)), ang=Math.atan2(pente,H-sol);
+  [-1,1].forEach(s=>add(B(ep,slant,W-2*ep),mC,s*(hx-pente/2),sol+(H-sol)/2,0,'About incliné',[0,0,-s*ang]));
+  add(B(L-2*pente+.12,.05,W-2*ep),mA,0,sol,0,'Plancher');
+  // lisse haute tout autour, en tube
+  [-1,1].forEach(s=>add(B(L+.06,.1,.12),mF,0,H-.05,s*(hz-.03),'Lisse haute'));
+  [-1,1].forEach(s=>add(B(.12,.1,W+.06),mF,s*(hx+.01),H-.05,0,'Lisse d\'about'));
+  // bandes de renfort et raidisseurs
+  [-1,1].forEach(s=>{
+    [.42,.74].forEach(f=>add(B(L-2*pente*(1-f)+.1,.07,.05),mF,0,sol+(H-sol)*f,s*(hz+.025),'Bande de renfort'));
+    for(let x=-hx+pente+.3;x<hx-pente-.1;x+=.58) add(B(.07,H-sol-.2,.05),mF,x,sol+(H-sol)/2+.05,s*(hz+.025),'Raidisseur vertical');
+  });
+  // quatre anneaux de levage sur la lisse, comme sur une benne à chaînes
+  const lug=[];
+  [-1,1].forEach(s=>[-1,1].forEach(f=>{ const x=f*L*.3, z=s*(hz-.03);
+    add(B(.17,.2,.14),mS,x,H+.06,z,'Platine d\'accrochage');
+    const an=add(new T.TorusGeometry(.075,.022,8,16),mA,x,H+.17,z,'Anneau de levage',[0,Math.PI/2,0]);
+    lug.push([x,H+.17,z]); }));
+  // patins et butées
+  [-1,1].forEach(s=>add(B(L-2*pente+.3,.08,.14),mS,0,.04,s*(hz-.3),'Patin'));
+  [-1,1].forEach(s=>add(B(.3,.1,.16),mN,s*(hx-pente-.1),.1,0,'Butée de calage'));
+  a.group.position.y=-H/2;
+  return {group:a.group,parts:a.parts,rad:Math.sqrt(L*L+W*W+H*H)/2,lug:lug,H:H};
+}
+
+/* ---------- Base commune des porteurs ----------
+   La cabine n'est pas une boîte : son profil (pare-brise incliné, pavillon, arrière droit)
+   est extrudé sur la largeur avec des arêtes adoucies, puis habillé pièce par pièce. */
+function geoCabine(T,hc,k,larg,bev){
+  // Profil d'une cabine courte européenne : nez, capot, pare-brise incliné,
+  // pavillon légèrement bombé, face arrière droite. Les angles sont adoucis.
+  const sh=new T.Shape(), y=v=>hc+v*k;
+  sh.moveTo(.06,y(0));
+  sh.lineTo(.02,y(.72));
+  sh.quadraticCurveTo(0,y(.88),.10,y(.95));
+  sh.lineTo(.19,y(1.00));
+  sh.lineTo(.62,y(1.86));
+  sh.quadraticCurveTo(.70,y(2.02),.90,y(2.05));
+  sh.lineTo(1.90*k,y(2.07));
+  sh.quadraticCurveTo(2.14*k,y(2.07),2.16*k,y(1.90));
+  sh.lineTo(2.16*k,y(0));
+  sh.closePath();
+  return new T.ExtrudeGeometry(sh,{depth:larg-2*bev,bevelEnabled:true,bevelThickness:bev*.8,
+    bevelSize:bev,bevelSegments:3,curveSegments:10});
+}
+function baseCamion(T,o){
+  const L=o.L, W=o.W, hc=o.hChassis, rr=o.roue, dbl=o.jumele, k=o.echelleCab||1;
+  const a=atelier(T), add=a.add, B=a.B, C=a.C;
+  const mC=M3(T,PAL.corps), mF=M3(T,PAL.corpsF), mA=M3(T,PAL.acier,{metalness:.55,roughness:.35}),
+        mS=M3(T,PAL.sombre,{metalness:.4,roughness:.5}), mP=M3(T,PAL.pneu,{roughness:.95,metalness:.03}),
+        mV=M3(T,'#5c7f93',{roughness:.08,metalness:.15,transparent:true,opacity:.78}),
+        mJ=M3(T,PAL.jante,{metalness:.65,roughness:.3}), mN=M3(T,'#15161a',{roughness:.7}),
+        mCh=M3(T,'#cfd4d8',{metalness:.8,roughness:.22}), mO=M3(T,'#e6a01e',{roughness:.35}),
+        mR=M3(T,'#c0392b',{roughness:.4}), mB=M3(T,'#f6efdc',{roughness:.25});
+  const hx=L/2, cW=(W-.1), xc=-hx+.12;                  // nez de la cabine
+  // ---- châssis ----
+  [-1,1].forEach(s=>add(B(L-.3,.27,.1),mS,.05,hc-.135,s*.44,'Longeron de châssis'));
+  for(let x=-hx+.95;x<hx-.3;x+=.8) add(B(.09,.21,.88),mS,x,hc-.135,0,'Traverse de châssis');
+  // ---- caisson de cabine ----
+  const bev=.1;
+  const cab=add(geoCabine(T,hc,k,cW,bev),mC,xc,0,-cW/2+bev,'Cabine');
+  const cabL=2.16*k, cabAr=xc+cabL;
+  // pare-brise posé sur le pan incliné, montants, essuie-glaces, visière
+  const wa=Math.atan2(.86*k,.43), lgW=Math.sqrt(.43*.43+.86*k*.86*k);
+  const nx=-Math.sin(wa), ny=Math.cos(wa), xw=xc+.405, yw=hc+1.43*k;
+  add(B(.05,lgW-.1,cW-.3),mV,xw+nx*.04,yw+ny*.04,0,'Pare-brise',[0,0,-(Math.PI/2-wa)]);
+  [-1,1].forEach(s2=>add(B(.05,lgW-.1,.07),mS,xw+nx*.05,yw+ny*.05,s2*(cW-.3)/2,'Montant de pare-brise',[0,0,-(Math.PI/2-wa)]));
+  [-1,1].forEach(s2=>add(B(.02,.56,.05),mS,xw+nx*.075,yw-.08+ny*.075,s2*.32,'Essuie-glace',[0,0,-(Math.PI/2-wa)+.45]));
+  add(B(.34,.08,cW-.06),mF,xc+.78,hc+2.06*k,0,'Visière pare-soleil',[0,0,-.2]);
+  [-.36,0,.36].forEach(f=>add(B(.09,.05,.12),mO,xc+.80,hc+2.11*k,f*cW,'Feu de gabarit'));
+  // calandre, pare-chocs, phares, marchepieds du nez
+  add(B(.05,.62*k,cW-.3),mS,xc-.01,hc+.44*k,0,'Calandre');
+  for(let n=0;n<4;n++) add(B(.03,.045,cW-.42),mCh,xc-.035,hc+(.22+n*.14)*k,0,'Lame de calandre');
+  add(B(.34,.42,W-.05),mS,xc-.12,hc-.3,0,'Pare-chocs');
+  add(B(.1,.26,.44),mN,xc-.27,hc-.3,0,'Plaque d\'immatriculation');
+  [-1,1].forEach(s=>{ add(B(.12,.26,.42),mB,xc-.21,hc-.08,s*(W/2-.32),'Projecteur');
+    add(B(.1,.14,.2),mB,xc-.25,hc-.38,s*(W/2-.5),'Antibrouillard');
+    add(B(.04,.1,.3),mO,xc-.2,hc+.06,s*(W/2-.1),'Clignotant'); });
+  add(B(.3,.06,.5),mN,xc-.1,hc-.5,0,'Marchepied de calandre');
+  // portes : vitres, poignée, marchepieds, rétroviseurs
+  [-1,1].forEach(s=>{ const z=s*(cW/2+.01);
+    add(B(1.05*k,1.9*k,.025),mF,xc+1.12*k,hc+.98*k,z,'Panneau de porte');
+    add(B(.82*k,.56*k,.03),mV,xc+1.15*k,hc+1.46*k,z+s*.02,'Vitre de porte');
+    add(B(.3,.26,.03),mV,xc+.76,hc+1.0*k,z+s*.02,'Vitre basse de vision');
+    add(B(.2,.05,.05),mS,xc+1.5*k,hc+1.12*k,z+s*.02,'Poignée de porte');
+    add(C(.022,.52,8),mS,xc+.52,hc+1.86*k,z+s*.2,'Bras de rétroviseur',[.35*s,0,.2]);
+    add(B(.07,.46,.18),mS,xc+.66,hc+1.72*k,z+s*.38,'Rétroviseur principal');
+    add(B(.06,.2,.15),mS,xc+.7,hc+1.3*k,z+s*.34,'Rétroviseur grand angle');
+    add(B(.06,.16,.14),mS,xc+.3,hc+1.9*k,z+s*.2,'Rétroviseur de trottoir');
+    [0,1].forEach(n=>add(B(.42,.05,.18),mN,xc+1.0*k,hc-.18-n*.3,z+s*.05,'Marchepied de cabine')); });
+  // équipements de châssis
+  add(C(.3,1.15,20),mA,-hx+cabL+1.0,hc-.34,-(W/2-.33),'Réservoir de carburant',[0,0,Math.PI/2]);
+  add(B(.52,.34,.4),mS,-hx+cabL+.45,hc-.34,(W/2-.3),'Coffre à batteries');
+  add(C(.19,.56,16),mCh,-hx+cabL+1.3,hc-.34,(W/2-.34),'Réservoir d\'air',[0,0,Math.PI/2]);
+  add(C(.19,.56,16),mCh,-hx+cabL+1.9,hc-.34,(W/2-.34),'Réservoir d\'air',[0,0,Math.PI/2]);
+  add(C(.14,.9,14),mN,-hx+cabL+1.2,hc-.52,0,'Silencieux d\'échappement',[0,0,Math.PI/2]);
+  [-1,1].forEach(s=>{ add(B(L-cabL-1.3,.12,.07),mS,(cabAr+hx)/2+.1,hc-.62,s*(W/2-.05),'Barre anti-encastrement latérale');
+    [0,1].forEach(n=>add(B(.07,.4,.07),mS,cabAr+.9+n*1.6,hc-.42,s*(W/2-.05),'Support de barre')); });
+  // essieux, roues, garde-boue
+  const essieux=[[o.xav,false]];
+  if(o.tandem) { essieux.push([o.xar-.68,dbl]); essieux.push([o.xar+.68,dbl]); } else essieux.push([o.xar,dbl]);
+  essieux.forEach(e=>{ const x=e[0], j=e[1];
+    [-1,1].forEach(s=>{ (j?[s*(W/2-.2),s*(W/2-.54)]:[s*(W/2-.22)]).forEach(z=>{
+        add(C(rr,.3,26),mP,x,rr,z,j?'Roue jumelée':'Roue directrice',[Math.PI/2,0,0]);
+        add(C(rr*.52,.32,20),mJ,x,rr,z,'Jante',[Math.PI/2,0,0]);
+        add(C(rr*.16,.345,12),mCh,x,rr,z,'Moyeu',[Math.PI/2,0,0]); });
+      const zg=s*(W/2-(j?.32:.2)), lg=j?.8:.46;
+      const mG=M3(T,'#3a3d41',{roughness:.85,metalness:.05});
+      if(j){ add(new T.CylinderGeometry(rr*1.22,rr*1.22,lg,24,1,true,Math.PI*.16,Math.PI*.68),mG,x,rr,zg+.15,'Garde-boue',[Math.PI/2,0,0]);
+        add(B(.05,.5,lg-.06),mN,x+rr*1.1,rr*.38,zg+.15,'Bavette'); }
+      else { add(new T.CylinderGeometry(rr*1.16,rr*1.16,lg,24,1,true,Math.PI*.2,Math.PI*.6),mG,x,rr,zg,'Garde-boue',[Math.PI/2,0,0]);
+        add(B(.05,.38,lg-.04),mN,x+rr*1.04,rr*.36,zg,'Bavette'); } });
+    add(C(.085,W-.78,14),mS,x,rr,0,'Essieu',[Math.PI/2,0,0]);
+    [-1,1].forEach(s=>add(B(1.0,.1,.1),mS,x,rr+.1,s*.46,'Lame de suspension')); });
+  // arrière : traverse, feux, crochet
+  add(B(.12,.3,W-.1),mS,hx-.06,hc-.3,0,'Traverse arrière');
+  [-1,1].forEach(s=>{ add(B(.07,.42,.2),mR,hx-.005,hc-.28,s*(W/2-.28),'Feu arrière');
+    add(B(.07,.1,.2),mO,hx,hc-.44,s*(W/2-.28),'Clignotant arrière'); });
+  add(B(.2,.14,.2),mS,hx-.1,hc-.52,0,'Crochet d\'attelage');
+  add(B(.14,.14,W-.5),mS,hx-.02,hc-.75,0,'Barre anti-encastrement arrière');
+  [-1,1].forEach(s=>add(B(.08,.3,.08),mS,hx-.02,hc-.6,s*(W/2-.5),'Support anti-encastrement'));
+  add(C(.075,.09,12),mO,xc+1.6*k,hc+2.04*k,0,'Gyrophare');
+  return {a,add,B,C,mC,mF,mA,mS,mP,mJ,mN,mO,mCh,hx,hc,cx:xc+cabL/2,cabL,cabAr,W,L,rr};
+}
+
+/* ---------- Porteur ampliroll ---------- */
+function mdlPorteurAmpli(T,o){
+  const L=o.L,W=o.W,H=o.H;
+  const b=baseCamion(T,o), add=b.add, B=b.B, C=b.C, hx=b.hx, hc=b.hc;
+  const yb=hc+.14, xAr=hx-.45, xAv=b.cabAr+.45;
+  [-1,1].forEach(s=>add(B(xAr-xAv+.5,.14,.15),b.mS,(xAv+xAr)/2,yb,s*(W/2-.5),'Rail de roulement du caisson'));
+  [-1,1].forEach(s=>{ add(C(.14,.2,18),b.mS,xAr+.2,yb+.1,s*(W/2-.5),'Galet arrière',[Math.PI/2,0,0]);
+    add(C(.07,.26,10),b.mA,xAr-.1,yb+.06,s*.42,'Axe d\'articulation du bras',[Math.PI/2,0,0]); });
+  // Bras articulé à crochet, à vide : cadre basculant sur le faux-châssis, colonne
+  // dressée derrière la cabine et potence repliée vers l'avant, crochet en l'air.
+  const mN2=M3(T,'#2b2d31',{roughness:.6,metalness:.3});
+  const yF=yb+.2, xCol=b.cabAr+1.55;
+  [-1,1].forEach(s=>add(B(xAr-xCol+.5,.22,.16),mN2,(xCol+xAr)/2,yF,s*.36,'Longeron du cadre basculant'));
+  for(let x=xCol+.5;x<xAr-.2;x+=.75) add(B(.1,.16,.78),mN2,x,yF,0,'Traverse du cadre');
+  add(B(.3,.26,.86),mN2,xCol+.05,yF,0,'Traverse avant du cadre');
+  // colonne et potence
+  const hCol=1.55, yTete=yF+hCol;
+  add(B(.34,hCol,.38),mN2,xCol,yF+hCol/2,0,'Colonne du bras');
+  [-1,1].forEach(s=>add(B(.5,.12,.1),mN2,xCol+.22,yF+.28,s*.22,'Contrefiche de colonne',[0,0,-.9]));
+  const lPot=1.25;
+  add(B(lPot,.26,.3),mN2,xCol-lPot/2+.1,yTete+.08,0,'Potence articulée',[0,0,.16]);
+  add(C(.1,.42,14),b.mA,xCol,yTete,0,'Axe de potence',[Math.PI/2,0,0]);
+  add(C(.06,.42,14),b.mA,xCol-lPot+.05,yTete-.1,0,'Col du crochet',[0,0,.7]);
+  add(new T.TorusGeometry(.16,.055,10,20,Math.PI*1.35),M3(T,PAL.jaune),xCol-lPot-.08,yTete-.02,0,'Crochet de prise',[Math.PI/2,0,-1.2]);
+  // vérins : deux gros vérins de basculement, un vérin de potence
+  [-1,1].forEach(s=>{ add(C(.11,1.85,16),b.mA,xCol+1.25,yF-.26,s*.36,'Vérin de basculement',[0,0,1.25]);
+    add(C(.07,.3,10),b.mS,xCol+2.1,yb-.14,s*.36,'Pied de vérin',[Math.PI/2,0,0]);
+    add(C(.065,.95,12),b.mA,xCol+.42,yTete-.42,s*.22,'Vérin de potence',[0,0,.95]); });
+  // galets arrière et butées du caisson
+  [-1,1].forEach(s=>{ add(C(.15,.22,18),b.mS,xAr+.3,yF+.06,s*(W/2-.44),'Galet arrière',[Math.PI/2,0,0]);
+    add(B(.3,.16,.16),mN2,xAr-.4,yF+.14,s*(W/2-.46),'Butée de caisson'); });
+  b.a.group.position.y=-H/2;
+  return {group:b.a.group,parts:b.a.parts,rad:Math.sqrt(L*L+W*W+H*H)/2};
+}
+
+/* ---------- Porteur multibenne (bras à chaînes) ----------
+   Deux bras coudés articulés à l'arrière du faux-châssis, embouts peints,
+   quatre chaînes, chevalet central, vérins de levage, béquilles de stabilisation,
+   grille de protection de cabine. */
+function mdlPorteurMulti(T,o){
+  const L=o.L,W=o.W,H=o.H;
+  const b=baseCamion(T,o), add=b.add, B=b.B, C=b.C, hx=b.hx, hc=b.hc;
+  const mJn=M3(T,PAL.jaune,{roughness:.35}), mN=M3(T,'#26282c',{roughness:.75}),
+        mBl=M3(T,'#f2f0ee',{roughness:.5});
+  const yb=hc+.16, xPiv=hx-.52, yPiv=yb+.16;
+  // faux-châssis et longerons de réception de la benne
+  [-1,1].forEach(s=>{ add(B(L-b.cabL-.9,.16,.17),b.mS,(b.cabAr+hx)/2+.1,yb,s*(W/2-.46),'Longeron du faux-châssis');
+    add(B(.16,.3,.17),b.mS,xPiv,yPiv-.06,s*(W/2-.46),'Chaise d\'articulation'); });
+  for(let x=b.cabAr+.6;x<hx-.8;x+=.9) add(B(.1,.13,W-.9),b.mS,x,yb-.02,0,'Traverse du faux-châssis');
+  // chevalet central : il reçoit l'avant de la benne
+  add(B(.18,1.0,.5),mN,b.cabAr+1.25,yb+.5,0,'Chevalet central');
+  add(B(.5,.16,.5),mN,b.cabAr+1.25,yb+1.0,0,'Tête de chevalet',[0,0,.0]);
+  [-1,1].forEach(s=>add(B(.8,.14,.12),mN,b.cabAr+1.55,yb+.42,s*.2,'Contrefiche de chevalet',[0,0,-.5]));
+  // grille de protection de cabine
+  [-1,1].forEach(s=>add(B(.1,1.3,.09),b.mS,b.cabAr+.15,yb+.7,s*(W/2-.2),'Montant de grille'));
+  [0,.5,1].forEach(f=>add(B(.09,.09,W-.4),b.mS,b.cabAr+.15,yb+.08+f*1.24,0,'Traverse de grille'));
+  for(let z=-(W/2-.32);z<W/2-.28;z+=.19) add(B(.07,1.24,.035),mN,b.cabAr+.15,yb+.7,z,'Barreau de grille');
+  // bras coudés : segment raide depuis l'articulation, puis segment vers l'avant
+  const coude=[xPiv-1.0,yPiv+1.25], tip=[b.cabAr+.75,yPiv+2.05];
+  [-1,1].forEach(s=>{ const z=s*(W/2-.08);
+    const d1x=coude[0]-xPiv, d1y=coude[1]-yPiv, l1=Math.sqrt(d1x*d1x+d1y*d1y);
+    add(B(l1,.3,.22),b.mA,(xPiv+coude[0])/2,(yPiv+coude[1])/2,z,'Bras de levage',[0,0,Math.atan2(d1y,d1x)]);
+    const d2x=tip[0]-coude[0], d2y=tip[1]-coude[1], l2=Math.sqrt(d2x*d2x+d2y*d2y);
+    add(B(l2,.28,.22),b.mA,(coude[0]+tip[0])/2,(coude[1]+tip[1])/2,z,'Partie avant du bras',[0,0,Math.atan2(d2y,d2x)]);
+    add(C(.16,.26,16),b.mA,coude[0],coude[1],z,'Coude du bras',[Math.PI/2,0,0]);
+    add(C(.1,.34,14),b.mS,xPiv,yPiv,z,'Axe d\'articulation',[Math.PI/2,0,0]);
+    add(B(.42,.3,.24),mJn,tip[0],tip[1],z,'Embout de bras',[0,0,Math.atan2(d2y,d2x)]);
+    // vérin de levage, du faux-châssis au bras
+    const vx=b.cabAr+1.9, vy=yb+.1, dx2=coude[0]-vx, dy2=coude[1]-.25-vy, lv=Math.sqrt(dx2*dx2+dy2*dy2);
+    add(C(.085,lv,14),b.mA,(vx+coude[0])/2,(vy+coude[1]-.25)/2,s*(W/2-.3),'Vérin de levage',[0,0,Math.atan2(dy2,dx2)+Math.PI/2]);
+    add(C(.06,.26,10),b.mS,vx,vy,s*(W/2-.3),'Pied de vérin',[Math.PI/2,0,0]);
+    // chaînes : deux par bras, vers l'avant et vers l'arrière
+    [[-.62,-.92],[.52,-1.12]].forEach(c=>{
+      const ax=tip[0]+c[0], ay=tip[1]+c[1], lc=Math.sqrt(c[0]*c[0]+c[1]*c[1]);
+      add(C(.028,lc,8),mN,(tip[0]+ax)/2,(tip[1]+ay)/2,z,'Chaîne de levage',[0,0,Math.atan2(ay-tip[1],ax-tip[0])+Math.PI/2]);
+      add(new T.TorusGeometry(.075,.025,8,14,Math.PI*1.4),mJn,ax,ay,z,'Crochet de chaîne',[Math.PI/2,0,0]); });
+    // béquille de stabilisation
+    const bl=.86, bx=hx+.16, by=hc-.52, ba=.32;            // béquille repliable, patin au sol
+    add(B(.15,bl,.15),mJn,bx,by,z-s*.08,'Béquille de stabilisation',[0,0,-ba]);
+    add(B(.36,.1,.3),mJn,bx+Math.sin(ba)*bl/2,by-Math.cos(ba)*bl/2-.03,z-s*.08,'Patin de béquille');
+    add(B(.32,.14,.14),mJn,hx-.02,hc-.14,z-s*.08,'Chape de béquille');
+  });
+  // bavettes larges et feux arrière du carrossier
+  [-1,1].forEach(s=>add(B(.05,.5,.52),mN,hx-.2,hc-.6,s*(W/2-.3),'Bavette arrière'));
+  b.a.group.position.y=-H/2;
+  return {group:b.a.group,parts:b.a.parts,rad:Math.sqrt(L*L+W*W+H*H)/2};
+}
+
+/* ---------- Porteur 3,5 t à benne basculante ---------- */
+function mdlBasculante(T,o){
+  const L=o.L,W=o.W,H=o.H, bL=o.benneL, bH=o.benneH;
+  const b=baseCamion(T,o), add=b.add, B=b.B, C=b.C, hx=b.hx, hc=b.hc;
+  const x0=b.cabAr+.22, yb=hc+.08, cxb=x0+bL/2;
+  add(B(bL,.07,W-.1),b.mA,cxb,yb,0,'Plancher de benne');
+  [-1,1].forEach(s=>{ add(B(bL,bH,.05),b.mC,cxb,yb+bH/2,s*(W/2-.07),'Ridelle latérale');
+    add(B(bL,.08,.09),b.mF,cxb,yb+bH-.03,s*(W/2-.06),'Lisse de ridelle');
+    [-.3,.3].forEach(f=>add(B(.1,.17,.07),b.mS,cxb+f*bL,yb+.09,s*(W/2-.06),'Charnière de ridelle')); });
+  add(B(.05,bH,W-.1),b.mC,x0,yb+bH/2,0,'Ridelle avant');
+  add(B(.05,bH,W-.1),b.mC,x0+bL,yb+bH/2,0,'Ridelle arrière');
+  [-1,1].forEach(s=>add(B(.09,.28,.11),M3(T,PAL.jaune),x0+bL+.04,yb+bH*.5,s*(W/2-.42),'Verrou de ridelle'));
+  add(C(.11,.95,16),b.mA,x0+.55,yb-.32,0,'Vérin de bennage',[0,0,.95]);
+  b.a.group.position.y=-H/2;
+  return {group:b.a.group,parts:b.a.parts,rad:Math.sqrt(L*L+W*W+H*H)/2};
+}
+
+/* ---------- Porteur avec grue auxiliaire repliée derrière la cabine ----------
+   Embase boulonnée au faux-châssis, colonne rotative, flèche principale repliée,
+   bras articulé (knuckle) replié dessous, vérins, stabilisateurs et poste de commande. */
+function mdlGrue(T,o){
+  const L=o.L,W=o.W,H=o.H, bL=o.plateauL, bH=o.ridelleH;
+  const b=baseCamion(T,o), add=b.add, B=b.B, C=b.C, hx=b.hx, hc=b.hc;
+  const mG=M3(T,'#e9e7e3',{roughness:.45,metalness:.25}), mN=M3(T,'#26282c',{roughness:.7}),
+        mJn=M3(T,PAL.jaune,{roughness:.35});
+  const xG=b.cabAr+.75, yb=hc+.12;
+  // embase et stabilisateurs
+  add(B(1.25,.3,W-.3),mN,xG,yb+.15,0,'Embase de grue');
+  [-1,1].forEach(s=>{ add(B(.42,.26,.5),mN,xG,yb+.16,s*(W/2-.12),'Caisson de stabilisateur');
+    add(B(.3,.62,.22),mJn,xG,yb-.2,s*(W/2-.06),'Jambe de stabilisateur');
+    add(B(.38,.1,.34),mJn,xG,yb-.52,s*(W/2-.06),'Patin de stabilisateur');
+    add(B(.5,.3,.22),mN,xG+.75,yb+.3,s*(W/2-.22),'Poste de commande'); });
+  // colonne et socle tournant
+  add(C(.3,.34,18),mN,xG,yb+.42,0,'Couronne d\'orientation');
+  add(B(.46,1.25,.5),mG,xG,yb+1.2,0,'Colonne');
+  add(B(.3,.3,.56),mN,xG,yb+1.85,0,'Tête de colonne');
+  // flèche principale repliée vers l'arrière, bras articulé replié dessous
+  add(B(2.3,.34,.4),mG,xG+1.15,yb+1.78,0,'Flèche principale',[0,0,-.07]);
+  add(B(2.0,.26,.3),mG,xG+1.05,yb+1.38,0,'Bras articulé',[0,0,.05]);
+  add(B(1.5,.2,.22),mG,xG+.85,yb+1.1,0,'Extension télescopique',[0,0,.04]);
+  add(C(.1,.46,14),mN,xG+2.3,yb+1.72,0,'Axe de bras articulé',[Math.PI/2,0,0]);
+  add(new T.TorusGeometry(.1,.03,8,14,Math.PI*1.3),mJn,xG+.1,yb+.98,0,'Crochet de la grue',[Math.PI/2,0,0]);
+  add(C(.03,.5,8),mN,xG+.1,yb+1.25,0,'Câble de crochet');
+  // vérins
+  [-1,1].forEach(s=>{ add(C(.085,1.2,14),mG,xG+.72,yb+1.42,s*.26,'Vérin de flèche',[0,0,1.2]);
+    add(C(.06,.9,12),mG,xG+1.75,yb+1.56,s*.18,'Vérin de bras articulé',[0,0,1.45]); });
+  // plateau à ridelles derrière la grue
+  const x0=xG+1.0, pl=Math.min(bL,hx-.15-x0);
+  add(B(pl,.09,W-.1),b.mA,x0+pl/2,yb,0,'Plancher du plateau');
+  [-1,1].forEach(s=>{ add(B(pl,bH,.05),b.mC,x0+pl/2,yb+bH/2,s*(W/2-.07),'Ridelle latérale');
+    add(B(pl,.08,.09),b.mF,x0+pl/2,yb+bH-.03,s*(W/2-.06),'Lisse de ridelle');
+    for(let f=-.35;f<.4;f+=.35) add(B(.09,.16,.07),b.mS,x0+pl/2+f*pl,yb+.09,s*(W/2-.06),'Charnière de ridelle'); });
+  add(B(.05,bH,W-.1),b.mC,x0+pl,yb+bH/2,0,'Ridelle arrière');
+  b.a.group.position.y=-H/2;
+  return {group:b.a.group,parts:b.a.parts,rad:Math.sqrt(L*L+W*W+H*H)/2};
+}
+
+// ---------- Bennes en 3D : visionneuse dans le style des conteneurs ----------
+const BF=[['iso','Iso 3D',[35,22]],['cote','Côté',[0,0]],['av','Avant',[-90,0]],['ar','Arrière',[90,0]],['haut','Dessus',[0,89]]];
+// Quel modèle pour quelle benne. Les cotes de la benne viennent de sa fiche ; celles du
+// porteur sont celles d'un camion courant, puisque la fiche ne décrit que la benne.
+function benModele(T,b,quoi){
+  const L=b.ext[0]/1000, W=b.ext[1]/1000, H=b.ext[2]/1000;
+  if(quoi==='camion'){
+    if(b.sys==='amp') return mdlPorteurAmpli(T,{L:7.6,W:2.5,H:3.4,hChassis:1.05,roue:.54,cabH:2,jumele:true,tandem:true,xav:-2.4,xar:1.9});
+    if(b.sys==='multi') return mdlPorteurMulti(T,{L:6.25,W:2.5,H:3.15,hChassis:1,roue:.52,cabL:2.1,cabH:2,jumele:true,xav:-1.65,xar:1.8,deflecteur:true});
+    return null;
+  }
+  if(b.sys==='amp') return mdlAmpliroll(T,{L:L,W:W,H:H,echelle:H>=2,bache:H>=2});
+  if(b.sys==='multi') return mdlMultibenne(T,{L:L,W:W,H:H});
+  return mdlBasculante(T,{L:5.4,W:2.05,H:2.45,hChassis:.78,roue:.37,cabL:1.9,cabH:1.62,jumele:false,xav:-1.45,xar:1.3,benneL:L,benneH:H});
+}
+function ben3D(box,b,quoi,onPart){
+  const T=window.THREE; if(!T) return null;
+  const ren=make3D(); if(!ren) return null;
+  let m=null; try{ m=benModele(T,b,quoi); }catch(_){ m=null; }
+  if(!m){ try{ ren.dispose(); }catch(_){} return null; }
+  const group=m.group, parts=m.parts, rad=m.rad;
+  const scene=new T.Scene(); scene.add(group);
+  scene.add(new T.HemisphereLight(0xffffff,0x40372f,.8));
+  const d1=new T.DirectionalLight(0xffffff,.9); d1.position.set(6,10,8); scene.add(d1);
+  const d2=new T.DirectionalLight(0xfff0e6,.35); d2.position.set(-8,-4,-6); scene.add(d2);
+  const cam=new T.OrthographicCamera(-1,1,1,-1,.1,400);
+  const st={th:BF[0][2][0],ph:BF[0][2][1],zoom:1};
+  box.appendChild(ren.domElement); const cv=ren.domElement; cv.className='c3d'; cv.style.touchAction='none';
+  cv.setAttribute('aria-label','Vue 3D : glisser pour tourner, molette ou deux doigts pour zoomer');
+  function place(){ const th=st.th*Math.PI/180, ph=Math.max(-89.5,Math.min(89.5,st.ph))*Math.PI/180, R=rad*4;
+    cam.position.set(R*Math.cos(ph)*Math.sin(th),R*Math.sin(ph),R*Math.cos(ph)*Math.cos(th)); cam.up.set(0,1,0); cam.lookAt(0,0,0);
+    cam.zoom=st.zoom; cam.updateProjectionMatrix(); }
+  function resize(){ const w=box.clientWidth; if(!w) return; const h=Math.round(Math.max(240,Math.min(520,w*.56)));
+    ren.setSize(w,h,false); cv.style.width='100%'; cv.style.height=h+'px';
+    const a=w/h, hh=rad*1.06; let hw=hh*a; if(hw<rad*1.06) hw=rad*1.06; const hh2=hw/a;
+    cam.left=-hw;cam.right=hw;cam.top=hh2;cam.bottom=-hh2; place(); draw(); }
+  let hl=null; const HL=new T.Color('#ffcf33');
+  function highlight(x){ if(hl){ hl.material=hl.userData.mat0; hl=null; }
+    if(x){ x.userData.mat0=x.material; x.material=x.material.clone(); x.material.emissive=HL; x.material.emissiveIntensity=.55; hl=x; } draw(); }
+  function draw(){ place(); ren.render(scene,cam); }
+  let tw=null; const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function go(th,ph,zoom){ const from={th:st.th,ph:st.ph,zoom:st.zoom}; const dth=((th-from.th)%360+540)%360-180;
+    const to={th:from.th+dth,ph:ph,zoom:(zoom==null?from.zoom:zoom)};
+    if(reduce){ st.th=to.th; st.ph=to.ph; st.zoom=to.zoom; draw(); return; }
+    const t0=performance.now(); cancelAnimationFrame(tw);
+    (function f(t){ const p=Math.min(1,(t-t0)/320), e=1-Math.pow(1-p,3);
+      st.th=from.th+(to.th-from.th)*e; st.ph=from.ph+(to.ph-from.ph)*e; st.zoom=from.zoom+(to.zoom-from.zoom)*e;
+      draw(); if(p<1) tw=requestAnimationFrame(f); })(t0); }
+  let drag=null, pinch=null;
+  cv.addEventListener('pointerdown',e=>{ if(pinch) return; drag={x:e.clientX,y:e.clientY,th:st.th,ph:st.ph,moved:false,id:e.pointerId}; });
+  cv.addEventListener('pointermove',e=>{ if(!drag||pinch||e.pointerId!==drag.id) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+    if(!drag.moved&&Math.hypot(dx,dy)>5){ drag.moved=true; try{ cv.setPointerCapture(e.pointerId); }catch(_){} cv.style.cursor='grabbing'; }
+    if(drag.moved){ cancelAnimationFrame(tw); st.th=drag.th-dx*.45; st.ph=Math.max(-89,Math.min(89,drag.ph+dy*.35)); draw(); } });
+  const up=e=>{ if(drag&&!drag.moved&&!pinch){ const r=cv.getBoundingClientRect(), ray=new T.Raycaster();
+      ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},cam);
+      const hit=ray.intersectObjects(parts)[0]; highlight(hit?hit.object:null); onPart(hit?hit.object.userData.part:null); }
+    drag=null; cv.style.cursor='grab'; };
+  cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',()=>{ drag=null; });
+  cv.addEventListener('wheel',e=>{ e.preventDefault(); cancelAnimationFrame(tw);
+    st.zoom=Math.max(.6,Math.min(6,st.zoom*Math.exp(-e.deltaY*.0018))); draw(); },{passive:false});
+  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  cv.addEventListener('touchstart',e=>{ if(e.touches.length===2){ pinch={d:dist(e.touches)||1,z:st.zoom}; drag=null; e.preventDefault(); } },{passive:false});
+  cv.addEventListener('touchmove',e=>{ if(pinch&&e.touches.length===2){ e.preventDefault();
+    st.zoom=Math.max(.6,Math.min(6,pinch.z*dist(e.touches)/pinch.d)); draw(); } },{passive:false});
+  cv.addEventListener('touchend',e=>{ if(e.touches.length<2) setTimeout(()=>{ pinch=null; },50); });
+  cv.style.cursor='grab';
+  new ResizeObserver(resize).observe(box); resize();
+  if(!dessine3D(ren,draw)){ try{ ren.dispose(); }catch(_){} cv.remove(); return null; }
+  return { view:f=>{ const q=BF.filter(x=>x[0]===f)[0]; const a=q?q[2]:BF[0][2]; go(a[0],a[1],f==='iso'?1:st.zoom); },
+    turn:(dth,dph)=>go(st.th+dth,Math.max(-89,Math.min(89,st.ph+dph))),
+    zoom:f=>go(st.th,st.ph,Math.max(.6,Math.min(6,st.zoom*f))),
+    reset:()=>{ highlight(null); go(BF[0][2][0],BF[0][2][1],1); },
+    dispose:()=>{ try{ ren.dispose(); }catch(_){} } };
+}
+// visionneuse complète : 3D ou dessin, benne ou camion, vues, flèches
+function benViewer(host,b){
+  const aCamion=b.sys==='amp'||b.sys==='multi';
+  let mode=store('benMode')||'3d', quoi=store('benQuoi')==='camion'&&aCamion?'camion':'benne', face='iso', v3=null, essai=false;
+  host.innerHTML='<div class="cvbar">'+
+    (aCamion?'<div class="seg cvmode" role="radiogroup" aria-label="Ce qu\'on montre"><button type="button" data-q="benne" role="radio">La benne</button><button type="button" data-q="camion" role="radio">Le camion</button></div>':'')+
+    '<div class="seg cvmode" role="radiogroup" aria-label="Type de vue"><button type="button" data-m="3d" role="radio">3D</button><button type="button" data-m="2d" role="radio">Dessin</button></div>'+
+    '<div class="cvarrows"><button type="button" class="pzb" data-a="l" aria-label="Tourner à gauche">◀</button><button type="button" class="pzb" data-a="u" aria-label="Vue plus haute">▲</button><button type="button" class="pzb" data-a="d" aria-label="Vue plus basse">▼</button><button type="button" class="pzb" data-a="r" aria-label="Tourner à droite">▶</button></div>'+
+    '<div class="cvzoom"><button type="button" class="pzb" data-a="zo" aria-label="Dézoomer">−</button><button type="button" class="pzb" data-a="zi" aria-label="Zoomer">+</button><button type="button" class="pzb pzt" data-a="reset" title="Revenir à la vue isométrique">Iso</button></div></div>'+
+    '<div class="chips cvfaces" role="tablist" aria-label="Vues"></div>'+
+    '<div class="cvstage"><div class="cv3" hidden></div><div class="cv2" hidden></div><p class="cvpart" aria-live="polite" hidden></p></div>'+
+    '<p class="hint cvhint"></p>';
+  const $=s=>host.querySelector(s), st3=$('.cv3'), st2=$('.cv2'), part=$('.cvpart'), fc=$('.cvfaces'), hint=$('.cvhint');
+  function poser(){ if(v3){ v3.dispose(); v3=null; } st3.innerHTML=''; essai=false; }
+  const ok3=()=>{ if(v3) return true; if(essai) return false; essai=true;
+    try{ v3=ben3D(st3,b,quoi,p=>{ part.hidden=!p; part.textContent=p||''; }); }catch(_){ v3=null; } return !!v3; };
+  function paint(diff){
+    if(mode==='3d'&&diff&&!v3&&!essai){ st3.hidden=false; st2.hidden=true; hint.textContent='Préparation de la vue 3D…';
+      setTimeout(()=>{ if(host.isConnected) paint(); },0); return; }
+    if(mode==='3d'&&!ok3()){ mode='2d'; hint.textContent='La 3D ne s\'affiche pas ici ('+pourquoiPas3D()+') : le dessin la remplace.'; }
+    host.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-checked',x.dataset.m===mode));
+    host.querySelectorAll('[data-q]').forEach(x=>x.setAttribute('aria-checked',x.dataset.q===quoi));
+    fc.hidden=mode!=='3d';
+    if(mode==='3d') fc.innerHTML=BF.map(f=>'<button type="button" class="chip" role="tab" data-f="'+f[0]+'" aria-selected="'+(f[0]===face)+'">'+esc(f[1])+'</button>').join('');
+    st3.hidden=mode!=='3d'; st2.hidden=mode!=='2d'; part.hidden=mode!=='3d'||!part.textContent;
+    $('.cvzoom').hidden=mode!=='3d'; $('.cvarrows').hidden=mode!=='3d';
+    if(mode==='2d'){ st2.innerHTML=benSVG(b); hint.textContent='Dessin coté de la benne, avec une silhouette à l\'échelle.'; }
+    else if(!/affiche pas/.test(hint.textContent)) hint.textContent='Glisse pour tourner (dessous compris), molette ou deux doigts pour zoomer. Touche une pièce pour son nom.';
+    store('benMode',mode); store('benQuoi',quoi);
+  }
+  host.addEventListener('click',e=>{
+    const q=e.target.closest('[data-q]');
+    if(q&&q.dataset.q!==quoi){ quoi=q.dataset.q; part.hidden=true; part.textContent=''; poser(); face='iso'; paint(true); return; }
+    const m=e.target.closest('[data-m]'); if(m){ mode=m.dataset.m; paint(true); return; }
+    const f=e.target.closest('[data-f]'); if(f){ face=f.dataset.f; if(v3) v3.view(face);
+      fc.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-selected',x.dataset.f===face)); return; }
+    const a=e.target.closest('[data-a]'); if(a&&v3){ const x=a.dataset.a;
+      if(x==='l') v3.turn(-90,0); else if(x==='r') v3.turn(90,0); else if(x==='u') v3.turn(0,30); else if(x==='d') v3.turn(0,-30);
+      else if(x==='zi') v3.zoom(1.25); else if(x==='zo') v3.zoom(1/1.25);
+      else if(x==='reset'){ face='iso'; v3.reset(); part.hidden=true; part.textContent='';
+        fc.querySelectorAll('[data-f]').forEach(q2=>q2.setAttribute('aria-selected',q2.dataset.f==='iso')); } } });
+  paint(true);
+}
+
 const BEN_SYS={
  fixe:{t:'Benne basculante',h:'Elle fait corps avec le châssis et bascule par vérin. On ne la laisse pas sur place.',
    n:'Chargement par-dessus les ridelles ou par l\'arrière une fois la porte ouverte.'},
@@ -6666,7 +7159,7 @@ function renderBen(view){
     const srcN=BEN_SRC.filter(function(s){ return s[0]===b.src; })[0];
     det.innerHTML='<div class="mhead"><h2>'+esc(b.n)+'</h2><span class="bncode">'+esc(BEN_CLS[b.cls])+'</span></div>'+
       '<p class="bndesc">'+esc(b.d)+'</p>'+
-      benSVG(b)+
+      '<div class="bnvis"></div>'+
       '<div class="ctkpi bnkpi"><div><span>Volume annoncé</span><b>'+esc(b.volt)+' m³</b></div>'+
         '<div><span>Charge utile du camion</span><b>'+t(b.cu)+'</b></div>'+
         '<div><span>Benne à vide</span><b>'+kg(b.tare)+'</b></div>'+
@@ -6683,6 +7176,7 @@ function renderBen(view){
       '</tbody></table></div>'+
       '<p class="note">Le volume annoncé est le volume utile commercial : il est plus petit que le produit des trois dimensions, parce qu\'on ne charge pas une benne jusqu\'au bord. '+
       (srcN?(srcN[2]?'Source : <a href="'+srcN[2]+'" target="_blank" rel="noopener">'+esc(srcN[1])+'</a>.':esc(srcN[1])+'.'):'')+'</p>';
+    const vis=det.querySelector('.bnvis'); if(vis) benViewer(vis,b);
   }
   P.types.addEventListener('click',function(e){
     const c=e.target.closest('[data-cl]'); if(c){ cls=c.dataset.cl; store('benCls',cls); listeChips(); peindre(); return; }
