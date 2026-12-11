@@ -1,5 +1,20 @@
 # Historique
 
+## v1.24
+- **Plus de flash de couleur au lancement.** La couleur choisie était posée par un script
+  situé à la fin d'un document de 878 ko : la page se peignait donc entièrement avec la
+  couleur d'origine, puis changeait de couleur sous les yeux. Un petit script en tête de
+  document pose maintenant la teinte, le mode clair/sombre et l'arrondi **avant le premier
+  affichage**. Vérifié image par image : la couleur choisie est là dès la première.
+- **Les tableaux se lisent sans balayer de droite à gauche.** Le comparatif des bennes et des
+  conteneurs (7 colonnes, 649 px de large) et les cinq tableaux de masses volumiques et de
+  foisonnement (4 colonnes, 535 px) débordaient sur un téléphone. Sous 620 px, chaque ligne
+  devient un paragraphe : le nom en tête, puis les valeurs précédées de leur étiquette.
+  Plus aucun tableau à balayer à 320 ni à 360 px.
+- Les boutons à deux positions ne peuvent plus sortir de leur carte quand la police de repli
+  est plus large que prévu (cas de l'APK, où les polices du réseau ne se chargent pas).
+- Le texte ne reste plus invisible le temps que les polices arrivent : repli immédiat.
+
 ## v1.23
 - **Les bennes passent en 3D**, dans le style des conteneurs : modèles three.js, pièces
   nommées et cliquables, caméra orthographique, vues Iso, Côté, Avant, Arrière et Dessus,

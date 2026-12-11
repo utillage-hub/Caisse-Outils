@@ -7,6 +7,30 @@
 <title>Caisse à Outils</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>
+/* La couleur choisie doit être posée AVANT le premier affichage. Sans ça, la page se peint
+   en entier avec la couleur d'origine, puis change de couleur sous les yeux quand le script
+   de fin de document s'exécute — un flash court mais bien visible au lancement.
+   On ne pose ici que l'essentiel (teinte, clair/sombre, arrondi) ; le reste suit normalement. */
+(function(){try{
+  var t=JSON.parse(localStorage.getItem('theme')||'{}'), R=document.documentElement;
+  if(t.mode&&t.mode!=='auto') R.setAttribute('data-theme',t.mode);
+  if(t.header==='neutral') R.classList.add('hdr-neutral');
+  var a=t.accent?String(t.accent):''; if(a&&a.charAt(0)!=='#') a='#'+a;
+  if(/^#[0-9a-fA-F]{6}$/.test(a)){
+    var r=parseInt(a.substr(1,2),16), g=parseInt(a.substr(3,2),16), b=parseInt(a.substr(5,2),16);
+    var sombre = t.mode==='dark' || (t.mode!=='light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    var teinte = a;
+    if(sombre){ teinte='#'+[r,g,b].map(function(v){ var x=Math.round(v*0.92);
+      return (x<16?'0':'')+x.toString(16); }).join(''); }
+    var lum=(0.2126*r+0.7152*g+0.0722*b)/255;
+    R.style.setProperty('--red',teinte); R.style.setProperty('--box',a);
+    R.style.setProperty('--on-red',lum>0.42?'#141414':'#ffffff');
+    R.style.setProperty('--on-red-dim',lum>0.42?'rgba(0,0,0,.62)':'rgba(255,255,255,.74)');
+  }
+  if(t.radius!=null&&t.radius!=='') R.style.setProperty('--rc',Math.max(0,Math.min(24,+t.radius))+'px');
+}catch(e){}})();
+</script>
 <style>
 /* Remise à zéro du gabarit : présente d'office dans l'artefact, à inclure pour les versions
    autonomes (APK, site) sinon les marges par défaut du navigateur décalent toute la page. */
@@ -83,7 +107,10 @@ input.calc{background:var(--calc);color:var(--calc-fg);border-color:transparent}
 .tag{font:400 .78rem var(--num);color:var(--muted)}
 .tag.err{color:var(--bad)}
 /* Trigo */
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;max-width:100%}
+/* Les polices viennent du réseau : dans l'APK hors ligne, le repli est plus large et un
+   libellé long faisait sortir le bouton de sa carte. Il doit pouvoir se replier. */
+.seg button{min-width:0;overflow-wrap:break-word;word-break:break-word}
 .seg button{border:0;background:none;color:var(--muted);font:500 .9rem var(--num);padding:7px 14px;cursor:pointer}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed="true"]{background:var(--red);color:#fff}
@@ -1288,6 +1315,23 @@ main[data-tool="calc"]{padding-bottom:12px}
   .pctc .pair .inp input{padding-right:26px;padding-left:8px}
   .pctc .unit{min-width:1ch;font-size:.9rem}
 }
+/* ===== Tableaux qu'il fallait balayer de droite à gauche =====
+   Le comparatif (7 colonnes) et le foisonnement (4 colonnes) ne tenaient pas sur un
+   téléphone. Sous 620 px, chaque ligne devient un paragraphe : le nom en tête, puis les
+   valeurs précédées de leur étiquette, à la suite. Tout se lit sans balayer. */
+@media (max-width:620px){
+  .ctcomp table,.ctcomp tbody,.ctcomp tr,.bmtbl table,.bmtbl tbody,.bmtbl tr{display:block;width:100%}
+  .ctcomp thead,.bmtbl thead{display:none}
+  .ctcomp{overflow-x:visible}
+  .bmtbl{overflow-x:visible}
+  .ctcomp tr,.bmtbl tr{box-sizing:border-box;padding:8px 0;border-bottom:1px solid var(--line)}
+  .ctcomp td,.bmtbl td{display:inline;padding:0;border:0;line-height:1.5}
+  .ctcomp td:first-child,.bmtbl td:first-child{display:block;font:600 .92rem var(--body);margin-bottom:1px}
+  .ctcomp td+td,.bmtbl td+td{font-size:.82rem;color:var(--fg);font-variant-numeric:tabular-nums}
+  .ctcomp td+td::before,.bmtbl td+td::before{content:attr(data-l) " ";color:var(--muted);font-size:.78rem}
+  .ctcomp td+td+td::before,.bmtbl td+td+td::before{content:" · " attr(data-l) " "}
+  .ctcomp tr:last-child,.bmtbl tr:last-child{border-bottom:0}
+}
 </style>
 
 <script>
@@ -1403,7 +1447,7 @@ main[data-tool="calc"]{padding-bottom:12px}
 </script>
 
 <header>
-  <div class="bar"><div class="brand"><h1>Caisse à Outils</h1><span class="ver">v1.23</span></div>
+  <div class="bar"><div class="brand"><h1>Caisse à Outils</h1><span class="ver">v1.24</span></div>
     <div class="search" role="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11 L14.5 14.5"/></svg><input id="q" type="text" enterkeyhint="search" placeholder="Recherche" autocomplete="off" spellcheck="false" aria-label="Recherche" role="combobox" aria-controls="sugg" aria-expanded="false" aria-autocomplete="list"></div>
     <button type="button" class="menubtn" id="menuBtn" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
     <div class="sugg" id="sugg" role="listbox" aria-label="Suggestions" hidden></div></div>
@@ -6334,7 +6378,7 @@ function renderCont(view){
   P.types.addEventListener('click',e=>{ const b=e.target.closest('.ctchips [data-c]'); if(!b) return; cid=b.dataset.c; store('contSel',cid); paintC(); });
   paintC();
   // Comparatif
-  P.comp.append(el(`<section class="card"><h2>Comparatif</h2><div class="tbl ctcomp"><table><thead><tr><th>Type</th><th>Code</th><th>Intérieur (mm)</th><th>Volume m³</th><th>Charge utile</th><th>Tare (vide)</th><th>Brut maxi</th></tr></thead><tbody>${CONT.map(c=>`<tr data-c="${c.id}"><td>${esc(c.n)}</td><td>${esc(c.code)}</td><td>${c.int?c.int.map(mm).join('×'):'—'}</td><td>${esc(c.vol)}</td><td>${kg(c.pay)}</td><td>${kg(c.tare)}</td><td>${kg(c.gross)}</td></tr>`).join('')}</tbody></table></div><p class="note">Tare = masse du conteneur vide. Brut maxi = tare + charge utile. Touche une ligne pour voir le conteneur.</p></section>`));
+  P.comp.append(el(`<section class="card"><h2>Comparatif</h2><div class="tbl ctcomp"><table><thead><tr><th>Type</th><th>Code</th><th>Intérieur (mm)</th><th>Volume m³</th><th>Charge utile</th><th>Tare (vide)</th><th>Brut maxi</th></tr></thead><tbody>${CONT.map(c=>`<tr data-c="${c.id}"><td>${esc(c.n)}</td><td data-l="Code">${esc(c.code)}</td><td data-l="Intérieur">${c.int?c.int.map(mm).join('×'):'—'}</td><td data-l="Volume">${esc(c.vol)} m³</td><td data-l="Charge utile">${kg(c.pay)}</td><td data-l="Tare">${kg(c.tare)}</td><td data-l="Brut maxi">${kg(c.gross)}</td></tr>`).join('')}</tbody></table></div><p class="note">Tare = masse du conteneur vide. Brut maxi = tare + charge utile. Touche une ligne pour voir le conteneur.</p></section>`));
   P.comp.addEventListener('click',e=>{ const r=e.target.closest('tr[data-c]'); if(!r) return; cid=r.dataset.c; store('contSel',cid); paintC(); show2('types'); scrollTo({top:0}); });
   // Anatomie
   P.anat.append(el(`<section class="card"><h2>Anatomie (face portes)</h2>${contAnat()}
@@ -7186,10 +7230,10 @@ function renderBen(view){
   // ---------- Comparatif ----------
   P.comp.append(el('<section class="card"><h2>Comparatif</h2>'+
     '<div class="tbl ctcomp"><table><thead><tr><th>Benne</th><th>Camion</th><th>Prise</th><th>Volume</th><th>L × l × h (m)</th><th>Charge utile</th><th>Densité maxi</th></tr></thead><tbody>'+
-    BENNES.map(function(b){ return '<tr data-b="'+b.id+'"><td>'+esc(b.n)+'</td><td>'+(b.cls==='vl'?'3,5 t':'PL')+'</td>'+
-      '<td>'+(b.sys==='amp'?'Crochet':b.sys==='multi'?'Chaînes':'Fixe')+'</td><td>'+esc(b.volt)+' m³</td>'+
-      '<td>'+b.ext.map(function(v){ return fmt(v/1000,2); }).join(' × ')+'</td><td>'+t(b.cu)+'</td>'+
-      '<td>'+fmt(b.cu/1000/b.vol,2)+' t/m³</td></tr>'; }).join('')+'</tbody></table></div>'+
+    BENNES.map(function(b){ return '<tr data-b="'+b.id+'"><td>'+esc(b.n)+'</td><td data-l="Camion">'+(b.cls==='vl'?'3,5 t':'PL')+'</td>'+
+      '<td data-l="Prise">'+(b.sys==='amp'?'Crochet':b.sys==='multi'?'Chaînes':'Fixe')+'</td><td data-l="Volume">'+esc(b.volt)+' m³</td>'+
+      '<td data-l="L × l × h">'+b.ext.map(function(v){ return fmt(v/1000,2); }).join(' × ')+'</td><td data-l="Charge utile">'+t(b.cu)+'</td>'+
+      '<td data-l="Densité maxi">'+fmt(b.cu/1000/b.vol,2)+' t/m³</td></tr>'; }).join('')+'</tbody></table></div>'+
     '<p class="note">Densité maxi = la masse volumique au-delà de laquelle le camion est en surcharge avant que la benne soit pleine. Compare-la à la densité du matériau dans l\'onglet Matériaux. Touche une ligne pour voir la benne.</p></section>'));
   P.comp.addEventListener('click',function(e){ const r=e.target.closest('tr[data-b]'); if(!r) return;
     bid=r.dataset.b; store('benSel',bid); cls='tous'; store('benCls',cls); listeChips(); peindre(); voir('types'); scrollTo({top:0}); });
@@ -7246,9 +7290,9 @@ function renderBen(view){
       BMAT.filter(function(m){ return m.fam===f; }).map(function(m){
         const d=(m.dmin+m.dmax)/2, co=1+(m.fmin+m.fmax)/200;
         return '<tr><td>'+esc(m.n)+(m.s==='~'?' <span class="bmapp" title="Ordre de grandeur, non sourcé">≈</span>':'')+'</td>'+
-          '<td>'+(m.dmin===m.dmax?fmt(m.dmin,2):fmt(m.dmin,2)+' à '+fmt(m.dmax,2))+'</td>'+
-          '<td>'+(m.fmax?'+ '+m.fmin+' à '+m.fmax+' %':'—')+'</td>'+
-          '<td>'+fmt(d/co,2)+'</td></tr>'; }).join('')+'</tbody></table></div>'; }).join('')+
+          '<td data-l="En place">'+(m.dmin===m.dmax?fmt(m.dmin,2):fmt(m.dmin,2)+' à '+fmt(m.dmax,2))+' t/m³</td>'+
+          '<td data-l="Foisonnement">'+(m.fmax?'+ '+m.fmin+' à '+m.fmax+' %':'—')+'</td>'+
+          '<td data-l="Dans la benne">'+fmt(d/co,2)+' t/m³</td></tr>'; }).join('')+'</tbody></table></div>'; }).join('')+
     '<p class="note"><b>En place</b> = masse volumique avant d\'y toucher, en t/m³. <b>Foisonnement</b> = gonflement une fois décaissé : 10 m³ de terre ordinaire donnent environ 13 m³ à évacuer. <b>Dans la benne</b> = masse volumique du matériau foisonné, celle qui remplit vraiment le camion. Le signe ≈ marque un ordre de grandeur non sourcé.</p>'+
     '<p class="note">Sources : '+BEN_SRC2.filter(function(s){ return s[2]; }).map(function(s){ return '<a href="'+s[2]+'" target="_blank" rel="noopener">'+esc(s[1])+'</a>'; }).join(' · ')+'.</p></section>'));
 
