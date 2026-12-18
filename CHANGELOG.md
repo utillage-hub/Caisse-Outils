@@ -22,8 +22,9 @@
 - Tableau périodique : la page ne déborde plus à 320 px.
 - **Signature : la clé d'essai publique est retirée du dépôt.** La compilation n'accepte plus que la
   clé privée des secrets GitHub et s'arrête si elle manque ou si son mot de passe est faux, au lieu
-  de se rabattre sur la clé d'essai. Rien ne change pour l'appli déjà installée : la v1.24 était
-  déjà signée avec la clé privée.
+  de se rabattre sur la clé d'essai. Jusqu'à la v1.24, le mot de
+  passe manquait dans les secrets et les APK étaient signés avec la clé d'essai sans le dire : au
+  passage à la clé privée, il faut désinstaller une fois l'ancienne appli.
 
 ## v1.24
 - **Plus de flash de couleur au lancement.** La couleur choisie était posée par un script
