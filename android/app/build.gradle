@@ -18,23 +18,15 @@ android {
         versionName appVersion
     }
 
-    signingConfigs {
-        // Clé d'essai fixe (dans le dépôt) : toutes les compilations ont la même signature,
-        // donc une nouvelle version s'installe par-dessus l'ancienne sans désinstaller.
-        // À remplacer par une vraie clé privée avant toute diffusion publique.
-        essai {
-            storeFile file('essai.keystore')
-            storePassword 'caisse-outils'
-            keyAlias 'essai'
-            keyPassword 'caisse-outils'
-        }
-    }
-
-    // Clé privée : fournie par la compilation automatique à partir des secrets GitHub
-    // (CLE_SIGNATURE_BASE64 et CLE_SIGNATURE_MDP). Sans eux, on retombe sur la clé d'essai.
+    // Aucune clé dans le dépôt. La clé privée est fournie par la compilation automatique à partir
+    // des secrets GitHub (CLE_SIGNATURE_BASE64 et CLE_SIGNATURE_MDP). Sur un poste sans ces secrets,
+    // seule la variante debug se signe, avec la clé de développement locale d'Android.
     def clePrivee = System.getenv('CLE_FICHIER')
     def cleMdp = System.getenv('CLE_MDP')
     def avecClePrivee = clePrivee && cleMdp && file(clePrivee).exists()
+    if (System.getenv('GITHUB_ACTIONS') == 'true' && !avecClePrivee) {
+        throw new GradleException('Clé de signature absente : aucun APK ne doit être publié sans la clé privée.')
+    }
     if (avecClePrivee) {
         signingConfigs {
             privee {
@@ -45,12 +37,11 @@ android {
             }
         }
     }
-    def signature = avecClePrivee ? signingConfigs.privee : signingConfigs.essai
 
     buildTypes {
-        debug { signingConfig signature }
+        debug { if (avecClePrivee) signingConfig signingConfigs.privee }
         release {
-            signingConfig signature
+            if (avecClePrivee) signingConfig signingConfigs.privee
             minifyEnabled false
         }
     }

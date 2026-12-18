@@ -19,7 +19,7 @@ Chaque envoi sur `main` compile un APK d'essai (GitHub Actions, `.github/workflo
 
 L'application fonctionne à partir de **Chrome 78** (le navigateur interne des tablettes Android 7). `python3 outils/verifier-compat.py` le vérifie et la compilation échoue si une syntaxe trop récente est introduite ; `python3 outils/simuler-chrome78.py index.html chrome78.html` permet de regarder la page telle que ce moteur la rend. Si le moteur est malgré tout trop ancien, l'application l'affiche au lieu de rester blanche.
 
-Le dossier `android/` contient la coque : une WebView qui charge `index.html` embarqué (three.js compris, donc la 3D marche hors connexion), le partage et la dictée du téléphone pour l'outil de débogage, le vibreur pour le retour tactile. La clé `android/app/essai.keystore` est une clé d'essai publique : à remplacer avant une diffusion sur le Play Store.
+Le dossier `android/` contient la coque : une WebView qui charge `index.html` embarqué (three.js compris, donc la 3D marche hors connexion), le partage et la dictée du téléphone pour l'outil de débogage, le vibreur pour le retour tactile. Aucune clé de signature n'est dans le dépôt : la compilation utilise la clé privée rangée dans les secrets GitHub (`CLE_SIGNATURE_BASE64`, `CLE_SIGNATURE_MDP`) et s'arrête si elle manque.
 
 ## Débogage
 

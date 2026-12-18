@@ -53,14 +53,17 @@ jobs:
         id: cle
         env:
           CLE_B64: ${{ secrets.CLE_SIGNATURE_BASE64 }}
+          CLE_MDP: ${{ secrets.CLE_SIGNATURE_MDP }}
         run: |
-          if [ -n "$CLE_B64" ]; then
-            echo "$CLE_B64" | base64 -d > "$RUNNER_TEMP/cle.keystore"
-            echo "fichier=$RUNNER_TEMP/cle.keystore" >> "$GITHUB_OUTPUT"
-            echo "Signature : clé privée"
-          else
-            echo "Signature : clé d'essai (secrets absents)"
+          if [ -z "$CLE_B64" ] || [ -z "$CLE_MDP" ]; then
+            echo "::error::Clé de signature absente. Ajouter CLE_SIGNATURE_BASE64 et CLE_SIGNATURE_MDP dans Settings > Secrets and variables > Actions."
+            exit 1
           fi
+          printf '%s' "$CLE_B64" | base64 -di > "$RUNNER_TEMP/cle.keystore"
+          keytool -list -keystore "$RUNNER_TEMP/cle.keystore" -storepass:env CLE_MDP -alias caisse-outils > /dev/null \
+            || { echo "::error::Clé illisible : mauvais mot de passe, mauvais alias ou texte base64 incomplet."; exit 1; }
+          echo "fichier=$RUNNER_TEMP/cle.keystore" >> "$GITHUB_OUTPUT"
+          echo "Signature : clé privée"
 
       - name: Compiler l'APK
         working-directory: android

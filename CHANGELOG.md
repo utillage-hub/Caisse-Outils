@@ -1,5 +1,11 @@
 # Historique
 
+## À venir
+- **Signature : la clé d'essai publique est retirée du dépôt.** La compilation n'accepte plus que la
+  clé privée des secrets GitHub et s'arrête si elle manque ou si son mot de passe est faux, au lieu
+  de se rabattre sur la clé d'essai. Rien ne change pour l'appli déjà installée : la v1.24 était
+  déjà signée avec la clé privée.
+
 ## v1.24
 - **Plus de flash de couleur au lancement.** La couleur choisie était posée par un script
   situé à la fin d'un document de 878 ko : la page se peignait donc entièrement avec la
