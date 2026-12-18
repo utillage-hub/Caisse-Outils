@@ -1,6 +1,25 @@
 # Historique
 
-## À venir
+## v1.25
+- **Calculatrice : le bas du pavé n'est plus coupé.** Téléphone couché, et debout sur un petit écran,
+  les dernières rangées (« = » compris) sortaient du cadre. La hauteur des touches se déduit
+  maintenant de la place disponible. Couché : calculs, saisie et réglages à gauche, pavé à droite, et
+  en-tête sur une seule ligne. Vérifié sur quatorze tailles, de 320 × 480 à 1440 × 900.
+- **Touche ×10ⁿ** : l'exposant débordait quand les polices du réseau ne se chargent pas (cas de
+  l'APK). Le libellé se réduit pour tenir dans sa touche. « a/b » et « deg » ne s'empilent plus lettre
+  par lettre.
+- **Pourcentage : effacer au clavier fonctionne.** Le chiffre effacé se réécrivait tout seul, et
+  d'anciens résultats restaient affichés. La case en cours de frappe n'est plus jamais touchée ; les
+  résultats en attente sont barrés, puis effacés quand on quitte la case. La valeur de départ est
+  gardée en priorité quand on modifie une autre case. Même règle pour la TVA.
+- **Décimales** : 0,15 × 2,5 % donnait « 0 » ; sous 1, on garde trois chiffres utiles (0,00375).
+  Dans toutes les cases de nombres, le point devient une virgule, une seconde virgule est ignorée et
+  un nombre collé comme 1.234,56 est compris.
+- **Conditions de coupe** réunies en un seul bloc du code (données, calcul, dessins, écran), sans
+  changement à l'écran : 34 vues comparées à la v1.24.
+- **Outil de débogage 1.2.0** : bulle rangée au bord, et la dictée ne rouvre plus en boucle la fenêtre
+  de Google.
+- Tableau périodique : la page ne déborde plus à 320 px.
 - **Signature : la clé d'essai publique est retirée du dépôt.** La compilation n'accepte plus que la
   clé privée des secrets GitHub et s'arrête si elle manque ou si son mot de passe est faux, au lieu
   de se rabattre sur la clé d'essai. Rien ne change pour l'appli déjà installée : la v1.24 était
