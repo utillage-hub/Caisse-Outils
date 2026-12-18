@@ -1,5 +1,19 @@
 # Historique
 
+## v1.26
+- **Nouveau : Bennes › Grues** (grues auxiliaires sur camion). Choisir la grue d'après la charge et la
+  portée, charge utile restante une fois la grue montée, surface de calage selon le sol, trois
+  implantations dessinées, quatre classes, exemples avec moment, portée et poids, règles de sécurité.
+  Sources : INRS ED 6278 et fiches Fassi. Vérification périodique : **6 mois**, et non un an comme
+  l'indiquaient nos notes.
+- **Transfert de fichiers : la page ne déborde plus à droite.** Le chemin du dossier partagé, très long,
+  élargissait toute la carte ; aucune carte ne peut plus être élargie par son contenu.
+- **Comparatifs des bennes et des conteneurs** : le texte passe à la ligne au lieu de sortir de la carte.
+- **Tableau périodique** : en vue entière, il remplit sa zone et ne glisse plus de gauche à droite. En
+  plein écran, téléphone debout, il se couche et devient deux fois plus grand.
+- **Outil de débogage 1.3.0** : la bulle se pose de nouveau n'importe où et y reste.
+- Vérifié sur toutes les pages intérieures, et plus seulement à l'entrée des onglets.
+
 ## v1.25
 - **Calculatrice : le bas du pavé n'est plus coupé.** Téléphone couché, et debout sur un petit écran,
   les dernières rangées (« = » compris) sortaient du cadre. La hauteur des touches se déduit
