@@ -1,5 +1,14 @@
 # Historique
 
+## v1.28
+- **Nouveau : Informatique › Codes** (module commun `Appli-qr-code` 0.1.0). Fabriquer un QR code, un Data
+  Matrix, un Code 128 ou un EAN-13 : texte, adresse, référence interne, Wi-Fi, contact, rendez-vous,
+  virement… Sortie en image, PDF ou SVG à la taille réelle. Planches d'étiquettes depuis une liste.
+  Lecture d'un code pris en photo. Historique.
+- **Choisir une image ou prendre une photo fonctionne dans l'APK** : le bouton ne faisait rien jusqu'ici.
+  Les fichiers fabriqués vont dans Téléchargements › Caisse a Outils, ou se partagent.
+- Le petit encodeur de la page Transfert de fichiers est remplacé par le module.
+
 ## v1.27
 - **Clavier à l'écran : premier morceau de l'interface commune** (`socle/`, 0.1.0), partagé ensuite avec les
   autres applis. Téléphone couché, il tient sur deux rangées au lieu de cacher la page ; ⌫ maintenu efface en

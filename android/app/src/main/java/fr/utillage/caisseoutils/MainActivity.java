@@ -30,6 +30,8 @@ import android.webkit.WebViewClient;
 
 import androidx.webkit.WebViewAssetLoader;
 
+import fr.utillage.socle.Fichiers;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -50,7 +52,9 @@ public class MainActivity extends Activity {
     private static final int DEMANDE_ECOUTE = 41;
     private static final int DEMANDE_FICHIERS = 42;
     private static final int DEMANDE_STOCKAGE = 43;
+    private static final int DEMANDE_ECHANGE = 44;
     private WebView vue;
+    private Fichiers fichiersPage;   // images, documents : entrée et sortie de la page
 
     @Override
     protected void onCreate(Bundle etat) {
@@ -77,7 +81,13 @@ public class MainActivity extends Activity {
         r.setSupportZoom(false);
 
         vue.addJavascriptInterface(new Passerelle(), "NB");
-        vue.setWebChromeClient(new WebChromeClient());
+        fichiersPage = new Fichiers(this, DEMANDE_ECHANGE, "Caisse a Outils");
+        vue.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, android.webkit.ValueCallback<Uri[]> retour, FileChooserParams p) {
+                return fichiersPage.choisir(retour, p);
+            }
+        });
         vue.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest demande) {
@@ -135,6 +145,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int demande, int resultat, Intent donnees) {
         super.onActivityResult(demande, resultat, donnees);
+        if (fichiersPage.resultat(demande, resultat, donnees)) return;
         if (demande == DEMANDE_FICHIERS) {
             int copies = 0;
             if (resultat == RESULT_OK && donnees != null) {
@@ -415,6 +426,26 @@ public class MainActivity extends Activity {
                     } catch (Exception ignore) { }
                 }
             });
+        }
+
+        // ---------- fichiers de la page (codes, documents) ----------
+
+        /** quoi : enregistrer, partager ou copierImage. Rend {ok, message}. */
+        @JavascriptInterface
+        public String fichier(String quoi, String nom, String mime, String base64) {
+            JSONObject o = new JSONObject();
+            try {
+                try {
+                    if ("partager".equals(quoi)) fichiersPage.partager(nom, mime, base64);
+                    else if ("copierImage".equals(quoi)) fichiersPage.copierImage(base64);
+                    else o.put("message", fichiersPage.enregistrer(nom, mime, base64));
+                    o.put("ok", true);
+                } catch (IOException | RuntimeException e) {
+                    o.put("ok", false);
+                    o.put("message", e.getMessage() == null ? "Le téléphone a refusé." : e.getMessage());
+                }
+            } catch (org.json.JSONException ignore) { }
+            return o.toString();
         }
 
         // ---------- transfert de fichiers ----------

@@ -12,4 +12,4 @@ Rangé ici en attendant son propre dépôt (`socle-interface`) : le dossier se d
 - `src/` : le code. `dist/socle.js` : fabriqué par `python3 socle/outils/construire.py`, jamais modifié à la main.
 - `docs/PONT.md` : ce que le module attend de l'application.
 - `demo/index.html` : page d'essai. `tests/essai_clavier.py` : essais (Playwright).
-- Caisse à Outils : `python3 outils/integrer-socle.py` recopie `dist/socle.js` dans `index.html`.
+- Caisse à Outils : `python3 outils/integrer-modules.py` recopie `dist/socle.js` et les modules communs dans `index.html`.

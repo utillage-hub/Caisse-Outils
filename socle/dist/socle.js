@@ -1,8 +1,8 @@
-/* Socle d'interface 0.1.0. Fichier fabriqué : modifier src/ puis lancer outils/construire.py. */
+/* Socle d'interface 0.2.0. Fichier fabriqué : modifier src/ puis lancer outils/construire.py. */
 (function (racine) {
   'use strict';
   /* Base : petits outils du socle. Rien ici ne dépend d'une application. Chrome 78 (Android 7). */
-  const Socle = { VERSION: '0.1.0' };
+  const Socle = { VERSION: '0.2.0' };
   const styles = [];
   function poserStyles() {
     if (document.getElementById('socle-style')) return;

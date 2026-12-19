@@ -3,4 +3,5 @@
 <paths>
     <external-files-path name="transfert" path="Transfert/" />
     <external-path name="telechargements" path="Download/Caisse a Outils/" />
+    <cache-path name="echanges" path="echanges/" />
 </paths>

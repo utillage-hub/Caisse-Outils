@@ -46,6 +46,9 @@ android {
         }
     }
 
+    // Code partagé avec les autres applis (interface commune)
+    sourceSets { main { java.srcDirs += '../../socle/java' } }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
