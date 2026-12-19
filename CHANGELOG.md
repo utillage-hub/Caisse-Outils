@@ -1,5 +1,11 @@
 # Historique
 
+## v1.30
+- **Nouveau : Informatique › Écran sur l'ordinateur** (module commun `Appli-ecran-distant` 0.5.0). Montrer la Caisse
+  en direct sur un à quatre ordinateurs, par le Wi-Fi, image chiffrée. QR code puis code à 6 chiffres comparé. Le
+  nombre d'ordinateurs qui regardent reste affiché, avec un bouton Couper. Vue seule. Android 7 et plus.
+- Les petites fenêtres d'aide ne touchent plus les bords sur un petit téléphone.
+
 ## v1.29
 - **Nouveau : Informatique › Numériser** (module commun `Appli-numerisation` 0.1.0). Photographier un papier ou
   choisir des images : les bords sont repérés, la page est redressée, les ombres retirées. Plusieurs pages,

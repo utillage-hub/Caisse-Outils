@@ -54,6 +54,7 @@ public class MainActivity extends Activity {
     private static final int DEMANDE_STOCKAGE = 43;
     private static final int DEMANDE_ECHANGE = 44;
     private WebView vue;
+    private fr.utillage.ecran.CanalPont ecranDistant;
     private Fichiers fichiersPage;   // images, documents : entrée et sortie de la page
 
     @Override
@@ -81,6 +82,11 @@ public class MainActivity extends Activity {
         r.setSupportZoom(false);
 
         vue.addJavascriptInterface(new Passerelle(), "NB");
+        // Écran sur l'ordinateur (Appli-ecran-distant) : Android 7 et plus
+        if (Build.VERSION.SDK_INT >= 24) {
+            ecranDistant = new fr.utillage.ecran.CanalPont(this, vue, "www/canal/ordinateur.html");
+            vue.addJavascriptInterface(ecranDistant, "NBCanal");
+        }
         fichiersPage = new Fichiers(this, DEMANDE_ECHANGE, "Caisse a Outils");
         vue.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -126,6 +132,12 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         vue.evaluateJavascript("window.CaisseOutils&&CaisseOutils.reprise&&CaisseOutils.reprise()", null);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (ecranDistant != null) ecranDistant.fermer();
+        super.onDestroy();
     }
 
     @Override
