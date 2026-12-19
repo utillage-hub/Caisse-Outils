@@ -1,5 +1,10 @@
 # Historique
 
+## v1.29
+- **Nouveau : Informatique › Numériser** (module commun `Appli-numerisation` 0.1.0). Photographier un papier ou
+  choisir des images : les bords sont repérés, la page est redressée, les ombres retirées. Plusieurs pages,
+  PDF ou images, partage. Le document en cours est gardé si l'appli se ferme. Pas encore de visée en direct.
+
 ## v1.28
 - **Nouveau : Informatique › Codes** (module commun `Appli-qr-code` 0.1.0). Fabriquer un QR code, un Data
   Matrix, un Code 128 ou un EAN-13 : texte, adresse, référence interne, Wi-Fi, contact, rendez-vous,
