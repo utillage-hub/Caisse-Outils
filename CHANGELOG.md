@@ -1,5 +1,11 @@
 # Historique
 
+## v1.27
+- **Clavier à l'écran : premier morceau de l'interface commune** (`socle/`, 0.1.0), partagé ensuite avec les
+  autres applis. Téléphone couché, il tient sur deux rangées au lieu de cacher la page ; ⌫ maintenu efface en
+  continu ; « Détacher » et « Fermer » font 44 px ; la case saisie reste toujours visible.
+- La saisie des nombres (point, virgule, nombres collés) passe aussi dans ce module, sans changement.
+
 ## v1.26
 - **Nouveau : Bennes › Grues** (grues auxiliaires sur camion). Choisir la grue d'après la charge et la
   portée, charge utile restante une fois la grue montée, surface de calage selon le sol, trois

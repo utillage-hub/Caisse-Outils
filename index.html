@@ -532,22 +532,7 @@ nav.reorder button:not(.dragging){opacity:.7}
 .dbgdrop span{width:44px;height:44px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font-size:1.2rem}
 .dbgdrop.hot{background:linear-gradient(to top,rgba(150,20,20,.65),transparent)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));z-index:90;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:500;max-width:calc(100% - 32px);pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.25)}
-.kp{position:fixed;right:12px;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:65;width:300px;max-width:calc(100vw - 24px);width:min(300px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.3);padding:6px;display:flex;flex-direction:column;gap:6px;touch-action:none}
-.kp.docked{left:0;right:0;bottom:0;width:auto;border-radius:14px 14px 0 0;padding:6px 8px 8px;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
-.kph{display:flex;align-items:center;gap:6px;padding:2px 4px;cursor:grab}
-.kp.docked .kph{cursor:default}
-.kpgrip{width:28px;height:4px;border-radius:2px;background:var(--line)}
-.kp.docked .kpgrip{display:none}
-.kph b{flex:1;font:600 .85rem var(--body);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.kpb{border:1px solid var(--line);background:var(--field);color:var(--fg);border-radius:8px;padding:4px 9px;font:600 .8rem var(--body);cursor:pointer}
-.kpg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-.kpk{height:46px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--fg);font:500 1.25rem var(--num);cursor:pointer;touch-action:manipulation;padding:0}
-.kp.docked .kpk{height:50px}
-.kpk:active{filter:brightness(.9)}
-.kpk.ok{background:var(--red);border-color:var(--red);color:#fff;font:700 1rem var(--body)}
-.kpk.nx{background:var(--kfn);border-color:transparent;color:var(--kfn-fg);font:600 .8rem var(--body)}
 body.kpdock main{padding-bottom:calc(var(--kph,240px) + 24px)}
-input.kptarget{outline:2px solid var(--hl2)!important;outline-offset:-1px}
 .iw input:placeholder-shown~.clr{display:none}
 .f .iw input{padding-right:24px}
 .f .clr{width:20px;height:20px;font-size:1rem;right:2px}
@@ -1528,7 +1513,7 @@ main[data-tool="per"]>*{min-width:0}
 </script>
 
 <header>
-  <div class="bar"><div class="brand"><h1>Caisse à Outils</h1><span class="ver">v1.26</span></div>
+  <div class="bar"><div class="brand"><h1>Caisse à Outils</h1><span class="ver">v1.27</span></div>
     <div class="search" role="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11 L14.5 14.5"/></svg><input id="q" type="text" enterkeyhint="search" placeholder="Recherche" autocomplete="off" spellcheck="false" aria-label="Recherche" role="combobox" aria-controls="sugg" aria-expanded="false" aria-autocomplete="list"></div>
     <button type="button" class="menubtn" id="menuBtn" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
     <div class="sugg" id="sugg" role="listbox" aria-label="Suggestions" hidden></div></div>
@@ -1538,6 +1523,230 @@ main[data-tool="per"]>*{min-width:0}
 <main id="view"></main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>/* SOCLE : début */
+/* Socle d'interface 0.1.0. Fichier fabriqué : modifier src/ puis lancer outils/construire.py. */
+(function (racine) {
+  'use strict';
+  /* Base : petits outils du socle. Rien ici ne dépend d'une application. Chrome 78 (Android 7). */
+  const Socle = { VERSION: '0.1.0' };
+  const styles = [];
+  function poserStyles() {
+    if (document.getElementById('socle-style')) return;
+    const s = document.createElement('style'); s.id = 'socle-style'; s.textContent = styles.join('\n');
+    (document.head || document.documentElement).appendChild(s);
+  }
+  /* Nombres : saisie à la française. Le point devient une virgule, une seconde virgule est ignorée,
+     un nombre collé avec des séparateurs de milliers (1.234,56 ou 1 234,56) est compris. */
+  function nettoyer(v) {
+    v = String(v);
+    if (!/[.,]/.test(v) || !/^[\d\s.,+\-−]*$/.test(v)) return v;
+    const pt = v.indexOf('.') >= 0, vg = v.indexOf(',') >= 0;
+    if (pt && vg) {
+      if (/[.,]$/.test(v) && v.slice(0, -1).replace(/[^.,]/g, '').length === 1) return v.slice(0, -1).replace('.', ',');   // « 12,5 » puis « . »
+      const i = Math.max(v.lastIndexOf('.'), v.lastIndexOf(','));
+      return v.slice(0, i).replace(/[.,]/g, '') + ',' + v.slice(i + 1).replace(/[.,]/g, '');
+    }
+    if (/^\s*\d{1,3}([.,]\d{3}){2,}$/.test(v)) return v.replace(/[.,]/g, '');
+    const i = v.search(/[.,]/);
+    return v.slice(0, i) + ',' + v.slice(i + 1).replace(/[.,]/g, '');
+  }
+  let nombresActif = false;
+  Socle.nombres = {
+    nettoyer: nettoyer,
+    /* Branche le nettoyage sur toutes les cases décimales de la page (une fois). */
+    init() {
+      if (nombresActif) return; nombresActif = true;
+      document.addEventListener('input', e => {
+        const t = e.target; if (!t || t.tagName !== 'INPUT') return;
+        const mode = t.dataset.socleIm || t.getAttribute('inputmode');   // le clavier du socle met « none » pendant la saisie
+        if (mode !== 'decimal') return;
+        const n = nettoyer(t.value); if (n === t.value) return;
+        let c = null; try { c = t.selectionEnd; } catch (_) { /* champ sans curseur */ }
+        const fin = t.value.length - (c == null ? t.value.length : c); t.value = n;
+        try { const q = Math.max(0, n.length - fin); t.setSelectionRange(q, q); } catch (_) { /* idem */ }
+      }, true);
+    }
+  };
+  /* Clavier numérique à l'écran. Double appui (ou double-clic) sur une case de nombre pour l'ouvrir.
+     Ancré en bas ou flottant, toujours entier dans l'écran. Téléphone couché : deux rangées seulement. */
+  styles.push(`
+.sc{--sc-fond:var(--socle-carte,var(--card,#fff));--sc-trait:var(--socle-trait,var(--line,#d8d4cf));--sc-touche:var(--socle-champ,var(--field,#fff));--sc-texte:var(--socle-texte,var(--fg,#222));--sc-doux:var(--socle-doux,var(--muted,#666));--sc-accent:var(--socle-accent,var(--red,#c0392b));--sc-fn:var(--socle-fonction,var(--kfn,#f3dedb));--sc-fnt:var(--socle-fonction-texte,var(--kfn-fg,#7a1f17));
+ position:fixed;z-index:65;right:12px;bottom:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:300px;max-width:calc(100vw - 16px);box-sizing:border-box;background:var(--sc-fond);color:var(--sc-texte);border:1px solid var(--sc-trait);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.3);padding:6px;touch-action:none;-webkit-user-select:none;user-select:none}
+.sc[hidden]{display:none!important}
+.sc.bas{left:0;right:0;bottom:0;width:auto;max-width:none;border-radius:14px 14px 0 0;padding:4px 8px 8px;padding:4px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.sc-tete{display:flex;align-items:center;cursor:grab;min-height:44px}
+.sc.bas .sc-tete{cursor:default}
+.sc-poignee{width:28px;height:4px;border-radius:2px;background:var(--sc-trait);margin:0 8px 0 4px;flex:none}
+.sc.bas .sc-poignee{display:none}
+.sc-nom{flex:1 1 auto;min-width:0;font:600 .9rem var(--body,sans-serif);color:var(--sc-doux);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+.sc-b{flex:none;min-width:44px;height:44px;margin-left:4px;border:1px solid transparent;background:none;color:var(--sc-texte);border-radius:10px;padding:0 10px;font:600 .85rem var(--body,sans-serif);cursor:pointer}
+.sc-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-gap:5px;gap:5px}
+.sc-t{height:48px;min-width:0;border:1px solid var(--sc-trait);border-radius:8px;background:var(--sc-touche);color:var(--sc-texte);font:500 1.25rem var(--num,monospace);cursor:pointer;touch-action:manipulation;padding:0;white-space:nowrap;overflow:hidden}
+.sc-t:active{filter:brightness(.9)}
+.sc-t.ok{background:var(--sc-accent);border-color:var(--sc-accent);color:#fff;font:700 1rem var(--body,sans-serif)}
+.sc-t.sv{background:var(--sc-fn);border-color:transparent;color:var(--sc-fnt);font:600 .8rem var(--body,sans-serif)}
+.sc-t:focus,.sc-b:focus{outline:2px solid var(--sc-accent);outline-offset:1px}
+.sc.couche .sc-g{grid-template-columns:repeat(8,minmax(0,1fr))}
+.sc.couche .sc-t{height:44px}
+.sc.couche .sc-tete{min-height:44px;margin-top:-2px}
+input.sc-cible{outline:2px solid var(--hl2,var(--red,#c0392b))!important;outline-offset:-1px}`);
+
+  const NOMS = { '⌫': 'Effacer un chiffre', 'C': 'Vider la case', '±': 'Changer le signe', ',': 'Virgule', 'Suivant': 'Case suivante', 'OK': 'Terminer' };
+  const DEBOUT = ['7', '8', '9', '⌫', '4', '5', '6', 'C', '1', '2', '3', '±', '0', ',', 'Suivant', 'OK'];
+  const COUCHE = ['1', '2', '3', '4', '5', '⌫', 'C', 'Suivant', '6', '7', '8', '9', '0', ',', '±', 'OK'];
+  const K = { el: null, inp: null, bas: true, prevu: null, o: null };
+
+  const estCase = n => !!(n && n.tagName === 'INPUT' && !n.disabled && !n.readOnly
+    && /^(decimal|numeric|none)$/.test(n.dataset.socleIm || n.getAttribute('inputmode') || '')
+    && (!K.o.zone || n.closest(K.o.zone)) && !(K.o.exclure && n.matches(K.o.exclure)));
+  function nomDe(i) {
+    let l = null;
+    if (i.id) document.querySelectorAll('label[for]').forEach(x => { if (!l && x.htmlFor === i.id) l = x; });
+    l = l || i.closest('label');
+    return (l ? l.textContent : i.getAttribute('aria-label') || 'Saisie').replace(/\s+/g, ' ').trim();
+  }
+  const ouvert = () => !!(K.el && !K.el.hidden);
+  const basse = () => innerHeight < 480 && innerWidth > innerHeight;
+
+  function touches() {
+    const l = basse() ? COUCHE : DEBOUT, g = K.el.querySelector('.sc-g'), cle = l.join('');
+    if (g.dataset.l === cle) return;
+    g.dataset.l = cle; g.textContent = '';
+    l.forEach(x => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sc-t' + (x === 'OK' ? ' ok' : x === 'Suivant' ? ' sv' : '');
+      b.dataset.t = x; b.textContent = x; if (NOMS[x]) b.setAttribute('aria-label', NOMS[x]); g.appendChild(b);
+    });
+  }
+  function construire() {
+    if (K.el) return;
+    poserStyles();
+    const k = document.createElement('div'); k.className = 'sc'; k.hidden = true;
+    k.setAttribute('role', 'group'); k.setAttribute('aria-label', 'Clavier numérique');
+    k.innerHTML = '<div class="sc-tete"><span class="sc-poignee" aria-hidden="true"></span><span class="sc-nom"></span><button type="button" class="sc-b" data-a="bas"></button><button type="button" class="sc-b" data-a="fermer" aria-label="Fermer le clavier">✕</button></div><div class="sc-g"></div>';
+    document.body.appendChild(k); K.el = k;
+    k.addEventListener('mousedown', e => e.preventDefault());   // la case garde le curseur
+    let rep = 0, suite = 0, repete = false, appui = false;
+    const stop = () => { clearTimeout(rep); clearInterval(suite); rep = suite = 0; };
+    k.addEventListener('pointerdown', e => {
+      appui = true;
+      const t = e.target.closest('.sc-t'); if (!t) return;
+      if (K.o.vibrer) K.o.vibrer(t.dataset.t === 'OK' ? 'ok' : 'key');
+      repete = false;
+      if (t.dataset.t === '⌫') { stop(); rep = setTimeout(() => { repete = true; suite = setInterval(() => taper('⌫'), 70); }, 420); }   // maintenir : efface en continu
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => k.addEventListener(n, stop));
+    addEventListener('blur', stop);
+    k.addEventListener('contextmenu', e => e.preventDefault());
+    k.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      // Le double appui qui ouvre le clavier finit parfois sur une touche apparue sous le doigt : ce clic-là
+      // n'a pas commencé sur le clavier, on l'ignore (detail 0 = touche Entrée d'un vrai clavier).
+      if (!appui && e.detail !== 0) return;
+      appui = false;
+      if (b.dataset.a === 'fermer') return fermer();
+      if (b.dataset.a === 'bas') return ancrer(!K.bas);
+      if (repete) { repete = false; return; }
+      taper(b.dataset.t);
+    });
+    // se déplace par sa barre
+    const h = k.querySelector('.sc-tete'); let d = null;
+    h.addEventListener('pointerdown', e => { if (e.target.closest('button') || K.bas) return; const r = k.getBoundingClientRect(); d = { x: e.clientX - r.left, y: e.clientY - r.top }; try { h.setPointerCapture(e.pointerId); } catch (_) { /* pointeur perdu */ } });
+    h.addEventListener('pointermove', e => { if (d) { K.prevu = { x: e.clientX - d.x, y: e.clientY - d.y }; poser(K.prevu); } });
+    const fin = () => { if (!d) return; d = null; const r = k.getBoundingClientRect(); K.prevu = { x: r.left, y: r.top }; K.o.ecrire('kpPos', JSON.stringify({ l: r.left + 'px', t: r.top + 'px' })); };
+    h.addEventListener('pointerup', fin); h.addEventListener('pointercancel', fin);
+  }
+  function taper(v) {
+    const i = K.inp; if (!i || !i.isConnected) return fermer();
+    if (v === 'OK') return fermer();
+    if (v === 'Suivant') {
+      const l = Array.prototype.filter.call(document.querySelectorAll(K.o.zone ? K.o.zone + ' input' : 'input'), n => estCase(n) && n.offsetParent);
+      const n = l[(l.indexOf(i) + 1) % l.length]; if (n) ouvrir(n); return;
+    }
+    let s = i.selectionStart == null ? i.value.length : i.selectionStart; const f = i.selectionEnd == null ? s : i.selectionEnd;
+    if (v === '⌫') { if (s === f && s > 0) s--; if (s === f) return; i.setRangeText('', s, f, 'end'); }
+    else if (v === 'C') i.value = '';
+    else if (v === '±') i.value = /^[-−]/.test(i.value) ? i.value.slice(1) : '-' + i.value;
+    else i.setRangeText(v, s, f, 'end');
+    i.dispatchEvent(new Event('input', { bubbles: true }));
+    if (document.activeElement !== i) i.focus({ preventScroll: true });
+  }
+  // Ramené dans l'écran à chaque fois : une place retenue sur un grand écran le rendait invisible sur un petit.
+  function poser(p) {
+    const k = K.el, W = innerWidth, H = innerHeight;
+    const x = Math.max(4, Math.min(W - k.offsetWidth - 4, p.x)), y = Math.max(4, Math.min(H - k.offsetHeight - 4, p.y));
+    k.style.left = x + 'px'; k.style.top = y + 'px'; k.style.right = k.style.bottom = 'auto';
+  }
+  function placer() {
+    const k = K.el; touches();
+    k.classList.toggle('couche', basse());
+    k.style.left = k.style.top = k.style.right = k.style.bottom = '';
+    k.classList.remove('bas');
+    const tropGrand = k.offsetWidth > innerWidth - 8 || k.offsetHeight > innerHeight * .8, bas = K.bas || tropGrand || basse();
+    k.classList.toggle('bas', bas);
+    const b = k.querySelector('[data-a="bas"]'); b.textContent = K.bas ? 'Détacher' : 'En bas'; b.hidden = tropGrand || basse();
+    b.setAttribute('aria-label', K.bas ? 'Détacher le clavier' : 'Ancrer le clavier en bas');
+    if (!bas && K.prevu) poser(K.prevu);
+    // place à réserver sous la page : même flottant, sur un écran étroit, il recouvre presque toute la largeur
+    const h = !ouvert() ? 0 : bas ? k.offsetHeight : innerWidth < 600 ? Math.max(0, Math.round(innerHeight - k.getBoundingClientRect().top)) : 0;
+    document.documentElement.style.setProperty('--socle-clavier', h + 'px');
+    if (K.o.surHauteur) K.o.surHauteur(h);
+  }
+  function montrer() {   // la case doit rester visible au-dessus du clavier
+    const i = K.inp; if (!i) return;
+    const r = i.getBoundingClientRect(), c = K.el.getBoundingClientRect();
+    if (r.bottom > c.top - 8 && r.top < c.bottom && r.right > c.left && r.left < c.right) {
+      const doux = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      scrollBy({ top: r.bottom - c.top + 24, behavior: doux ? 'smooth' : 'auto' });
+    }
+  }
+  function lacher(i) {
+    if (i.dataset.socleIm != null) { if (i.dataset.socleIm) i.setAttribute('inputmode', i.dataset.socleIm); else i.removeAttribute('inputmode'); delete i.dataset.socleIm; }
+    i.classList.remove('sc-cible');
+  }
+  function ouvrir(i) {
+    construire();
+    if (K.inp && K.inp !== i) lacher(K.inp);
+    K.inp = i; if (i.dataset.socleIm == null) i.dataset.socleIm = i.getAttribute('inputmode') || '';
+    i.setAttribute('inputmode', 'none'); i.blur(); i.focus({ preventScroll: true });   // le clavier d'Android ne s'ouvre pas
+    try { i.setSelectionRange(i.value.length, i.value.length); } catch (_) { /* champ sans curseur */ }
+    i.classList.add('sc-cible');
+    K.el.querySelector('.sc-nom').textContent = nomDe(i);
+    K.el.hidden = false; placer(); montrer();
+  }
+  function fermer() {
+    if (!ouvert()) return false;
+    const i = K.inp; K.inp = null; K.el.hidden = true;
+    if (i) { lacher(i); i.blur(); }
+    placer(); return true;
+  }
+  function ancrer(oui) { K.bas = !!oui; K.o.ecrire('kpDock', K.bas ? '1' : '0'); if (K.el) placer(); }
+  function bascule(i) { if (K.o.avantBascule) K.o.avantBascule(); if (ouvert() && K.inp === i) fermer(); else ouvrir(i); }
+
+  Socle.clavier = {
+    /* o : { zone, exclure, lire(cle), ecrire(cle, valeur), vibrer(genre), avantBascule(), surHauteur(px) } — tout est facultatif. */
+    init(o) {
+      if (K.o) return; o = o || {};
+      const mem = {};
+      K.o = { zone: o.zone || '', exclure: o.exclure || '', lire: o.lire || (c => mem[c]), ecrire: o.ecrire || ((c, v) => { mem[c] = v; }), vibrer: o.vibrer, avantBascule: o.avantBascule, surHauteur: o.surHauteur };
+      const d = K.o.lire('kpDock'); K.bas = d == null || d === '' ? innerWidth <= 600 : d === '1';
+      try { const p = JSON.parse(K.o.lire('kpPos') || 'null'); if (p && isFinite(parseFloat(p.l)) && isFinite(parseFloat(p.t))) K.prevu = { x: parseFloat(p.l), y: parseFloat(p.t) }; } catch (_) { /* place illisible : celle par défaut */ }
+      let der = { t: 0, n: null, fait: 0 };
+      document.addEventListener('pointerup', e => {
+        const n = e.target; if (!estCase(n)) { der = { t: 0, n: null, fait: der.fait }; return; }
+        const t = Date.now();
+        if (der.n === n && t - der.t < 380) { e.preventDefault(); bascule(n); der = { t: 0, n: null, fait: t }; } else der = { t, n, fait: der.fait };
+      });
+      document.addEventListener('dblclick', e => { if (estCase(e.target) && Date.now() - der.fait > 500) bascule(e.target); });
+      document.addEventListener('focusin', e => { if (ouvert() && e.target !== K.inp && estCase(e.target)) ouvrir(e.target); });
+      const re = () => { if (ouvert()) placer(); };
+      addEventListener('resize', re); addEventListener('orientationchange', re);
+    },
+    ouvrir: i => { if (K.o && estCase(i)) ouvrir(i); },
+    fermer: fermer, ouvert: ouvert, ancre: () => K.bas, ancrer: ancrer
+  };
+  racine.Socle = Socle;
+})(window);
+/* SOCLE : fin */</script>
 <script>
 // ---------- Utilitaires nombres (format FR, virgule acceptée) ----------
 const parse = v => { const s=String(v==null?'':v).replace(/\s/g,'').replace(',', '.'); return s===''?NaN:Number(s); };
@@ -1546,23 +1755,6 @@ const fmtIn = (n,d=2) => !isFinite(n) ? '' : String(Math.round(n*10**d)/10**d).r
 // Un résultat inférieur à 1 garde trois chiffres utiles : arrondi à deux décimales, 0,00375 s'affichait « 0 ».
 const fmtFin = n => { if(!isFinite(n)) return ''; const a=Math.abs(n); if(a===0||a>=1) return fmtIn(n);
   const d=Math.min(12,2-Math.floor(Math.log10(a))); return n.toFixed(d).replace(/0+$/,'').replace(/[.]$/,'').replace('.',','); };
-// Saisie d'un nombre : le point devient une virgule, une seconde virgule est ignorée, et un nombre
-// collé avec des séparateurs de milliers (1.234,56 ou 1 234,56) est compris.
-function nettoieNombre(v){
-  if(!/[.,]/.test(v)||!/^[\d\s.,+\-−]*$/.test(v)) return v;
-  const pt=v.indexOf('.')>=0, vg=v.indexOf(',')>=0;
-  if(pt&&vg){ const i=Math.max(v.lastIndexOf('.'),v.lastIndexOf(',')), der=v.charAt(i);
-    if(/[.,]$/.test(v)&&v.slice(0,-1).replace(/[^.,]/g,'').length===1) return v.slice(0,-1).replace('.',',');   // 12,5 puis « . »
-    return v.slice(0,i).replace(/[.,]/g,'')+','+v.slice(i+1).replace(/[.,]/g,''); }
-  if(/^\s*\d{1,3}([.,]\d{3}){2,}$/.test(v)) return v.replace(/[.,]/g,'');
-  const i=v.search(/[.,]/); return v.slice(0,i)+','+v.slice(i+1).replace(/[.,]/g,''); }
-document.addEventListener('input',function(e){
-  const t=e.target; if(!t||t.tagName!=='INPUT'||t.getAttribute('inputmode')!=='decimal') return;
-  const n=nettoieNombre(t.value); if(n===t.value) return;
-  let c=null; try{ c=t.selectionEnd; }catch(_){}
-  const fin=t.value.length-(c==null?t.value.length:c); t.value=n;
-  try{ const q=Math.max(0,n.length-fin); t.setSelectionRange(q,q); }catch(_){}
-},true);
 const el = h => { const d=document.createElement('div'); d.innerHTML=h.trim(); return d.firstChild; };
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){return null} }
 
@@ -1653,7 +1845,7 @@ if(TAB_ORD.length&&!TAB_ORD.includes('ben')){ const i=TAB_ORD.indexOf('cont'); T
   tabs.addEventListener('contextmenu',e=>e.preventDefault());
 })();
 function show(id){
-  if(typeof kpClose==='function') kpClose(); document.documentElement.classList.remove('perfull');
+  Socle.clavier.fermer(); document.documentElement.classList.remove('perfull');
   if(id==='tap'||id==='drill'){ USI.sec=id==='tap'?'tar':'info'; id='usi'; }
   const t=TOOLS.find(x=>x.id===id)||TOOLS[0];
   tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected', b.id==='tab-'+t.id));
@@ -7696,90 +7888,11 @@ function initSearch(){
 // ---------- Petit message temporaire ----------
 function toast(msg){ document.querySelectorAll('.toast').forEach(t=>t.remove()); const t=el(`<div class="toast" role="status">${esc(msg)}</div>`); document.body.appendChild(t); setTimeout(()=>t.remove(),2600); }
 
-// ---------- Clavier à l'écran (double-tap sur une case de saisie) ----------
-const KP={el:null,inp:null,dock:(store('kpDock')||'')===''?innerWidth<=420:store('kpDock')==='1'};
-const kpIsNum=n=>n&&n.tagName==='INPUT'&&/^(decimal|numeric|none)$/.test(n.getAttribute('inputmode')||'')&&n.closest('#view')&&n.id!=='q';
-function kpLabel(inp){ const l=inp.id&&document.querySelector(`label[for="${inp.id}"]`); return (l?l.textContent:inp.getAttribute('aria-label')||'Saisie').trim(); }
-function kpBuild(){
-  if(KP.el) return;
-  const keys=['7','8','9','⌫','4','5','6','C','1','2','3','±','0',',','Suivant','OK'];
-  const k=el(`<div class="kp" role="group" aria-label="Clavier numérique" hidden>
-    <div class="kph"><span class="kpgrip" aria-hidden="true"></span><b id="kpLbl"></b><button type="button" class="kpb" data-kp="dock"></button><button type="button" class="kpb" data-kp="close" aria-label="Fermer le clavier">×</button></div>
-    <div class="kpg">${keys.map(x=>`<button type="button" class="kpk${x==='OK'?' ok':x==='Suivant'?' nx':''}" data-k="${x}">${x}</button>`).join('')}</div></div>`);
-  document.body.appendChild(k); KP.el=k;
-  k.addEventListener('mousedown',e=>e.preventDefault());
-  k.addEventListener('pointerdown',e=>{ if(e.target.closest('.kpk')) haptic(e.target.closest('.ok')?'ok':'key'); });
-  k.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
-    if(b.dataset.kp==='close') return kpClose();
-    if(b.dataset.kp==='dock'){ KP.dock=!KP.dock; store('kpDock',KP.dock?'1':'0'); kpPlace(); return; }
-    const v=b.dataset.k, i=KP.inp; if(!i) return;
-    if(v==='OK') return kpClose();
-    if(v==='Suivant'){ const all=[...document.querySelectorAll('#view input')].filter(kpIsNum).filter(x=>x.offsetParent); const n=all[(all.indexOf(i)+1)%all.length]; if(n) kpOpen(n); return; }
-    let s=i.selectionStart==null?i.value.length:i.selectionStart, e2=i.selectionEnd==null?s:i.selectionEnd;
-    if(v==='⌫'){ if(s===e2&&s>0) s--; i.setRangeText('',s,e2,'end'); }
-    else if(v==='C'){ i.value=''; }
-    else if(v==='±'){ i.value=i.value.startsWith('-')?i.value.slice(1):'-'+i.value; }
-    else i.setRangeText(v,s,e2,'end');
-    i.dispatchEvent(new Event('input',{bubbles:true})); i.focus({preventScroll:true});
-  });
-  // déplacer le clavier par sa barre
-  const h=k.querySelector('.kph'); let d=null;
-  h.addEventListener('pointerdown',e=>{ if(e.target.closest('button')||KP.dock) return; const r=k.getBoundingClientRect(); d={x:e.clientX-r.left,y:e.clientY-r.top}; try{ h.setPointerCapture(e.pointerId); }catch(_){} });
-  h.addEventListener('pointermove',e=>{ if(!d) return; const W=innerWidth,H=innerHeight,r=k.getBoundingClientRect();
-    const x=Math.max(4,Math.min(W-r.width-4,e.clientX-d.x)), y=Math.max(4,Math.min(H-r.height-4,e.clientY-d.y)); k.style.left=x+'px'; k.style.top=y+'px'; k.style.right='auto'; k.style.bottom='auto'; });
-  h.addEventListener('pointerup',()=>{ if(!d) return; d=null; store('kpPos',JSON.stringify({l:k.style.left,t:k.style.top})); });
-}
-function kpPlace(){
-  const k=KP.el; k.classList.toggle('docked',KP.dock);
-  const b=k.querySelector('[data-kp="dock"]'); b.textContent=KP.dock?'Détacher':'En bas'; b.setAttribute('aria-label',KP.dock?'Détacher le clavier':'Ancrer le clavier en bas');
-  if(KP.dock){ k.style.left=k.style.top=k.style.right=k.style.bottom=''; }
-  else { let p=null; try{ p=JSON.parse(store('kpPos')||'null'); }catch(_){}
-    k.style.left=''; k.style.top=''; k.style.right=''; k.style.bottom='';
-    if(p&&p.l){ k.style.left=p.l; k.style.top=p.t; k.style.right='auto'; k.style.bottom='auto'; }
-    if(kpRamener()) return; }
-  document.body.classList.toggle('kpdock',KP.dock&&!k.hidden);
-  root.style.setProperty('--kph',k.offsetHeight+'px');
-}
-// Une position enregistrée sur grand écran place le clavier hors du cadre sur un petit, et il
-// devient invisible. On le ramène donc toujours dans l'écran ; s'il n'y tient pas, on l'ancre en bas.
-function kpRamener(){
-  const k=KP.el; if(!k||k.hidden||KP.dock) return false;
-  const r=k.getBoundingClientRect(), W=innerWidth, H=innerHeight;
-  if(r.width>W-8||r.height>H-8){ KP.dock=true; store('kpDock','1'); kpPlace(); return true; }
-  const x=Math.max(4,Math.min(W-r.width-4,r.left)), y=Math.max(4,Math.min(H-r.height-4,r.top));
-  if(Math.abs(x-r.left)>1||Math.abs(y-r.top)>1){
-    k.style.left=x+'px'; k.style.top=y+'px'; k.style.right='auto'; k.style.bottom='auto';
-    store('kpPos',JSON.stringify({l:k.style.left,t:k.style.top})); }
-  return false;
-}
-function kpOpen(inp){
-  kpBuild();
-  if(KP.inp&&KP.inp!==inp) kpRelease(KP.inp);
-  KP.inp=inp; if(inp.dataset.im==null) inp.dataset.im=inp.getAttribute('inputmode')||'';
-  inp.setAttribute('inputmode','none'); inp.blur(); inp.focus({preventScroll:true});
-  try{ inp.setSelectionRange(inp.value.length,inp.value.length); }catch(_){}
-  document.querySelectorAll('.kptarget').forEach(x=>x.classList.remove('kptarget')); inp.classList.add('kptarget');
-  KP.el.querySelector('#kpLbl').textContent=kpLabel(inp);
-  KP.el.hidden=false; kpPlace();
-  const r=inp.getBoundingClientRect(), kr=KP.el.getBoundingClientRect();
-  if(r.bottom>kr.top-8&&r.top<kr.bottom) scrollBy({top:r.bottom-kr.top+24,behavior:'smooth'});
-}
-function kpRelease(inp){ if(inp.dataset.im!=null){ if(inp.dataset.im) inp.setAttribute('inputmode',inp.dataset.im); else inp.removeAttribute('inputmode'); delete inp.dataset.im; } inp.classList.remove('kptarget'); }
-function kpClose(){ if(!KP.el||KP.el.hidden) return; if(KP.inp){ kpRelease(KP.inp); KP.inp.blur(); } KP.inp=null; KP.el.hidden=true; document.body.classList.remove('kpdock'); }
-// double appui sur la case du clavier ouvert : il se referme ; sur une autre case : il passe dessus
-function kpToggle(n){ CLIP.skipUntil=Date.now()+450; clipHide(); if(KP.el&&!KP.el.hidden&&KP.inp===n){ kpClose(); } else kpOpen(n); }
-(function kpInit(){
-  let last={t:0,n:null};
-  document.addEventListener('pointerup',e=>{ const n=e.target; if(!kpIsNum(n)){ last={t:0,n:null,done:last.done}; return; }
-    const now=Date.now(); if(last.n===n&&now-last.t<380){ e.preventDefault(); kpToggle(n); last={t:0,n:null,done:now}; } else last={t:now,n}; });
-  // double-clic souris : même bascule (ignoré s'il suit un double appui déjà traité)
-  document.addEventListener('dblclick',e=>{ if(!kpIsNum(e.target)) return; if(Date.now()-(last.done||0)<500) return; kpToggle(e.target); });
-  document.addEventListener('focusin',e=>{ if(KP.el&&!KP.el.hidden&&kpIsNum(e.target)&&e.target!==KP.inp) kpOpen(e.target); });
-  // rotation ou changement de taille : le clavier doit rester dans l'écran
-  const replacer=()=>{ if(KP.el&&!KP.el.hidden) kpPlace(); };
-  addEventListener('resize',replacer); addEventListener('orientationchange',replacer);
-  if(window.visualViewport) visualViewport.addEventListener('resize',replacer);
-})();
+// ---------- Clavier à l'écran et saisie des nombres : module commun « socle » (socle/, recopié en tête de page) ----------
+Socle.nombres.init();
+Socle.clavier.init({ zone:'#view', exclure:'#q', lire:k=>store(k), ecrire:(k,v)=>store(k,v), vibrer:t=>haptic(t),
+  avantBascule:()=>{ CLIP.skipUntil=Date.now()+450; clipHide(); },
+  surHauteur:h=>{ document.body.classList.toggle('kpdock',h>0); root.style.setProperty('--kph',h+'px'); } });
 
 // ---------- Démarrage : outil d'ouverture et reprise ----------
 // À l'ouverture on retombe sur l'outil de base. Mais si on revient vite (moins que le délai réglé),
@@ -7830,7 +7943,7 @@ function menuRender(keep){
     body.innerHTML=`<button type="button" class="mitem" data-act="debug"><span><b>Débogage</b><small>Notes, captures annotées, mesures, dictée, export${nb?` · ${todo} à traiter`:''}</small></span><i>›</i></button>
       <button type="button" class="mitem" data-act="look"><span><b>Apparence</b><small>Couleur, en-tête, police, coins, clair ou sombre · pour coller à la charte de l'application hôte</small></span><i>›</i></button>
       <div class="aswitch"><span><b>Écran toujours allumé</b><small>${AWAKE.ok===false&&AWAKE.on?'Non disponible sur cet appareil ou ce navigateur.':'L\'écran ne s\'éteint pas tant que la caisse est affichée. En la quittant, l\'appareil se verrouille comme d\'habitude (code demandé).'}</small></span><button type="button" class="tgl${AWAKE.on?' on':''}" data-act="awake" role="switch" aria-checked="${AWAKE.on}" aria-label="Écran toujours allumé"><i></i></button></div>
-      <button type="button" class="mitem" data-act="kp"><span><b>Clavier à l'écran</b><small>Double-tap sur une case pour l'ouvrir · ${KP.dock?'ancré en bas':'flottant'}</small></span><i>${KP.dock?'Flottant':'En bas'}</i></button>
+      <button type="button" class="mitem" data-act="kp"><span><b>Clavier à l'écran</b><small>Double-tap sur une case pour l'ouvrir · ${Socle.clavier.ancre()?'ancré en bas':'flottant'}</small></span><i>${Socle.clavier.ancre()?'Flottant':'En bas'}</i></button>
       <button type="button" class="mitem" data-act="start"><span><b>À l'ouverture</b><small>Outil affiché au démarrage : ${esc((TOOLS.filter(t=>t.id===START.tool)[0]||TOOLS[0]).label)} · ${START.min===-1?'reprend toujours où on en était':START.min===0?'toujours cet outil':'reprise pendant '+START.min+' min'}</small></span><i>›</i></button>
       <button type="button" class="mitem" data-act="order"><span><b>Ordre des onglets</b><small>Appui long sur un onglet puis glisser pour le déplacer</small></span><i>Réinitialiser</i></button>
       <p class="mver">Caisse à Outils ${esc(VERSION)}</p>`;
@@ -7898,7 +8011,7 @@ function menuRender(keep){
       else if(k==='hpTest'){ hapticTest(); }
       else if(k==='thLink'||k==='thJson'){ const q=new URLSearchParams(); Object.entries(THEME).forEach(([a,b])=>{ if(String(b)!==String(THEME_DEF[a])) q.set(a,a==='accent'?String(b).replace('#',''):b); });
         clipCopy(k==='thLink'?location.href.split(/[?#]/)[0]+(q.toString()?'?'+q:''):JSON.stringify({type:'caisse-outils:theme',theme:THEME},null,1)); }
-      else if(k==='kp'){ KP.dock=!KP.dock; store('kpDock',KP.dock?'1':'0'); if(KP.el) kpPlace(); menuRender(true); toast(KP.dock?'Clavier ancré en bas de l\'écran.':'Clavier flottant : glisse-le par sa barre.'); }
+      else if(k==='kp'){ Socle.clavier.ancrer(!Socle.clavier.ancre()); menuRender(true); toast(Socle.clavier.ancre()?'Clavier ancré en bas de l\'écran.':'Clavier flottant : glisse-le par sa barre.'); }
       else if(k==='order'){ store('tabOrder',''); [...TOOLS].forEach(t=>tabs.appendChild(document.getElementById('tab-'+t.id))); toast('Ordre des onglets réinitialisé.'); }
       else if(k.startsWith('dbg')){ const D=DBGT(); if(!D) return;
         if(k==='dbgBulle'){ D.basculer(); menuRender(true); }
@@ -7971,7 +8084,7 @@ function themeSet(o,save){ Object.keys(o||{}).forEach(k=>{ if(k in THEME_DEF&&o[
     // bouton Retour d'Android : ferme ce qui est ouvert (barre copier, fiche, menu, clavier, plein écran) ; renvoie false s'il n'y a rien à fermer
     retour:()=>{ if(CLIP.bar){ clipHide(); return true; } if(document.querySelector('.hmodal')){ closeHelp(); return true; }
       const m=document.getElementById('menu'); if(m&&!m.hidden){ if(MENU.view!=='main'){ MENU.view='main'; menuRender(); } else menuClose(); return true; }
-      if(KP.el&&!KP.el.hidden){ kpClose(); return true; }
+      if(Socle.clavier.fermer()) return true;
       const fs=document.querySelector('.perzoom.full #perFS'); if(fs){ fs.click(); return true; }
       return false; }};
   try{ if(parent!==window) parent.postMessage({type:'caisse-outils:ready',version:VERSION,tools:TOOLS.map(t=>t.id)},'*'); }catch(_){}
@@ -10429,7 +10542,7 @@ window.Debogage = API;
 // Branchement de l'outil de débogage sur la Caisse à Outils
 (function(){ if(!window.Debogage) return; const NB=window.NB;   // NB : passerelle native de l'APK Android, absente ailleurs
   const o={projet:'caisse-outils',version:VERSION.replace(/^v/,''),ecran:dbgScreen,
-    etat:()=>({outil:store('tab'),largeur:innerWidth,hauteur:innerHeight,accent:THEME.accent,mode:THEME.mode,police:THEME.font,clavier:!!(KP.el&&!KP.el.hidden)})};
+    etat:()=>({outil:store('tab'),largeur:innerWidth,hauteur:innerHeight,accent:THEME.accent,mode:THEME.mode,police:THEME.font,clavier:Socle.clavier.ouvert()})};
   if(NB&&NB.share) o.partager=(nom,texte)=>NB.share(nom,texte);
   if(NB&&NB.listen) o.ecouter=()=>new Promise(res=>{ window.__nbEcoute=t=>res(t||''); NB.listen(); });
   Debogage.init(o);

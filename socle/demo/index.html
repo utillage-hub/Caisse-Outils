@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Socle : essai du clavier</title>
+<style>body{margin:0;font:16px/1.5 sans-serif;background:#f4f2ee;color:#222}main{max-width:560px;margin:auto;padding:16px;padding-bottom:calc(24px + var(--socle-clavier,0px))}label{display:block;margin:16px 0 4px;font-weight:600}input{width:100%;box-sizing:border-box;font:600 20px monospace;padding:10px;min-height:48px;border:1px solid #bbb;border-radius:8px}</style></head>
+<body><main id="view"><h1>Essai du clavier</h1><p>Touche deux fois une case pour ouvrir le clavier.</p>
+<label for="a">Longueur (mm)</label><input id="a" inputmode="decimal" value="1250">
+<label for="b">Largeur (mm)</label><input id="b" inputmode="decimal">
+<label>Épaisseur (mm)<input id="c" inputmode="decimal"></label>
+<label for="n">Nom de la pièce (clavier d'Android)</label><input id="n">
+<label for="d">Quantité, tout en bas</label><input id="d" inputmode="numeric" value="4"></main>
+<script src="../dist/socle.js"></script><script>Socle.nombres.init();Socle.clavier.init({zone:'#view',lire:k=>{try{return localStorage.getItem(k)}catch(e){return null}},ecrire:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}});</script></body></html>
