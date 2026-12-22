@@ -1519,7 +1519,7 @@ main[data-tool="per"]>*{min-width:0}
 </script>
 
 <header>
-  <div class="bar"><div class="brand"><h1>Caisse à Outils</h1><span class="ver">v1.30</span></div>
+  <div class="bar"><div class="brand"><h1>Caisse à Outils</h1><span class="ver">v1.31</span></div>
     <div class="search" role="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11 L14.5 14.5"/></svg><input id="q" type="text" enterkeyhint="search" placeholder="Recherche" autocomplete="off" spellcheck="false" aria-label="Recherche" role="combobox" aria-controls="sugg" aria-expanded="false" aria-autocomplete="list"></div>
     <button type="button" class="menubtn" id="menuBtn" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
     <div class="sugg" id="sugg" role="listbox" aria-label="Suggestions" hidden></div></div>
@@ -2074,12 +2074,11 @@ var Codes = (function () {
       faire: c => 'utillage:' + (c.g || 'piece') + '/' + encodeURIComponent(exige(c.r, 'la référence')).replace(/%20/g, '+') + (propre(c.d) ? '?d=' + encodeURIComponent(propre(c.d)).replace(/%20/g, '+') : ''), titre: c => c.r, legende: c => propre(c.r) + (propre(c.d) ? '\n' + propre(c.d) : '') },
     { id: 'wifi', nom: 'Wi-Fi', ico: '📶', champs: [T('s', 'Nom du réseau', { ex: 'Atelier' }), T('p', 'Mot de passe', { secret: 1 }), T('k', 'Sécurité', { choix: [['WPA', 'WPA / WPA2 / WPA3'], ['WEP', 'WEP (ancien)'], ['nopass', 'Réseau ouvert']] }), T('h', 'Réseau masqué', { case: 1 })],
       faire: c => { const k = c.k || 'WPA', s = wifi(exige(c.s, 'le nom du réseau')); if (k !== 'nopass') exige(c.p, 'le mot de passe'); return 'WIFI:T:' + k + ';S:' + s + ';' + (k === 'nopass' ? '' : 'P:' + String(c.p).replace(/([\\;,:"])/g, '\\$1') + ';') + (c.h ? 'H:true;' : '') + ';'; }, titre: c => c.s },
-    { id: 'contact', nom: 'Contact', ico: '👤', champs: [T('p', 'Prénom'), T('n', 'Nom'), T('o', 'Société'), T('f', 'Fonction'), T('tel', 'Téléphones, un par ligne', { long: 1, mode: 'tel' }), T('mail', 'Adresses e-mail, une par ligne', { long: 1, mode: 'email' }), T('adr', 'Adresses postales, une par ligne', { long: 1, ex: '12 rue des Lilas, 91000 Évry' }), T('url', 'Liens, un par ligne', { long: 1, mode: 'url' }), T('b', 'Anniversaire', { date: 1 }), T('img', 'Lien vers la photo', { mode: 'url', aide: 'Une photo intégrée ne tient pas dans un QR code lisible : on met son adresse.' }), T('note', 'Note', { long: 1 })],
-      faire: c => { if (!propre(c.p) && !propre(c.n) && !propre(c.o)) throw new ErreurCode('Il manque : un nom, un prénom ou une société.');
-        const l = ['BEGIN:VCARD', 'VERSION:3.0', 'N:' + vc(c.n) + ';' + vc(c.p) + ';;;', 'FN:' + vc([propre(c.p), propre(c.n)].filter(x => x).join(' ') || c.o)];
-        if (propre(c.o)) l.push('ORG:' + vc(c.o)); if (propre(c.f)) l.push('TITLE:' + vc(c.f)); lignes(c.tel).forEach(t => { const n = t.replace(/[^\d+]/g, ''); l.push('TEL;TYPE=' + (/^(0|\+33)[67]/.test(n) ? 'CELL' : 'VOICE') + ':' + n); }); lignes(c.mail).forEach(m => l.push('EMAIL:' + m));
-        lignes(c.adr).forEach(a => { const m = /^(.*?)[, ]+(\d{5})\s+(.+)$/.exec(a); l.push('ADR:;;' + (m ? vc(m[1]) + ';' + vc(m[3]) + ';;' + m[2] + ';' : vc(a) + ';;;;')); }); lignes(c.url).forEach(u => l.push('URL:' + (/^[a-z]+:/i.test(u) ? u : 'https://' + u)));
-        if (propre(c.b)) l.push('BDAY:' + c.b); if (propre(c.img)) l.push('PHOTO;VALUE=uri:' + propre(c.img)); if (propre(c.note)) l.push('NOTE:' + vc(c.note)); return l.concat('END:VCARD').join('\n'); }, titre: c => [propre(c.p), propre(c.n)].filter(x => x).join(' ') || c.o },
+    /* Contact : la fiche complète (voir 45-fiche.js), note comprise. Les anciens contacts de la 0.1.0 sont repris. */
+    { id: 'contact', nom: 'Contact', ico: '👤', champs: [], fiche: true,
+      faire: c => { const F = Codes.fiche, f = c.fiche ? F.complete(c.fiche) : F.depuisAncien(c); if (!F.nomComplet(f.personnes[0]) && !propre(f.societe.nom)) throw new ErreurCode('Il manque : un nom ou une société.'); return F.vcard(f, { court: c.court }); },
+      titre: c => c.fiche ? Codes.fiche.titre(c.fiche) : [propre(c.p), propre(c.n)].filter(x => x).join(' ') || c.o,
+      legende: c => { if (!c.fiche) return [propre(c.p), propre(c.n)].filter(x => x).join(' ') || propre(c.o); const F = Codes.fiche, p = F.nomComplet(c.fiche.personnes[0]), s = propre(c.fiche.societe.nom); return [p, s].filter(x => x).join('\n'); } },
     { id: 'tel', nom: 'Téléphone', ico: '📞', champs: [T('n', 'Numéro', { mode: 'tel', ex: '01 23 45 67 89' })], faire: c => 'tel:' + exige(c.n, 'le numéro').replace(/[^\d+*#]/g, ''), titre: c => c.n },
     { id: 'sms', nom: 'SMS', ico: '💬', champs: [T('n', 'Numéro', { mode: 'tel' }), T('m', 'Message', { long: 1 })], faire: c => 'SMSTO:' + exige(c.n, 'le numéro').replace(/[^\d+]/g, '') + ':' + propre(c.m), titre: c => c.n },
     { id: 'mail', nom: 'E-mail', ico: '✉️', champs: [T('a', 'Adresse', { mode: 'email' }), T('s', 'Objet'), T('m', 'Message', { long: 1 })], faire: c => { const q = [['subject', c.s], ['body', c.m]].filter(x => propre(x[1])).map(x => x[0] + '=' + encodeURIComponent(propre(x[1]))).join('&'); return 'mailto:' + exige(c.a, 'l\'adresse') + (q ? '?' + q : ''); }, titre: c => c.a },
@@ -2112,6 +2111,621 @@ var Codes = (function () {
     if (r.length > 1 && /^(contenu|code|r[ée]f(érence|erence)?|texte)$/i.test(r[0].contenu)) r.shift();   // ligne de titres
     return r.filter(x => x.contenu);
   };
+  /* Fiche contact : une personne ou une société, ses numéros et adresses étiquetés, et une note
+     qui suit toujours la même trame. Mêmes données pour les contacts du téléphone, Google Contacts,
+     la vCard et le QR code. Fonctions pures : aucun écran, aucun réseau ici. */
+  const F = Codes.fiche = {};
+  const aujourdhui = () => { const d = new Date(), z = n => ('0' + n).slice(-2); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
+  F.aujourdhui = aujourdhui;
+  F.dateFr = s => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : propre(s); };
+
+  F.nouvelle = () => ({ id: 'f' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), cree: aujourdhui(), modifie: aujourdhui(),
+    personnes: [], tels: [], mails: [], adresses: [], sites: [], societe: {}, secteur: '', ape: '', machines: [],
+    rencontre: {}, donnePar: {}, imports: [], notes: '' });
+  /* Complète une fiche venue d'ailleurs (ancienne version, fichier) avec les champs manquants. */
+  F.complete = f => { const n = F.nouvelle(); Object.keys(n).forEach(k => { if (f[k] == null) f[k] = n[k]; }); return f; };
+
+  /* ---------- noms ---------- */
+  const majuscule = m => m.toLowerCase().replace(/(^|[\s'’-])([a-zà-öø-ÿ])/g, (x, a, b) => a + b.toUpperCase());
+  F.prenom = s => majuscule(propre(s));
+  F.nom = s => propre(s).toUpperCase();
+  F.nomComplet = p => p ? [F.prenom(p.prenom), F.nom(p.nom)].filter(x => x).join(' ') : '';
+  /* « pierre dupont », « DUPONT Pierre », « Pierre Dupont » → { prenom, nom }. Le nom est le mot écrit en majuscules, sinon le dernier. */
+  F.couperNom = s => {
+    const m = propre(s).replace(/\s+/g, ' ').split(' ').filter(x => x); if (!m.length) return { prenom: '', nom: '' };
+    if (m.length === 1) return { prenom: '', nom: F.nom(m[0]) };
+    const maj = m.filter(x => x.length > 1 && x === x.toUpperCase() && /[A-ZÀ-Ý]/.test(x));
+    if (maj.length && maj.length < m.length) return { prenom: F.prenom(m.filter(x => maj.indexOf(x) < 0).join(' ')), nom: F.nom(maj.join(' ')) };
+    return { prenom: F.prenom(m.slice(0, -1).join(' ')), nom: F.nom(m[m.length - 1]) };
+  };
+
+  /* ---------- téléphones ---------- */
+  /* Rend { local: « 06 12 34 56 78 », inter: « +33 6 12 34 56 78 », brut: « +33612345678 » } ou null. */
+  F.tel = s => {
+    let n = propre(s).replace(/\(0\)/g, '').replace(/[^\d+]/g, ''); if (/^00/.test(n)) n = '+' + n.slice(2);
+    if (/^0[1-9]\d{8}$/.test(n)) n = '+33' + n.slice(1);
+    if (/^\+33[1-9]\d{8}$/.test(n)) { const l = '0' + n.slice(3); return { local: l.replace(/(\d\d)(?=\d)/g, '$1 '), inter: '+33 ' + l[1] + ' ' + l.slice(2).replace(/(\d\d)(?=\d)/g, '$1 '), brut: n }; }
+    if (/^\+\d{7,15}$/.test(n)) return { local: n, inter: n, brut: n };
+    if (/^\d{3,6}$/.test(n)) return { local: n, inter: n, brut: n };   // numéro court
+    return null;
+  };
+  F.estMobile = s => /^\+33[67]/.test((F.tel(s) || {}).brut || '');
+
+  /* ---------- numéros d'entreprise ---------- */
+  const luhn = s => { let t = 0; for (let i = 0; i < s.length; i++) { let v = +s[s.length - 1 - i]; if (i % 2) { v *= 2; if (v > 9) v -= 9; } t += v; } return t % 10 === 0; };
+  F.sirenValide = s => /^\d{9}$/.test(s) && luhn(s);
+  F.siretValide = s => /^\d{14}$/.test(s) && (luhn(s) || /^356000000/.test(s));   // La Poste fait exception
+  F.tva = siren => { if (!/^\d{9}$/.test(siren)) return ''; const c = (12 + 3 * (+siren % 97)) % 97; return 'FR' + ('0' + c).slice(-2) + siren; };
+  F.groupes = (s, t) => { s = String(s || '').replace(/\D/g, ''); return t === 'siret' ? s.replace(/^(\d{3})(\d{3})(\d{3})(\d{5})$/, '$1 $2 $3 $4') : s.replace(/^(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3'); };
+  F.EFFECTIFS = { NN: 'non renseigné', '00': '0 salarié', '01': '1 ou 2 salariés', '02': '3 à 5 salariés', '03': '6 à 9 salariés', 11: '10 à 19 salariés', 12: '20 à 49 salariés', 21: '50 à 99 salariés', 22: '100 à 199 salariés', 31: '200 à 249 salariés', 32: '250 à 499 salariés', 41: '500 à 999 salariés', 42: '1 000 à 1 999 salariés', 51: '2 000 à 4 999 salariés', 52: '5 000 à 9 999 salariés', 53: '10 000 salariés et plus' };
+  /* Catégories juridiques (Insee) : les plus courantes au niveau 3, sinon le niveau 2. */
+  F.FORMES = { 1000: 'Entrepreneur individuel', 5202: 'Société en nom collectif', 5306: 'Société en commandite simple', 5498: 'EURL', 5499: 'SARL', 5505: 'SA à participation ouvrière', 5599: 'SA à conseil d\'administration', 5699: 'SA à directoire', 5710: 'SAS', 5720: 'SASU', 5800: 'Société européenne', 6220: 'GIE', 6540: 'SCI', 6599: 'Société civile', 9220: 'Association déclarée', 9300: 'Fondation',
+    10: 'Entrepreneur individuel', 21: 'Indivision', 22: 'Société créée de fait', 23: 'Société en participation', 31: 'Personne morale étrangère immatriculée au RCS', 32: 'Personne morale étrangère', 41: 'Établissement public industriel ou commercial', 51: 'Société coopérative commerciale', 52: 'Société en nom collectif', 53: 'Société en commandite', 54: 'SARL', 55: 'SA à conseil d\'administration', 56: 'SA à directoire', 57: 'SAS', 58: 'Société européenne', 61: 'Caisse d\'épargne', 62: 'GIE', 63: 'Coopérative agricole', 64: 'Mutuelle d\'assurance', 65: 'Société civile', 69: 'Autre personne morale au RCS', 71: 'Administration de l\'État', 72: 'Collectivité territoriale', 73: 'Établissement public administratif', 74: 'Personne morale de droit public', 81: 'Organisme de protection sociale', 82: 'Mutuelle', 83: 'Comité d\'entreprise', 84: 'Organisme professionnel', 85: 'Organisme de retraite', 91: 'Syndicat de copropriété', 92: 'Association', 93: 'Fondation', 99: 'Personne morale de droit privé' };
+  F.forme = c => F.FORMES[c] || F.FORMES[String(c).slice(0, 2)] || '';
+  F.activite = ape => { const c = propre(ape).toUpperCase().replace(/^(\d\d)\.?(\d\d)([A-Z])$/, '$1.$2$3'); return (Codes.NAF || {})[c] || ''; };
+
+  /* ---------- étiquettes proposées ---------- */
+  F.ETIQ_TEL = ['Standard', 'Accueil', 'Ligne directe', 'Mobile', 'Atelier', 'Commercial', 'Comptabilité', 'SAV', 'Fax'];
+  F.ETIQ_MAIL = ['Contact', 'Commercial', 'Comptabilité', 'Devis', 'SAV'];
+  F.ETIQ_ADR = ['Siège', 'Succursale', 'Établissement', 'Atelier', 'Dépôt', 'Livraison', 'Facturation'];
+  F.ETIQ_SITE = ['Site web', 'LinkedIn', 'Google Maps', 'Facebook', 'Pappers', 'Annuaire'];
+  F.RENCONTRES = ['Salon', 'Portes ouvertes', 'Visite', 'Rendez-vous', 'Appel', 'Prospection', 'Conférence', 'Formation', 'Chantier', 'Autre'];
+  F.MACHINES = ['Tour CN', 'Tour conventionnel', 'Décolleteuse', 'Centre d\'usinage vertical', 'Centre d\'usinage horizontal', 'Centre 5 axes', 'Fraiseuse', 'Rectifieuse', 'Électroérosion à fil', 'Électroérosion par enfonçage', 'Presse plieuse', 'Cisaille', 'Découpe laser tôle', 'Découpe laser tube', 'Découpe plasma', 'Découpe jet d\'eau', 'Poinçonneuse', 'Rouleuse', 'Cintreuse', 'Robot de soudure', 'Poste à souder', 'Scie', 'Perceuse', 'Presse', 'Machine à mesurer', 'Imprimante 3D', 'Autre'];
+  F.ETATS = ['Neuf', 'Bon état', 'Usé', 'À remplacer', 'À vendre'];
+  /* Noms des personnes de la fiche, pour étiqueter un numéro ou un mail. */
+  F.etiquettesPersonnes = f => (f.personnes || []).map(F.nomComplet).filter(x => x);
+
+  /* ---------- nom affiché ---------- */
+  F.titre = f => F.nomComplet((f.personnes || [])[0]) || propre((f.societe || {}).nom) || 'Fiche sans nom';
+  F.sousTitre = f => { const p = (f.personnes || [])[0], s = propre((f.societe || {}).nom); return [p && F.nomComplet(p) ? propre(p.fonction) : '', p && F.nomComplet(p) ? s : propre((f.adresses || [])[0] && f.adresses[0].ville)].filter(x => x).join(' · '); };
+  F.adresseTexte = a => [propre(a.rue), propre(a.complement), [propre(a.cp), propre(a.ville)].filter(x => x).join(' '), /^france$/i.test(propre(a.pays)) ? '' : propre(a.pays)].filter(x => x).join(', ');
+
+  /* ---------- la note, toujours dans le même ordre ----------
+     Ce qu'on cherche en ouvrant une fiche : qui, d'où on le connaît, la société, son métier, ses machines,
+     puis ce qu'on a noté, et en dernier d'où viennent les informations. */
+  const ligne = (l, x) => { x = propre(x); if (x) l.push(x); };
+  F.machineTexte = m => {
+    const n = parseInt(m.nombre, 10) > 1 ? parseInt(m.nombre, 10) + ' × ' : '', mm = [propre(m.marque), propre(m.modele)].filter(x => x).join(' ');
+    return n + [propre(m.type) || 'Machine', mm + (propre(m.annee) ? ' (' + propre(m.annee) + ')' : ''), propre(m.cn) ? 'CN ' + propre(m.cn) : '', propre(m.capacites), propre(m.options), propre(m.etat), propre(m.projet), propre(m.remarques)].filter(x => x).join(' – ');
+  };
+  F.rencontreTexte = r => { r = r || {}; const quoi = [propre(r.type), propre(r.evenement) + (propre(r.nature) ? ' (' + propre(r.nature) + ')' : '')].filter(x => x).join(' – '); return [quoi, F.dateFr(r.date), propre(r.lieu)].filter(x => x).join(', '); };
+  F.donneParTexte = d => { d = d || {}; const qui = [propre(d.qui), propre(d.societe) ? '(' + propre(d.societe) + ')' : ''].filter(x => x).join(' '); return qui ? qui + (d.date ? ', le ' + F.dateFr(d.date) : '') + (propre(d.comment) ? ' – ' + propre(d.comment) : '') : ''; };
+  F.liens = s => { const n = String(s || '').replace(/\D/g, ''); return n.length >= 9 ? ['https://www.pappers.fr/entreprise/' + n.slice(0, 9), 'https://annuaire-entreprises.data.gouv.fr/entreprise/' + n.slice(0, 9)] : []; };
+
+  /* o.court : version pour un QR code lisible (sans les liens ni l'historique, machines résumées). */
+  F.note = (f, o) => {
+    o = o || {}; const b = [], s = f.societe || {};
+    const P = (f.personnes || []).filter(p => F.nomComplet(p) || propre(p.fonction));
+    if (P.length) { b.push('🕵️ Contacts :'); P.forEach(p => { b.push('• ' + [F.nomComplet(p), propre(p.fonction)].filter(x => x).join(' – ')); if (propre(p.interets)) b.push('  Centres d\'intérêt : ' + propre(p.interets)); if (propre(p.notes)) b.push('  ' + propre(p.notes)); }); }
+    const r = F.rencontreTexte(f.rencontre), d = F.donneParTexte(f.donnePar);
+    if (r) b.push('Rencontre : ' + r); if (d) b.push('Donné par : ' + d);
+    const so = [];
+    ligne(so, s.nom ? 'Raison sociale : ' + propre(s.nom) + (propre(s.enseigne) && propre(s.enseigne) !== propre(s.nom) ? ' (' + propre(s.enseigne) + ')' : '') : '');
+    ligne(so, [s.siren ? 'SIREN : ' + F.groupes(s.siren) : '', s.siret ? 'SIRET : ' + F.groupes(s.siret, 'siret') + (s.siretLib ? ' (' + s.siretLib + ')' : '') : ''].filter(x => x).join(' · '));
+    ligne(so, s.tva ? 'N° TVA : ' + s.tva : '');
+    ligne(so, [propre(s.forme) ? 'Forme : ' + propre(s.forme) : '', s.creation ? 'Créée le ' + F.dateFr(s.creation) : '', propre(s.effectif) ? 'Effectif : ' + propre(s.effectif) : ''].filter(x => x).join(' · '));
+    ligne(so, propre(s.capital) ? 'Capital : ' + propre(s.capital) : '');
+    ligne(so, propre(s.dirigeants) ? 'Dirigeants : ' + propre(s.dirigeants) : '');
+    ligne(so, propre(s.etablissements) ? 'Établissements : ' + propre(s.etablissements) : '');
+    (f.adresses || []).forEach(a => { const t = F.adresseTexte(a); if (t && !o.court) ligne(so, (propre(a.lib) || 'Adresse') + ' : ' + t); });
+    ligne(so, propre(s.infos));
+    if (!o.court) F.liens(s.siren || s.siret).forEach(l => so.push(l));
+    if (so.length) { if (b.length) b.push(''); b.push('🗂️ Infos société :'); so.forEach(x => b.push(x)); }
+    const sec = [propre(f.secteur), propre(f.ape) ? 'code APE ' + propre(f.ape).toUpperCase() : ''].filter(x => x);
+    if (sec.length) { if (b.length) b.push(''); b.push('🛒 Secteur d\'activité : ' + (sec.length > 1 ? sec[0] + ' (' + sec[1] + ')' : sec[0])); }
+    const M = (f.machines || []).filter(m => propre(m.type) || propre(m.marque) || propre(m.modele));
+    if (M.length) { if (b.length) b.push(''); b.push('⚙️ Parc Machines :'); M.forEach(m => b.push('• ' + (o.court ? [parseInt(m.nombre, 10) > 1 ? parseInt(m.nombre, 10) + ' ×' : '', propre(m.type), propre(m.marque), propre(m.modele)].filter(x => x).join(' ') : F.machineTexte(m)))); }
+    if (propre(f.notes)) { if (b.length) b.push(''); b.push('Notes : ' + propre(f.notes)); }
+    if (!o.court) {
+      const im = (f.imports || []).map(i => i.source + (i.date ? ' (' + F.dateFr(i.date) + ')' : '')).filter((x, i, l) => l.indexOf(x) === i);
+      if (b.length) b.push(''); b.push('Fiche créée le ' + F.dateFr(f.cree) + (f.modifie && f.modifie !== f.cree ? ', modifiée le ' + F.dateFr(f.modifie) : '')); if (im.length) b.push('Importé : ' + im.join(', '));
+    }
+    return b.join('\n');
+  };
+
+  /* ---------- vCard 3.0 ----------
+     Les étiquettes libres (« Standard », « Pierre DUPONT », « Siège ») passent par X-ABLabel, que lisent Google Contacts et l'iPhone. */
+  const vcf = s => propre(s).replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([,;])/g, '\\$1');
+  F.vcard = (f, o) => {
+    o = o || {}; const p = (f.personnes || [])[0] || {}, s = f.societe || {}, l = ['BEGIN:VCARD', 'VERSION:3.0'], nom = F.nomComplet(p); let k = 0;
+    const item = (ligne, lab, std) => { if (lab && std.indexOf(lab) < 0) { k++; l.push('item' + k + '.' + ligne); l.push('item' + k + '.X-ABLabel:' + vcf(lab)); } else l.push(ligne); };
+    l.push('N:' + vcf(F.nom(p.nom)) + ';' + vcf(F.prenom(p.prenom)) + ';;;'); l.push('FN:' + vcf(nom || s.nom || 'Contact'));
+    if (propre(s.nom)) l.push('ORG:' + vcf(s.nom)); if (propre(p.fonction) && nom) l.push('TITLE:' + vcf(p.fonction));
+    (f.tels || []).forEach(t => { const n = F.tel(t.v); if (!n) return; const lab = propre(t.qui), ty = /^fax/i.test(lab) ? 'WORK,FAX' : /mobile|portable/i.test(lab) || (F.estMobile(t.v) && !lab) ? 'CELL' : 'WORK,VOICE'; item('TEL;TYPE=' + ty + ':' + n.inter, lab, ['Mobile', 'Fax']); });
+    (f.mails || []).forEach(m => { if (propre(m.v)) item('EMAIL;TYPE=INTERNET,WORK:' + propre(m.v), propre(m.qui), []); });
+    (f.adresses || []).forEach(a => { if (F.adresseTexte(a)) item('ADR;TYPE=WORK:;' + vcf(a.complement) + ';' + vcf(a.rue) + ';' + vcf(a.ville) + ';;' + vcf(a.cp) + ';' + vcf(propre(a.pays) || 'France'), propre(a.lib), []); });
+    (f.sites || []).forEach(u => { const v = propre(u.v); if (v && !(o.court && /maps|pappers|annuaire/i.test(u.lib || ''))) item('URL:' + (/^[a-z][a-z0-9+.-]*:/i.test(v) ? v : 'https://' + v), propre(u.lib), []); });
+    if (o.note !== false) { const n = F.note(f, o); if (n) l.push('NOTE:' + vcf(n)); }
+    return l.concat('END:VCARD').join('\r\n') + '\r\n';
+  };
+
+  /* ---------- Google Contacts (.csv) : le fichier de « Importer » dans contacts.google.com ---------- */
+  F.csvGoogle = (fiches, libelle) => {
+    const max = k => Math.max(1, Math.max.apply(0, fiches.map(f => (f[k] || []).length))), nT = max('tels'), nM = max('mails'), nA = max('adresses'), nS = max('sites'), CH = 4;
+    const t = ['First Name', 'Middle Name', 'Last Name', 'Name Prefix', 'Name Suffix', 'Nickname', 'File As', 'Organization Name', 'Organization Title', 'Organization Department', 'Birthday', 'Notes', 'Labels'];
+    for (let i = 1; i <= nM; i++) t.push('E-mail ' + i + ' - Label', 'E-mail ' + i + ' - Value');
+    for (let i = 1; i <= nT; i++) t.push('Phone ' + i + ' - Label', 'Phone ' + i + ' - Value');
+    for (let i = 1; i <= nA; i++) t.push('Address ' + i + ' - Label', 'Address ' + i + ' - Formatted', 'Address ' + i + ' - Street', 'Address ' + i + ' - City', 'Address ' + i + ' - PO Box', 'Address ' + i + ' - Region', 'Address ' + i + ' - Postal Code', 'Address ' + i + ' - Country', 'Address ' + i + ' - Extended Address');
+    for (let i = 1; i <= nS; i++) t.push('Website ' + i + ' - Label', 'Website ' + i + ' - Value');
+    for (let i = 1; i <= CH; i++) t.push('Custom Field ' + i + ' - Label', 'Custom Field ' + i + ' - Value');
+    const lignes = fiches.map(f => {
+      const p = (f.personnes || [])[0] || {}, s = f.societe || {}, r = [F.prenom(p.prenom), '', F.nom(p.nom), '', '', '', '', propre(s.nom), F.nomComplet(p) ? propre(p.fonction) : '', '', '', F.note(f), ['* myContacts'].concat(libelle ? [libelle] : []).join(' ::: ')];
+      for (let i = 0; i < nM; i++) { const m = (f.mails || [])[i] || {}; r.push(propre(m.v) ? propre(m.qui) || 'Travail' : '', propre(m.v)); }
+      for (let i = 0; i < nT; i++) { const x = (f.tels || [])[i] || {}, n = F.tel(x.v); r.push(n ? propre(x.qui) || (F.estMobile(x.v) ? 'Mobile' : 'Travail') : '', n ? n.inter : ''); }
+      for (let i = 0; i < nA; i++) { const a = (f.adresses || [])[i] || {}, v = F.adresseTexte(a); r.push(v ? propre(a.lib) || 'Travail' : '', v, propre(a.rue), propre(a.ville), '', '', propre(a.cp), v ? propre(a.pays) || 'France' : '', propre(a.complement)); }
+      for (let i = 0; i < nS; i++) { const u = (f.sites || [])[i] || {}; r.push(propre(u.v) ? propre(u.lib) || 'Site web' : '', propre(u.v)); }
+      const c = [['SIRET', s.siret ? F.groupes(s.siret, 'siret') : ''], ['N° TVA', s.tva], ['Code APE', propre(f.ape).toUpperCase()], ['Rencontre', F.rencontreTexte(f.rencontre)]].filter(x => propre(x[1]));
+      for (let i = 0; i < CH; i++) r.push(c[i] ? c[i][0] : '', c[i] ? propre(c[i][1]) : '');
+      return r;
+    });
+    const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    return '\ufeff' + [t].concat(lignes).map(r => r.map(q).join(',')).join('\r\n') + '\r\n';
+  };
+
+  /* ---------- relire une vCard (code lu, fichier) ---------- */
+  F.depuisVcard = txt => {
+    const f = F.nouvelle(), l = String(txt).replace(/\r?\n[ \t]/g, '').split(/\r?\n/), lab = {}, d = v => v.replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1');
+    l.forEach(x => { const m = /^(item\d+)\.X-ABLABEL:(.*)$/i.exec(x); if (m) lab[m[1].toLowerCase()] = d(m[2]); });
+    const p = {}; f.personnes.push(p);
+    l.forEach(x => {
+      const m = /^(?:(item\d+)\.)?([A-Z-]+)((?:;[^:]*)?):(.*)$/i.exec(x); if (!m) return; const k = m[2].toUpperCase(), par = m[3].toUpperCase(), v = m[4], et = m[1] ? lab[m[1].toLowerCase()] || '' : '';
+      if (k === 'N') { const n = v.split(';'); p.nom = F.nom(d(n[0] || '')); p.prenom = F.prenom(d(n[1] || '')); }
+      else if (k === 'FN' && !p.nom) { const n = F.couperNom(d(v)); p.prenom = n.prenom; p.nom = n.nom; }
+      else if (k === 'ORG') f.societe.nom = d(v.split(';')[0]); else if (k === 'TITLE') p.fonction = d(v);
+      else if (k === 'TEL') { const n = F.tel(v); if (n) f.tels.push({ v: n.local, qui: et || (/FAX/.test(par) ? 'Fax' : /CELL/.test(par) ? 'Mobile' : '') }); }
+      else if (k === 'EMAIL') f.mails.push({ v: d(v), qui: et }); else if (k === 'URL') f.sites.push({ v: d(v), lib: et || (/linkedin/i.test(v) ? 'LinkedIn' : 'Site web') });
+      else if (k === 'ADR') { const a = v.split(';').map(d); f.adresses.push({ lib: et, complement: a[1] || '', rue: a[2] || '', ville: a[3] || '', cp: a[5] || '', pays: a[6] || '' }); }
+      else if (k === 'NOTE') f.notes = d(v);
+    });
+    if (!F.nomComplet(p) && !propre(p.fonction)) f.personnes = [];
+    return f;
+  };
+  /* Ancien contenu « contact » des codes 0.1.0 → fiche. */
+  F.depuisAncien = c => { const f = F.nouvelle(); if (propre(c.p) || propre(c.n)) f.personnes.push({ prenom: F.prenom(c.p), nom: F.nom(c.n), fonction: propre(c.f) }); f.societe.nom = propre(c.o);
+    lignes(c.tel).forEach(v => f.tels.push({ v, qui: '' })); lignes(c.mail).forEach(v => f.mails.push({ v, qui: '' })); lignes(c.url).forEach(v => f.sites.push({ v, lib: '' }));
+    lignes(c.adr).forEach(a => { const m = /^(.*?)[, ]+(\d{5})\s+(.+)$/.exec(a); f.adresses.push(m ? { rue: m[1], cp: m[2], ville: m[3] } : { rue: a }); }); f.notes = propre(c.note); return f; };
+
+  /* Fusionne des trouvailles dans une fiche sans rien écraser ni doubler. */
+  F.fusionner = (f, t) => {
+    const deja = (l, v, cle) => l.some(x => cle(x) === cle({ v }));
+    const telCle = x => (F.tel(x.v) || {}).brut || propre(x.v), mailCle = x => propre(x.v).toLowerCase(), siteCle = x => propre(x.v).toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '');
+    (t.tels || []).forEach(x => { if (F.tel(x.v) && !deja(f.tels, x.v, telCle)) f.tels.push({ v: F.tel(x.v).local, qui: x.qui || '' }); });
+    (t.mails || []).forEach(x => { if (propre(x.v) && !deja(f.mails, x.v, mailCle)) f.mails.push({ v: propre(x.v), qui: x.qui || '' }); });
+    (t.sites || []).forEach(x => { if (propre(x.v) && !deja(f.sites, x.v, siteCle)) f.sites.push({ v: propre(x.v), lib: x.lib || '' }); });
+    (t.adresses || []).forEach(a => { const k = F.adresseTexte(a).toLowerCase(); if (k && !f.adresses.some(b => F.adresseTexte(b).toLowerCase() === k)) f.adresses.push(Object.assign({ lib: '', rue: '', complement: '', cp: '', ville: '', pays: '' }, a)); });
+    (t.personnes || []).forEach(p => { const n = F.nomComplet(p).toLowerCase(); if (!n) return; const q = f.personnes.filter(x => F.nomComplet(x).toLowerCase() === n)[0]; if (q) { ['fonction', 'interets', 'linkedin'].forEach(k => { if (!propre(q[k]) && propre(p[k])) q[k] = p[k]; }); } else f.personnes.push(Object.assign({ prenom: '', nom: '', fonction: '', interets: '' }, p)); });
+    if (t.societe) Object.keys(t.societe).forEach(k => { if (propre(t.societe[k]) && !propre(f.societe[k])) f.societe[k] = t.societe[k]; else if (t.ecraser && propre(t.societe[k])) f.societe[k] = t.societe[k]; });
+    if (propre(t.secteur) && !propre(f.secteur)) f.secteur = t.secteur; if (propre(t.ape) && !propre(f.ape)) f.ape = t.ape;
+    if (t.source) f.imports.push({ source: t.source, date: aujourdhui() });
+    f.modifie = aujourdhui(); return f;
+  };
+  /* Libellés NAF rév. 2 (Insee, Licence Ouverte 2.0), fabriqués par outils/tables.py. */
+  Codes.NAF = {"01.11Z":"Culture de céréales (à l'exception du riz), de légumineuses et de graines oléagineuses","01.12Z":"Culture du riz","01.13Z":"Culture de légumes, de melons, de racines et de tubercules","01.14Z":"Culture de la canne à sucre","01.15Z":"Culture du tabac","01.16Z":"Culture de plantes à fibres","01.19Z":"Autres cultures non permanentes","01.21Z":"Culture de la vigne","01.22Z":"Culture de fruits tropicaux et subtropicaux","01.23Z":"Culture d'agrumes","01.24Z":"Culture de fruits à pépins et à noyau","01.25Z":"Culture d'autres fruits d'arbres ou d'arbustes et de fruits à coque","01.26Z":"Culture de fruits oléagineux","01.27Z":"Culture de plantes à boissons","01.28Z":"Culture de plantes à épices, aromatiques, médicinales et pharmaceutiques","01.29Z":"Autres cultures permanentes","01.30Z":"Reproduction de plantes","01.41Z":"Élevage de vaches laitières","01.42Z":"Élevage d'autres bovins et de buffles","01.43Z":"Élevage de chevaux et d'autres équidés","01.44Z":"Élevage de chameaux et d'autres camélidés","01.45Z":"Élevage d'ovins et de caprins","01.46Z":"Élevage de porcins","01.47Z":"Élevage de volailles","01.49Z":"Élevage d'autres animaux","01.50Z":"Culture et élevage associés","01.61Z":"Activités de soutien aux cultures","01.62Z":"Activités de soutien à la production animale","01.63Z":"Traitement primaire des récoltes","01.64Z":"Traitement des semences","01.70Z":"Chasse, piégeage et services annexes","02.10Z":"Sylviculture et autres activités forestières","02.20Z":"Exploitation forestière","02.30Z":"Récolte de produits forestiers non ligneux poussant à l'état sauvage","02.40Z":"Services de soutien à l'exploitation forestière","03.11Z":"Pêche en mer","03.12Z":"Pêche en eau douce","03.21Z":"Aquaculture en mer","03.22Z":"Aquaculture en eau douce","05.10Z":"Extraction de houille","05.20Z":"Extraction de lignite","06.10Z":"Extraction de pétrole brut","06.20Z":"Extraction de gaz naturel","07.10Z":"Extraction de minerais de fer","07.21Z":"Extraction de minerais d'uranium et de thorium","07.29Z":"Extraction d'autres minerais de métaux non ferreux","08.11Z":"Extraction de pierres ornementales et de construction, de calcaire industriel, de gypse, de craie et d'ardoise","08.12Z":"Exploitation de gravières et sablières, extraction d'argiles et de kaolin","08.91Z":"Extraction des minéraux chimiques et d'engrais minéraux","08.92Z":"Extraction de tourbe","08.93Z":"Production de sel","08.99Z":"Autres activités extractives n.c.a.","09.10Z":"Activités de soutien à l'extraction d'hydrocarbures","09.90Z":"Activités de soutien aux autres industries extractives","10.11Z":"Transformation et conservation de la viande de boucherie","10.12Z":"Transformation et conservation de la viande de volaille","10.13A":"Préparation industrielle de produits à base de viande","10.13B":"Charcuterie","10.20Z":"Transformation et conservation de poisson, de crustacés et de mollusques","10.31Z":"Transformation et conservation de pommes de terre","10.32Z":"Préparation de jus de fruits et légumes","10.39A":"Autre transformation et conservation de légumes","10.39B":"Transformation et conservation de fruits","10.41A":"Fabrication d'huiles et graisses brutes","10.41B":"Fabrication d'huiles et graisses raffinées","10.42Z":"Fabrication de margarine et graisses comestibles similaires","10.51A":"Fabrication de lait liquide et de produits frais","10.51B":"Fabrication de beurre","10.51C":"Fabrication de fromage","10.51D":"Fabrication d'autres produits laitiers","10.52Z":"Fabrication de glaces et sorbets","10.61A":"Meunerie","10.61B":"Autres activités du travail des grains","10.62Z":"Fabrication de produits amylacés","10.71A":"Fabrication industrielle de pain et de pâtisserie fraîche","10.71B":"Cuisson de produits de boulangerie","10.71C":"Boulangerie et boulangerie-pâtisserie","10.71D":"Pâtisserie","10.72Z":"Fabrication de biscuits, biscottes et pâtisseries de conservation","10.73Z":"Fabrication de pâtes alimentaires","10.81Z":"Fabrication de sucre","10.82Z":"Fabrication de cacao, chocolat et de produits de confiserie","10.83Z":"Transformation du thé et du café","10.84Z":"Fabrication de condiments et assaisonnements","10.85Z":"Fabrication de plats préparés","10.86Z":"Fabrication d'aliments homogénéisés et diététiques","10.89Z":"Fabrication d'autres produits alimentaires n.c.a.","10.91Z":"Fabrication d'aliments pour animaux de ferme","10.92Z":"Fabrication d'aliments pour animaux de compagnie","11.01Z":"Production de boissons alcooliques distillées","11.02A":"Fabrication de vins effervescents","11.02B":"Vinification","11.03Z":"Fabrication de cidre et de vins de fruits","11.04Z":"Production d'autres boissons fermentées non distillées","11.05Z":"Fabrication de bière","11.06Z":"Fabrication de malt","11.07A":"Industrie des eaux de table","11.07B":"Production de boissons rafraîchissantes","12.00Z":"Fabrication de produits à base de tabac","13.10Z":"Préparation de fibres textiles et filature","13.20Z":"Tissage","13.30Z":"Ennoblissement textile","13.91Z":"Fabrication d'étoffes à mailles","13.92Z":"Fabrication d'articles textiles, sauf habillement","13.93Z":"Fabrication de tapis et moquettes","13.94Z":"Fabrication de ficelles, cordes et filets","13.95Z":"Fabrication de non-tissés, sauf habillement","13.96Z":"Fabrication d'autres textiles techniques et industriels","13.99Z":"Fabrication d'autres textiles n.c.a.","14.11Z":"Fabrication de vêtements en cuir","14.12Z":"Fabrication de vêtements de travail","14.13Z":"Fabrication de vêtements de dessus","14.14Z":"Fabrication de vêtements de dessous","14.19Z":"Fabrication d'autres vêtements et accessoires","14.20Z":"Fabrication d'articles en fourrure","14.31Z":"Fabrication d'articles chaussants à mailles","14.39Z":"Fabrication d'autres articles à mailles","15.11Z":"Apprêt et tannage des cuirs ; préparation et teinture des fourrures","15.12Z":"Fabrication d'articles de voyage, de maroquinerie et de sellerie","15.20Z":"Fabrication de chaussures","16.10A":"Sciage et rabotage du bois, hors imprégnation","16.10B":"Imprégnation du bois","16.21Z":"Fabrication de placage et de panneaux de bois","16.22Z":"Fabrication de parquets assemblés","16.23Z":"Fabrication de charpentes et d'autres menuiseries","16.24Z":"Fabrication d'emballages en bois","16.29Z":"Fabrication d'objets divers en bois ; fabrication d'objets en liège, vannerie et sparterie","17.11Z":"Fabrication de pâte à papier","17.12Z":"Fabrication de papier et de carton","17.21A":"Fabrication de carton ondulé","17.21B":"Fabrication de cartonnages","17.21C":"Fabrication d'emballages en papier","17.22Z":"Fabrication d'articles en papier à usage sanitaire ou domestique","17.23Z":"Fabrication d'articles de papeterie","17.24Z":"Fabrication de papiers peints","17.29Z":"Fabrication d'autres articles en papier ou en carton","18.11Z":"Imprimerie de journaux","18.12Z":"Autre imprimerie (labeur)","18.13Z":"Activités de pré-presse","18.14Z":"Reliure et activités connexes","18.20Z":"Reproduction d'enregistrements","19.10Z":"Cokéfaction","19.20Z":"Raffinage du pétrole","20.11Z":"Fabrication de gaz industriels","20.12Z":"Fabrication de colorants et de pigments","20.13A":"Enrichissement et retraitement de matières nucléaires","20.13B":"Fabrication d'autres produits chimiques inorganiques de base n.c.a.","20.14Z":"Fabrication d'autres produits chimiques organiques de base","20.15Z":"Fabrication de produits azotés et d'engrais","20.16Z":"Fabrication de matières plastiques de base","20.17Z":"Fabrication de caoutchouc synthétique","20.20Z":"Fabrication de pesticides et d'autres produits agrochimiques","20.30Z":"Fabrication de peintures, vernis, encres et mastics","20.41Z":"Fabrication de savons, détergents et produits d'entretien","20.42Z":"Fabrication de parfums et de produits pour la toilette","20.51Z":"Fabrication de produits explosifs","20.52Z":"Fabrication de colles","20.53Z":"Fabrication d'huiles essentielles","20.59Z":"Fabrication d'autres produits chimiques n.c.a.","20.60Z":"Fabrication de fibres artificielles ou synthétiques","21.10Z":"Fabrication de produits pharmaceutiques de base","21.20Z":"Fabrication de préparations pharmaceutiques","22.11Z":"Fabrication et rechapage de pneumatiques","22.19Z":"Fabrication d'autres articles en caoutchouc","22.21Z":"Fabrication de plaques, feuilles, tubes et profilés en matières plastiques","22.22Z":"Fabrication d'emballages en matières plastiques","22.23Z":"Fabrication d'éléments en matières plastiques pour la construction","22.29A":"Fabrication de pièces techniques à base de matières plastiques","22.29B":"Fabrication de produits de consommation courante en matières plastiques","23.11Z":"Fabrication de verre plat","23.12Z":"Façonnage et transformation du verre plat","23.13Z":"Fabrication de verre creux","23.14Z":"Fabrication de fibres de verre","23.19Z":"Fabrication et façonnage d'autres articles en verre, y compris verre technique","23.20Z":"Fabrication de produits réfractaires","23.31Z":"Fabrication de carreaux en céramique","23.32Z":"Fabrication de briques, tuiles et produits de construction, en terre cuite","23.41Z":"Fabrication d'articles céramiques à usage domestique ou ornemental","23.42Z":"Fabrication d'appareils sanitaires en céramique","23.43Z":"Fabrication d'isolateurs et pièces isolantes en céramique","23.44Z":"Fabrication d'autres produits céramiques à usage technique","23.49Z":"Fabrication d'autres produits céramiques","23.51Z":"Fabrication de ciment","23.52Z":"Fabrication de chaux et plâtre","23.61Z":"Fabrication d'éléments en béton pour la construction","23.62Z":"Fabrication d'éléments en plâtre pour la construction","23.63Z":"Fabrication de béton prêt à l'emploi","23.64Z":"Fabrication de mortiers et bétons secs","23.65Z":"Fabrication d'ouvrages en fibre-ciment","23.69Z":"Fabrication d'autres ouvrages en béton, en ciment ou en plâtre","23.70Z":"Taille, façonnage et finissage de pierres","23.91Z":"Fabrication de produits abrasifs","23.99Z":"Fabrication d'autres produits minéraux non métalliques n.c.a.","24.10Z":"Sidérurgie","24.20Z":"Fabrication de tubes, tuyaux, profilés creux et accessoires correspondants en acier","24.31Z":"Étirage à froid de barres","24.32Z":"Laminage à froid de feuillards","24.33Z":"Profilage à froid par formage ou pliage","24.34Z":"Tréfilage à froid","24.41Z":"Production de métaux précieux","24.42Z":"Métallurgie de l'aluminium","24.43Z":"Métallurgie du plomb, du zinc ou de l'étain","24.44Z":"Métallurgie du cuivre","24.45Z":"Métallurgie des autres métaux non ferreux","24.46Z":"Élaboration et transformation de matières nucléaires","24.51Z":"Fonderie de fonte","24.52Z":"Fonderie d'acier","24.53Z":"Fonderie de métaux légers","24.54Z":"Fonderie d'autres métaux non ferreux","25.11Z":"Fabrication de structures métalliques et de parties de structures","25.12Z":"Fabrication de portes et fenêtres en métal","25.21Z":"Fabrication de radiateurs et de chaudières pour le chauffage central","25.29Z":"Fabrication d'autres réservoirs, citernes et conteneurs métalliques","25.30Z":"Fabrication de générateurs de vapeur, à l'exception des chaudières pour le chauffage central","25.40Z":"Fabrication d'armes et de munitions","25.50A":"Forge, estampage, matriçage ; métallurgie des poudres","25.50B":"Découpage, emboutissage","25.61Z":"Traitement et revêtement des métaux","25.62A":"Décolletage","25.62B":"Mécanique industrielle","25.71Z":"Fabrication de coutellerie","25.72Z":"Fabrication de serrures et de ferrures","25.73A":"Fabrication de moules et modèles","25.73B":"Fabrication d'autres outillages","25.91Z":"Fabrication de fûts et emballages métalliques similaires","25.92Z":"Fabrication d'emballages métalliques légers","25.93Z":"Fabrication d'articles en fils métalliques, de chaînes et de ressorts","25.94Z":"Fabrication de vis et de boulons","25.99A":"Fabrication d'articles métalliques ménagers","25.99B":"Fabrication d'autres articles métalliques","26.11Z":"Fabrication de composants électroniques","26.12Z":"Fabrication de cartes électroniques assemblées","26.20Z":"Fabrication d'ordinateurs et d'équipements périphériques","26.30Z":"Fabrication d'équipements de communication","26.40Z":"Fabrication de produits électroniques grand public","26.51A":"Fabrication d'équipements d'aide à la navigation","26.51B":"Fabrication d'instrumentation scientifique et technique","26.52Z":"Horlogerie","26.60Z":"Fabrication d'équipements d'irradiation médicale, d'équipements électromédicaux et électrothérapeutiques","26.70Z":"Fabrication de matériels optique et photographique","26.80Z":"Fabrication de supports magnétiques et optiques","27.11Z":"Fabrication de moteurs, génératrices et transformateurs électriques","27.12Z":"Fabrication de matériel de distribution et de commande électrique","27.20Z":"Fabrication de piles et d'accumulateurs électriques","27.31Z":"Fabrication de câbles de fibres optiques","27.32Z":"Fabrication d'autres fils et câbles électroniques ou électriques","27.33Z":"Fabrication de matériel d'installation électrique","27.40Z":"Fabrication d'appareils d'éclairage électrique","27.51Z":"Fabrication d'appareils électroménagers","27.52Z":"Fabrication d'appareils ménagers non électriques","27.90Z":"Fabrication d'autres matériels électriques","28.11Z":"Fabrication de moteurs et turbines, à l'exception des moteurs d'avions et de véhicules","28.12Z":"Fabrication d'équipements hydrauliques et pneumatiques","28.13Z":"Fabrication d'autres pompes et compresseurs","28.14Z":"Fabrication d'autres articles de robinetterie","28.15Z":"Fabrication d'engrenages et d'organes mécaniques de transmission","28.21Z":"Fabrication de fours et brûleurs","28.22Z":"Fabrication de matériel de levage et de manutention","28.23Z":"Fabrication de machines et d'équipements de bureau (à l'exception des ordinateurs et équipements périphériques)","28.24Z":"Fabrication d'outillage portatif à moteur incorporé","28.25Z":"Fabrication d'équipements aérauliques et frigorifiques industriels","28.29A":"Fabrication d'équipements d'emballage, de conditionnement et de pesage","28.29B":"Fabrication d'autres machines d'usage général","28.30Z":"Fabrication de machines agricoles et forestières","28.41Z":"Fabrication de machines-outils pour le travail des métaux","28.49Z":"Fabrication d'autres machines-outils","28.91Z":"Fabrication de machines pour la métallurgie","28.92Z":"Fabrication de machines pour l'extraction ou la construction","28.93Z":"Fabrication de machines pour l'industrie agro-alimentaire","28.94Z":"Fabrication de machines pour les industries textiles","28.95Z":"Fabrication de machines pour les industries du papier et du carton","28.96Z":"Fabrication de machines pour le travail du caoutchouc ou des plastiques","28.99A":"Fabrication de machines d'imprimerie","28.99B":"Fabrication d'autres machines spécialisées","29.10Z":"Construction de véhicules automobiles","29.20Z":"Fabrication de carrosseries et remorques","29.31Z":"Fabrication d'équipements électriques et électroniques automobiles","29.32Z":"Fabrication d'autres équipements automobiles","30.11Z":"Construction de navires et de structures flottantes","30.12Z":"Construction de bateaux de plaisance","30.20Z":"Construction de locomotives et d'autre matériel ferroviaire roulant","30.30Z":"Construction aéronautique et spatiale","30.40Z":"Construction de véhicules militaires de combat","30.91Z":"Fabrication de motocycles","30.92Z":"Fabrication de bicyclettes et de véhicules pour invalides","30.99Z":"Fabrication d'autres équipements de transport n.c.a.","31.01Z":"Fabrication de meubles de bureau et de magasin","31.02Z":"Fabrication de meubles de cuisine","31.03Z":"Fabrication de matelas","31.09A":"Fabrication de sièges d'ameublement d'intérieur","31.09B":"Fabrication d'autres meubles et industries connexes de l'ameublement","32.11Z":"Frappe de monnaie","32.12Z":"Fabrication d'articles de joaillerie et bijouterie","32.13Z":"Fabrication d'articles de bijouterie fantaisie et articles similaires","32.20Z":"Fabrication d'instruments de musique","32.30Z":"Fabrication d'articles de sport","32.40Z":"Fabrication de jeux et jouets","32.50A":"Fabrication de matériel médico-chirurgical et dentaire","32.50B":"Fabrication de lunettes","32.91Z":"Fabrication d'articles de brosserie","32.99Z":"Autres activités manufacturières n.c.a.","33.11Z":"Réparation d'ouvrages en métaux","33.12Z":"Réparation de machines et équipements mécaniques","33.13Z":"Réparation de matériels électroniques et optiques","33.14Z":"Réparation d'équipements électriques","33.15Z":"Réparation et maintenance navale","33.16Z":"Réparation et maintenance d'aéronefs et d'engins spatiaux","33.17Z":"Réparation et maintenance d'autres équipements de transport","33.19Z":"Réparation d'autres équipements","33.20A":"Installation de structures métalliques, chaudronnées et de tuyauterie","33.20B":"Installation de machines et équipements mécaniques","33.20C":"Conception d'ensemble et assemblage sur site industriel d'équipements de contrôle des processus industriels","33.20D":"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels","35.11Z":"Production d'électricité","35.12Z":"Transport d'électricité","35.13Z":"Distribution d'électricité","35.14Z":"Commerce d'électricité","35.21Z":"Production de combustibles gazeux","35.22Z":"Distribution de combustibles gazeux par conduites","35.23Z":"Commerce de combustibles gazeux par conduites","35.30Z":"Production et distribution de vapeur et d'air conditionné","36.00Z":"Captage, traitement et distribution d'eau","37.00Z":"Collecte et traitement des eaux usées","38.11Z":"Collecte des déchets non dangereux","38.12Z":"Collecte des déchets dangereux","38.21Z":"Traitement et élimination des déchets non dangereux","38.22Z":"Traitement et élimination des déchets dangereux","38.31Z":"Démantèlement d'épaves","38.32Z":"Récupération de déchets triés","39.00Z":"Dépollution et autres services de gestion des déchets","41.10A":"Promotion immobilière de logements","41.10B":"Promotion immobilière de bureaux","41.10C":"Promotion immobilière d'autres bâtiments","41.10D":"Supports juridiques de programmes","41.20A":"Construction de maisons individuelles","41.20B":"Construction d'autres bâtiments","42.11Z":"Construction de routes et autoroutes","42.12Z":"Construction de voies ferrées de surface et souterraines","42.13A":"Construction d'ouvrages d'art","42.13B":"Construction et entretien de tunnels","42.21Z":"Construction de réseaux pour fluides","42.22Z":"Construction de réseaux électriques et de télécommunications","42.91Z":"Construction d'ouvrages maritimes et fluviaux","42.99Z":"Construction d'autres ouvrages de génie civil n.c.a.","43.11Z":"Travaux de démolition","43.12A":"Travaux de terrassement courants et travaux préparatoires","43.12B":"Travaux de terrassement spécialisés ou de grande masse","43.13Z":"Forages et sondages","43.21A":"Travaux d'installation électrique dans tous locaux","43.21B":"Travaux d'installation électrique sur la voie publique","43.22A":"Travaux d'installation d'eau et de gaz en tous locaux","43.22B":"Travaux d'installation d'équipements thermiques et de climatisation","43.29A":"Travaux d'isolation","43.29B":"Autres travaux d'installation n.c.a.","43.31Z":"Travaux de plâtrerie","43.32A":"Travaux de menuiserie bois et PVC","43.32B":"Travaux de menuiserie métallique et serrurerie","43.32C":"Agencement de lieux de vente","43.33Z":"Travaux de revêtement des sols et des murs","43.34Z":"Travaux de peinture et vitrerie","43.39Z":"Autres travaux de finition","43.91A":"Travaux de charpente","43.91B":"Travaux de couverture par éléments","43.99A":"Travaux d'étanchéification","43.99B":"Travaux de montage de structures métalliques","43.99C":"Travaux de maçonnerie générale et gros œuvre de bâtiment","43.99D":"Autres travaux spécialisés de construction","43.99E":"Location avec opérateur de matériel de construction","45.11Z":"Commerce de voitures et de véhicules automobiles légers","45.19Z":"Commerce d'autres véhicules automobiles","45.20A":"Entretien et réparation de véhicules automobiles légers","45.20B":"Entretien et réparation d'autres véhicules automobiles","45.31Z":"Commerce de gros d'équipements automobiles","45.32Z":"Commerce de détail d'équipements automobiles","45.40Z":"Commerce et réparation de motocycles","46.11Z":"Intermédiaires du commerce en matières premières agricoles, animaux vivants, matières premières textiles et produits semi-finis","46.12A":"Centrales d'achat de carburant","46.12B":"Autres intermédiaires du commerce en combustibles, métaux, minéraux et produits chimiques","46.13Z":"Intermédiaires du commerce en bois et matériaux de construction","46.14Z":"Intermédiaires du commerce en machines, équipements industriels, navires et avions","46.15Z":"Intermédiaires du commerce en meubles, articles de ménage et quincaillerie","46.16Z":"Intermédiaires du commerce en textiles, habillement, fourrures, chaussures et articles en cuir","46.17A":"Centrales d'achat alimentaires","46.17B":"Autres intermédiaires du commerce en denrées, boissons et tabac","46.18Z":"Intermédiaires spécialisés dans le commerce d'autres produits spécifiques","46.19A":"Centrales d'achat non alimentaires","46.19B":"Autres intermédiaires du commerce en produits divers","46.21Z":"Commerce de gros (commerce interentreprises) de céréales, de tabac non manufacturé, de semences et d'aliments pour le bétail","46.22Z":"Commerce de gros (commerce interentreprises) de fleurs et plantes","46.23Z":"Commerce de gros (commerce interentreprises) d'animaux vivants","46.24Z":"Commerce de gros (commerce interentreprises) de cuirs et peaux","46.31Z":"Commerce de gros (commerce interentreprises) de fruits et légumes","46.32A":"Commerce de gros (commerce interentreprises) de viandes de boucherie","46.32B":"Commerce de gros (commerce interentreprises) de produits à base de viande","46.32C":"Commerce de gros (commerce interentreprises) de volailles et gibier","46.33Z":"Commerce de gros (commerce interentreprises) de produits laitiers, œufs, huiles et matières grasses comestibles","46.34Z":"Commerce de gros (commerce interentreprises) de boissons","46.35Z":"Commerce de gros (commerce interentreprises) de produits à base de tabac","46.36Z":"Commerce de gros (commerce interentreprises) de sucre, chocolat et confiserie","46.37Z":"Commerce de gros (commerce interentreprises) de café, thé, cacao et épices","46.38A":"Commerce de gros (commerce interentreprises) de poissons, crustacés et mollusques","46.38B":"Commerce de gros (commerce interentreprises) alimentaire spécialisé divers","46.39A":"Commerce de gros (commerce interentreprises) de produits surgelés","46.39B":"Commerce de gros (commerce interentreprises) alimentaire non spécialisé","46.41Z":"Commerce de gros (commerce interentreprises) de textiles","46.42Z":"Commerce de gros (commerce interentreprises) d'habillement et de chaussures","46.43Z":"Commerce de gros (commerce interentreprises) d'appareils électroménagers","46.44Z":"Commerce de gros (commerce interentreprises) de vaisselle, verrerie et produits d'entretien","46.45Z":"Commerce de gros (commerce interentreprises) de parfumerie et de produits de beauté","46.46Z":"Commerce de gros (commerce interentreprises) de produits pharmaceutiques","46.47Z":"Commerce de gros (commerce interentreprises) de meubles, de tapis et d'appareils d'éclairage","46.48Z":"Commerce de gros (commerce interentreprises) d'articles d'horlogerie et de bijouterie","46.49Z":"Commerce de gros (commerce interentreprises) d'autres biens domestiques","46.51Z":"Commerce de gros (commerce interentreprises) d'ordinateurs, d'équipements informatiques périphériques et de logiciels","46.52Z":"Commerce de gros (commerce interentreprises) de composants et d'équipements électroniques et de télécommunication","46.61Z":"Commerce de gros (commerce interentreprises) de matériel agricole","46.62Z":"Commerce de gros (commerce interentreprises) de machines-outils","46.63Z":"Commerce de gros (commerce interentreprises) de machines pour l'extraction, la construction et le génie civil","46.64Z":"Commerce de gros (commerce interentreprises) de machines pour l'industrie textile et l'habillement","46.65Z":"Commerce de gros (commerce interentreprises) de mobilier de bureau","46.66Z":"Commerce de gros (commerce interentreprises) d'autres machines et équipements de bureau","46.69A":"Commerce de gros (commerce interentreprises) de matériel électrique","46.69B":"Commerce de gros (commerce interentreprises) de fournitures et équipements industriels divers","46.69C":"Commerce de gros (commerce interentreprises) de fournitures et équipements divers pour le commerce et les services","46.71Z":"Commerce de gros (commerce interentreprises) de combustibles et de produits annexes","46.72Z":"Commerce de gros (commerce interentreprises) de minerais et métaux","46.73A":"Commerce de gros (commerce interentreprises) de bois et de matériaux de construction","46.73B":"Commerce de gros (commerce interentreprises) d'appareils sanitaires et de produits de décoration","46.74A":"Commerce de gros (commerce interentreprises) de quincaillerie","46.74B":"Commerce de gros (commerce interentreprises) de fournitures pour la plomberie et le chauffage","46.75Z":"Commerce de gros (commerce interentreprises) de produits chimiques","46.76Z":"Commerce de gros (commerce interentreprises) d'autres produits intermédiaires","46.77Z":"Commerce de gros (commerce interentreprises) de déchets et débris","46.90Z":"Commerce de gros (commerce interentreprises) non spécialisé","47.11A":"Commerce de détail de produits surgelés","47.11B":"Commerce d'alimentation générale","47.11C":"Supérettes","47.11D":"Supermarchés","47.11E":"Magasins multi-commerces","47.11F":"Hypermarchés","47.19A":"Grands magasins","47.19B":"Autres commerces de détail en magasin non spécialisé","47.21Z":"Commerce de détail de fruits et légumes en magasin spécialisé","47.22Z":"Commerce de détail de viandes et de produits à base de viande en magasin spécialisé","47.23Z":"Commerce de détail de poissons, crustacés et mollusques en magasin spécialisé","47.24Z":"Commerce de détail de pain, pâtisserie et confiserie en magasin spécialisé","47.25Z":"Commerce de détail de boissons en magasin spécialisé","47.26Z":"Commerce de détail de produits à base de tabac en magasin spécialisé","47.29Z":"Autres commerces de détail alimentaires en magasin spécialisé","47.30Z":"Commerce de détail de carburants en magasin spécialisé","47.41Z":"Commerce de détail d'ordinateurs, d'unités périphériques et de logiciels en magasin spécialisé","47.42Z":"Commerce de détail de matériels de télécommunication en magasin spécialisé","47.43Z":"Commerce de détail de matériels audio et vidéo en magasin spécialisé","47.51Z":"Commerce de détail de textiles en magasin spécialisé","47.52A":"Commerce de détail de quincaillerie, peintures et verres en petites surfaces (moins de 400 m²)","47.52B":"Commerce de détail de quincaillerie, peintures et verres en grandes surfaces (400 m² et plus)","47.53Z":"Commerce de détail de tapis, moquettes et revêtements de murs et de sols en magasin spécialisé","47.54Z":"Commerce de détail d'appareils électroménagers en magasin spécialisé","47.59A":"Commerce de détail de meubles","47.59B":"Commerce de détail d'autres équipements du foyer","47.61Z":"Commerce de détail de livres en magasin spécialisé","47.62Z":"Commerce de détail de journaux et papeterie en magasin spécialisé","47.63Z":"Commerce de détail d'enregistrements musicaux et vidéo en magasin spécialisé","47.64Z":"Commerce de détail d'articles de sport en magasin spécialisé","47.65Z":"Commerce de détail de jeux et jouets en magasin spécialisé","47.71Z":"Commerce de détail d'habillement en magasin spécialisé","47.72A":"Commerce de détail de la chaussure","47.72B":"Commerce de détail de maroquinerie et d'articles de voyage","47.73Z":"Commerce de détail de produits pharmaceutiques en magasin spécialisé","47.74Z":"Commerce de détail d'articles médicaux et orthopédiques en magasin spécialisé","47.75Z":"Commerce de détail de parfumerie et de produits de beauté en magasin spécialisé","47.76Z":"Commerce de détail de fleurs, plantes, graines, engrais, animaux de compagnie et aliments pour ces animaux en magasin spécialisé","47.77Z":"Commerce de détail d'articles d'horlogerie et de bijouterie en magasin spécialisé","47.78A":"Commerces de détail d'optique","47.78B":"Commerces de détail de charbons et combustibles","47.78C":"Autres commerces de détail spécialisés divers","47.79Z":"Commerce de détail de biens d'occasion en magasin","47.81Z":"Commerce de détail alimentaire sur éventaires et marchés","47.82Z":"Commerce de détail de textiles, d'habillement et de chaussures sur éventaires et marchés","47.89Z":"Autres commerces de détail sur éventaires et marchés","47.91A":"Vente à distance sur catalogue général","47.91B":"Vente à distance sur catalogue spécialisé","47.99A":"Vente à domicile","47.99B":"Vente par automates et autres commerces de détail hors magasin, éventaires ou marchés n.c.a.","49.10Z":"Transport ferroviaire interurbain de voyageurs","49.20Z":"Transports ferroviaires de fret","49.31Z":"Transports urbains et suburbains de voyageurs","49.32Z":"Transports de voyageurs par taxis","49.39A":"Transports routiers réguliers de voyageurs","49.39B":"Autres transports routiers de voyageurs","49.39C":"Téléphériques et remontées mécaniques","49.41A":"Transports routiers de fret interurbains","49.41B":"Transports routiers de fret de proximité","49.41C":"Location de camions avec chauffeur","49.42Z":"Services de déménagement","49.50Z":"Transports par conduites","50.10Z":"Transports maritimes et côtiers de passagers","50.20Z":"Transports maritimes et côtiers de fret","50.30Z":"Transports fluviaux de passagers","50.40Z":"Transports fluviaux de fret","51.10Z":"Transports aériens de passagers","51.21Z":"Transports aériens de fret","51.22Z":"Transports spatiaux","52.10A":"Entreposage et stockage frigorifique","52.10B":"Entreposage et stockage non frigorifique","52.21Z":"Services auxiliaires des transports terrestres","52.22Z":"Services auxiliaires des transports par eau","52.23Z":"Services auxiliaires des transports aériens","52.24A":"Manutention portuaire","52.24B":"Manutention non portuaire","52.29A":"Messagerie, fret express","52.29B":"Affrètement et organisation des transports","53.10Z":"Activités de poste dans le cadre d'une obligation de service universel","53.20Z":"Autres activités de poste et de courrier","55.10Z":"Hôtels et hébergement similaire","55.20Z":"Hébergement touristique et autre hébergement de courte durée","55.30Z":"Terrains de camping et parcs pour caravanes ou véhicules de loisirs","55.90Z":"Autres hébergements","56.10A":"Restauration traditionnelle","56.10B":"Cafétérias et autres libres-services","56.10C":"Restauration de type rapide","56.21Z":"Services des traiteurs","56.29A":"Restauration collective sous contrat","56.29B":"Autres services de restauration n.c.a.","56.30Z":"Débits de boissons","58.11Z":"Édition de livres","58.12Z":"Édition de répertoires et de fichiers d'adresses","58.13Z":"Édition de journaux","58.14Z":"Édition de revues et périodiques","58.19Z":"Autres activités d'édition","58.21Z":"Édition de jeux électroniques","58.29A":"Édition de logiciels système et de réseau","58.29B":"Édition de logiciels outils de développement et de langages","58.29C":"Édition de logiciels applicatifs","59.11A":"Production de films et de programmes pour la télévision","59.11B":"Production de films institutionnels et publicitaires","59.11C":"Production de films pour le cinéma","59.12Z":"Post-production de films cinématographiques, de vidéo et de programmes de télévision","59.13A":"Distribution de films cinématographiques","59.13B":"Édition et distribution vidéo","59.14Z":"Projection de films cinématographiques","59.20Z":"Enregistrement sonore et édition musicale","60.10Z":"Édition et diffusion de programmes radio","60.20A":"Édition de chaînes généralistes","60.20B":"Édition de chaînes thématiques","61.10Z":"Télécommunications filaires","61.20Z":"Télécommunications sans fil","61.30Z":"Télécommunications par satellite","61.90Z":"Autres activités de télécommunication","62.01Z":"Programmation informatique","62.02A":"Conseil en systèmes et logiciels informatiques","62.02B":"Tierce maintenance de systèmes et d'applications informatiques","62.03Z":"Gestion d'installations informatiques","62.09Z":"Autres activités informatiques","63.11Z":"Traitement de données, hébergement et activités connexes","63.12Z":"Portails Internet","63.91Z":"Activités des agences de presse","63.99Z":"Autres services d'information n.c.a.","64.11Z":"Activités de banque centrale","64.19Z":"Autres intermédiations monétaires","64.20Z":"Activités des sociétés holding","64.30Z":"Fonds de placement et entités financières similaires","64.91Z":"Crédit-bail","64.92Z":"Autre distribution de crédit","64.99Z":"Autres activités des services financiers, hors assurance et caisses de retraite, n.c.a.","65.11Z":"Assurance vie","65.12Z":"Autres assurances","65.20Z":"Réassurance","65.30Z":"Caisses de retraite","66.11Z":"Administration de marchés financiers","66.12Z":"Courtage de valeurs mobilières et de marchandises","66.19A":"Supports juridiques de gestion de patrimoine mobilier","66.19B":"Autres activités auxiliaires de services financiers, hors assurance et caisses de retraite, n.c.a.","66.21Z":"Évaluation des risques et dommages","66.22Z":"Activités des agents et courtiers d'assurances","66.29Z":"Autres activités auxiliaires d'assurance et de caisses de retraite","66.30Z":"Gestion de fonds","68.10Z":"Activités des marchands de biens immobiliers","68.20A":"Location de logements","68.20B":"Location de terrains et d'autres biens immobiliers","68.31Z":"Agences immobilières","68.32A":"Administration d'immeubles et autres biens immobiliers","68.32B":"Supports juridiques de gestion de patrimoine immobilier","69.10Z":"Activités juridiques","69.20Z":"Activités comptables","70.10Z":"Activités des sièges sociaux","70.21Z":"Conseil en relations publiques et communication","70.22Z":"Conseil pour les affaires et autres conseils de gestion","71.11Z":"Activités d'architecture","71.12A":"Activité des géomètres","71.12B":"Ingénierie, études techniques","71.20A":"Contrôle technique automobile","71.20B":"Analyses, essais et inspections techniques","72.11Z":"Recherche-développement en biotechnologie","72.19Z":"Recherche-développement en autres sciences physiques et naturelles","72.20Z":"Recherche-développement en sciences humaines et sociales","73.11Z":"Activités des agences de publicité","73.12Z":"Régie publicitaire de médias","73.20Z":"Études de marché et sondages","74.10Z":"Activités spécialisées de design","74.20Z":"Activités photographiques","74.30Z":"Traduction et interprétation","74.90A":"Activité des économistes de la construction","74.90B":"Activités spécialisées, scientifiques et techniques diverses","75.00Z":"Activités vétérinaires","77.11A":"Location de courte durée de voitures et de véhicules automobiles légers","77.11B":"Location de longue durée de voitures et de véhicules automobiles légers","77.12Z":"Location et location-bail de camions","77.21Z":"Location et location-bail d'articles de loisirs et de sport","77.22Z":"Location de vidéocassettes et disques vidéo","77.29Z":"Location et location-bail d'autres biens personnels et domestiques","77.31Z":"Location et location-bail de machines et équipements agricoles","77.32Z":"Location et location-bail de machines et équipements pour la construction","77.33Z":"Location et location-bail de machines de bureau et de matériel informatique","77.34Z":"Location et location-bail de matériels de transport par eau","77.35Z":"Location et location-bail de matériels de transport aérien","77.39Z":"Location et location-bail d'autres machines, équipements et biens matériels n.c.a.","77.40Z":"Location-bail de propriété intellectuelle et de produits similaires, à l'exception des œuvres soumises à copyright","78.10Z":"Activités des agences de placement de main-d'œuvre","78.20Z":"Activités des agences de travail temporaire","78.30Z":"Autre mise à disposition de ressources humaines","79.11Z":"Activités des agences de voyage","79.12Z":"Activités des voyagistes","79.90Z":"Autres services de réservation et activités connexes","80.10Z":"Activités de sécurité privée","80.20Z":"Activités liées aux systèmes de sécurité","80.30Z":"Activités d'enquête","81.10Z":"Activités combinées de soutien lié aux bâtiments","81.21Z":"Nettoyage courant des bâtiments","81.22Z":"Autres activités de nettoyage des bâtiments et nettoyage industriel","81.29A":"Désinfection, désinsectisation, dératisation","81.29B":"Autres activités de nettoyage n.c.a.","81.30Z":"Services d'aménagement paysager","82.11Z":"Services administratifs combinés de bureau","82.19Z":"Photocopie, préparation de documents et autres activités spécialisées de soutien de bureau","82.20Z":"Activités de centres d'appels","82.30Z":"Organisation de foires, salons professionnels et congrès","82.91Z":"Activités des agences de recouvrement de factures et des sociétés d'information financière sur la clientèle","82.92Z":"Activités de conditionnement","82.99Z":"Autres activités de soutien aux entreprises n.c.a.","84.11Z":"Administration publique générale","84.12Z":"Administration publique (tutelle) de la santé, de la formation, de la culture et des services sociaux, autre que sécurité sociale","84.13Z":"Administration publique (tutelle) des activités économiques","84.21Z":"Affaires étrangères","84.22Z":"Défense","84.23Z":"Justice","84.24Z":"Activités d'ordre public et de sécurité","84.25Z":"Services du feu et de secours","84.30A":"Activités générales de sécurité sociale","84.30B":"Gestion des retraites complémentaires","84.30C":"Distribution sociale de revenus","85.10Z":"Enseignement pré-primaire","85.20Z":"Enseignement primaire","85.31Z":"Enseignement secondaire général","85.32Z":"Enseignement secondaire technique ou professionnel","85.41Z":"Enseignement post-secondaire non supérieur","85.42Z":"Enseignement supérieur","85.51Z":"Enseignement de disciplines sportives et d'activités de loisirs","85.52Z":"Enseignement culturel","85.53Z":"Enseignement de la conduite","85.59A":"Formation continue d'adultes","85.59B":"Autres enseignements","85.60Z":"Activités de soutien à l'enseignement","86.10Z":"Activités hospitalières","86.21Z":"Activité des médecins généralistes","86.22A":"Activités de radiodiagnostic et de radiothérapie","86.22B":"Activités chirurgicales","86.22C":"Autres activités des médecins spécialistes","86.23Z":"Pratique dentaire","86.90A":"Ambulances","86.90B":"Laboratoires d'analyses médicales","86.90C":"Centres de collecte et banques d'organes","86.90D":"Activités des infirmiers et des sages-femmes","86.90E":"Activités des professionnels de la rééducation, de l'appareillage et des pédicures-podologues","86.90F":"Activités de santé humaine non classées ailleurs","87.10A":"Hébergement médicalisé pour personnes âgées","87.10B":"Hébergement médicalisé pour enfants handicapés","87.10C":"Hébergement médicalisé pour adultes handicapés et autre hébergement médicalisé","87.20A":"Hébergement social pour handicapés mentaux et malades mentaux","87.20B":"Hébergement social pour toxicomanes","87.30A":"Hébergement social pour personnes âgées","87.30B":"Hébergement social pour handicapés physiques","87.90A":"Hébergement social pour enfants en difficultés","87.90B":"Hébergement social pour adultes et familles en difficultés et autre hébergement social","88.10A":"Aide à domicile","88.10B":"Accueil ou accompagnement sans hébergement d'adultes handicapés ou de personnes âgées","88.10C":"Aide par le travail","88.91A":"Accueil de jeunes enfants","88.91B":"Accueil ou accompagnement sans hébergement d'enfants handicapés","88.99A":"Autre accueil ou accompagnement sans hébergement d'enfants et d'adolescents","88.99B":"Action sociale sans hébergement n.c.a.","90.01Z":"Arts du spectacle vivant","90.02Z":"Activités de soutien au spectacle vivant","90.03A":"Création artistique relevant des arts plastiques","90.03B":"Autre création artistique","90.04Z":"Gestion de salles de spectacles","91.01Z":"Gestion des bibliothèques et des archives","91.02Z":"Gestion des musées","91.03Z":"Gestion des sites et monuments historiques et des attractions touristiques similaires","91.04Z":"Gestion des jardins botaniques et zoologiques et des réserves naturelles","92.00Z":"Organisation de jeux de hasard et d'argent","93.11Z":"Gestion d'installations sportives","93.12Z":"Activités de clubs de sports","93.13Z":"Activités des centres de culture physique","93.19Z":"Autres activités liées au sport","93.21Z":"Activités des parcs d'attractions et parcs à thèmes","93.29Z":"Autres activités récréatives et de loisirs","94.11Z":"Activités des organisations patronales et consulaires","94.12Z":"Activités des organisations professionnelles","94.20Z":"Activités des syndicats de salariés","94.91Z":"Activités des organisations religieuses","94.92Z":"Activités des organisations politiques","94.99Z":"Autres organisations fonctionnant par adhésion volontaire","95.11Z":"Réparation d'ordinateurs et d'équipements périphériques","95.12Z":"Réparation d'équipements de communication","95.21Z":"Réparation de produits électroniques grand public","95.22Z":"Réparation d'appareils électroménagers et d'équipements pour la maison et le jardin","95.23Z":"Réparation de chaussures et d'articles en cuir","95.24Z":"Réparation de meubles et d'équipements du foyer","95.25Z":"Réparation d'articles d'horlogerie et de bijouterie","95.29Z":"Réparation d'autres biens personnels et domestiques","96.01A":"Blanchisserie-teinturerie de gros","96.01B":"Blanchisserie-teinturerie de détail","96.02A":"Coiffure","96.02B":"Soins de beauté","96.03Z":"Services funéraires","96.04Z":"Entretien corporel","96.09Z":"Autres services personnels n.c.a.","97.00Z":"Activités des ménages en tant qu'employeurs de personnel domestique","98.10Z":"Activités indifférenciées des ménages en tant que producteurs de biens pour usage propre","98.20Z":"Activités indifférenciées des ménages en tant que producteurs de services pour usage propre","99.00Z":"Activités des organisations et organismes extraterritoriaux"};
+  /* Imports : lire un texte (signature de mail, texte partagé, capture lue), un lien Google Maps ou LinkedIn,
+     chercher la société dans les registres publics, lire le site de la société.
+     Le réseau passe par « web » : { json(url), texte(url) } fourni par l'écran. Seules des sources gratuites. */
+  const I = Codes.imports = {};
+
+  /* ---------- un texte quelconque → trouvailles ---------- */
+  const MOTS_SOC = /\b(SAS|SASU|SARL|EURL|SA|SNC|SCI|GIE|S\.A\.S\.?|S\.A\.R\.L\.?|Groupe|Group|Industrie|Industries|Ets|Établissements|Etablissements|Atelier|Ateliers|Société|Societe|Usinage|Mécanique|Mecanique|Chaudronnerie|Métallerie|Metallerie|Sarl|Sas)\b/;
+  const FONCTIONS = /\b(directeur|directrice|responsable|gérant|gérante|gerant|président|présidente|president|chargé|chargée|commercial|commerciale|ingénieur|ingenieur|technicien|technicienne|assistant|assistante|acheteur|acheteuse|chef|manager|ceo|cto|coo|dg|pdg|fondateur|fondatrice|associé|associée|comptable|conducteur|conductrice|opérateur|operateur|dessinateur|dessinatrice|projeteur|technico|business|sales|account|purchasing|buyer|head|owner|founder)\b/i;
+  const ETIQ_PRE = [[/standard|accueil|switchboard|tél\.?\s*(?:fixe|bureau)/i, 'Standard'], [/fax|télécopie/i, 'Fax'], [/ligne directe|direct/i, 'Ligne directe'], [/mobile|portable|port\.|gsm|cell/i, 'Mobile']];
+  const RE_TEL = /(?:(?:\+|00)33\s?\(?0?\)?[\s.-]?[1-9]|\b0[1-9])(?:[\s.-]?\d{2}){4}\b|\+(?!33)\d{1,3}(?:[\s.-]?\d{1,4}){2,5}/g;
+  const RE_TEL1 = new RegExp(RE_TEL.source), aUnTel = l => RE_TEL1.test(l);
+  const RE_MAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+  const RE_URL = /\b(?:https?:\/\/|www\.)[^\s<>"'()]+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:fr|com|eu|net|org|io|be|ch|de)(?:\/[^\s<>"'()]*)?/gi;
+
+  I.texte = (t, source) => {
+    t = String(t || '').replace(/\u00a0/g, ' ').replace(/[|•·]/g, '\n'); const r = { tels: [], mails: [], sites: [], adresses: [], personnes: [], societe: {}, source: source || '', maps: [], linkedin: [] };
+    const lignesT = t.split(/\r?\n/).map(x => x.replace(/\s+/g, ' ').trim()).filter(x => x);
+    lignesT.forEach((l, i) => {
+      (l.match(RE_TEL) || []).forEach(x => {
+        const n = F.tel(x); if (!n || n.brut.replace(/\D/g, '').length < 9) return;
+        let av = l.slice(0, l.indexOf(x)); if (!propre(av.replace(/[:.\s-]/g, '')) && lignesT[i - 1] && !aUnTel(lignesT[i - 1]) && lignesT[i - 1].length < 30) av = lignesT[i - 1];
+        let qui = ''; ETIQ_PRE.some(e => { if (e[0].test(av)) { qui = e[1]; return true; } return false; }); r.tels.push({ v: n.local, qui });
+      });
+    });
+    (t.match(RE_MAIL) || []).forEach(m => r.mails.push({ v: m.replace(/\.$/, ''), qui: /^(contact|info|accueil|bonjour|hello)@/i.test(m) ? 'Contact' : /^(compta|comptabilite|factur)/i.test(m) ? 'Comptabilité' : /^(commercial|vente|sales|devis)@/i.test(m) ? 'Commercial' : '' }));
+    const sansMail = t.replace(RE_MAIL, ' ');
+    (sansMail.match(RE_URL) || []).forEach(u => {
+      u = u.replace(/[.,;:]+$/, ''); if (/^\d/.test(u) || /\.(png|jpe?g|gif|pdf)$/i.test(u)) return;
+      if (I.estMaps(u)) r.maps.push(u); else if (/linkedin\.com\//i.test(u)) r.linkedin.push(u);
+      r.sites.push({ v: u, lib: I.estMaps(u) ? 'Google Maps' : /linkedin\.com\//i.test(u) ? 'LinkedIn' : /facebook\.com/i.test(u) ? 'Facebook' : 'Site web' });
+    });
+    // SIRET, SIREN, TVA
+    const chiffres = t.replace(/(\d)[ .](?=\d)/g, '$1');
+    let m = /FR\s?(\d{2})\s?(\d{9})/i.exec(t.replace(/(\d) (?=\d)/g, '$1')); if (m && F.sirenValide(m[2])) { r.societe.tva = 'FR' + m[1] + m[2]; r.societe.siren = m[2]; }
+    (chiffres.match(/\b\d{14}\b/g) || []).some(s => { if (F.siretValide(s)) { r.societe.siret = s; r.societe.siren = s.slice(0, 9); return true; } return false; });
+    if (!r.societe.siren) { m = /(?:SIREN|RCS[A-Za-zÀ-ÿ\s]*?)\s*:?\s*(\d{9})\b/i.exec(chiffres); if (m && F.sirenValide(m[1])) r.societe.siren = m[1]; }
+    m = /\b(?:APE|NAF)\s*:?\s*(\d{2}\.?\d{2}[A-Z])\b/i.exec(t); if (m) r.ape = m[1].toUpperCase().replace(/^(\d\d)(\d\d)/, '$1.$2');
+    // adresses : « … 63000 Clermont-Ferrand »
+    lignesT.forEach((l, i) => {
+      const a = /^(.*?)[,\s]*\b((?:0[1-9]|[1-8]\d|9[0-8])\d{3})\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' -]{1,40}?)(?:\s+cedex(?:\s*\d+)?)?(?:,?\s*France)?$/i.exec(l);
+      if (!a || aUnTel(l) || /@/.test(l)) return;
+      let rue = propre(a[1]).replace(/^(adresse|siège|siege)\s*:?\s*/i, ''); if (!rue && lignesT[i - 1] && /\d/.test(lignesT[i - 1]) && !aUnTel(lignesT[i - 1]) && !/@/.test(lignesT[i - 1])) rue = lignesT[i - 1];
+      r.adresses.push({ lib: /si[eè]ge/i.test(l + (lignesT[i - 1] || '')) ? 'Siège' : '', rue, cp: a[2], ville: a[3].replace(/\s+cedex.*$/i, '').trim(), pays: 'France' });
+    });
+    // nom, fonction, société : dans une signature, le nom vient d'habitude en premier, la fonction juste après
+    lignesT.slice(0, 14).some((l, i) => {
+      if (/[@\d:/]/.test(l) || MOTS_SOC.test(l) || FONCTIONS.test(l) || l.length > 40) return false;
+      const w = l.split(' '); if (w.length < 2 || w.length > 4 || !w.every(x => /^[A-ZÀ-Ý][A-Za-zÀ-ÿ'’-]+$/.test(x))) return false;
+      if (/^(bonjour|cordialement|merci|bien|madame|monsieur|objet|de|à|le|la)$/i.test(w[0])) return false;
+      const n = F.couperNom(l), f = lignesT[i + 1] && FONCTIONS.test(lignesT[i + 1]) && !/[@]/.test(lignesT[i + 1]) ? lignesT[i + 1] : '';
+      r.personnes.push({ prenom: n.prenom, nom: n.nom, fonction: f }); return true;
+    });
+    const so = lignesT.filter(l => MOTS_SOC.test(l) && l.length < 60 && !/[@]/.test(l) && !/^\d/.test(l))[0];
+    if (so) r.societe.nom = so.replace(/^(société|societe)\s*:?\s*/i, '');
+    if (!r.societe.nom) { const d = r.mails.map(x => x.v.split('@')[1]).filter(x => x && !/(gmail|hotmail|outlook|yahoo|orange|free|sfr|wanadoo|laposte|icloud|live|bbox|neuf)\./i.test(x))[0]; if (d) r.indice = d.split('.').slice(-2, -1)[0].replace(/-/g, ' '); }
+    if (r.tels.length === 1 && !r.tels[0].qui && r.personnes.length && F.estMobile(r.tels[0].v)) r.tels[0].qui = F.nomComplet(r.personnes[0]);
+    r.tels.forEach(x => { if (x.qui === 'Mobile' && r.personnes.length) x.qui = F.nomComplet(r.personnes[0]); });
+    r.mails.forEach(x => { if (!x.qui && r.personnes.length) { const p = r.personnes[0], lo = x.v.split('@')[0].toLowerCase(); if (lo.indexOf(propre(p.nom).toLowerCase()) >= 0 || lo.indexOf(propre(p.prenom).toLowerCase().split(' ')[0]) >= 0) x.qui = F.nomComplet(p); } });
+    return r;
+  };
+  I.vide = r => !(r.tels.length || r.mails.length || r.sites.length || r.adresses.length || r.personnes.length || Object.keys(r.societe).length || r.ape);
+
+  /* ---------- liens Google Maps ---------- */
+  I.estMaps = u => /^(?:https?:\/\/)?(?:maps\.app\.goo\.gl|goo\.gl\/maps|(?:www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|g\.co\/kgs)/i.test(u);
+  I.estCourt = u => /^(?:https?:\/\/)?(?:maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs)/i.test(u);
+  /* Lien long → { nom, lat, lng, requete }. Le lien de consentement de Google contient le vrai lien dans « continue ». */
+  I.lireMaps = u => {
+    u = String(u || '').trim(); let m = /[?&]continue=([^&]+)/.exec(u); if (m && /consent\./.test(u)) u = decodeURIComponent(m[1]);
+    const r = {}, dec = s => { try { return decodeURIComponent(s.replace(/\+/g, ' ')); } catch (e) { return s; } };
+    m = /\/maps\/place\/([^/@?]+)/.exec(u); if (m && !/^data=/.test(m[1])) r.nom = dec(m[1]);
+    m = /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(u) || /@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(u) || /[?&](?:q|ll|query|center)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/.exec(dec(u)); if (m) { r.lat = +m[1]; r.lng = +m[2]; }
+    m = /[?&](?:q|query)=([^&]+)/.exec(u); if (m && !/^-?\d+\.\d+,/.test(dec(m[1]))) { const q = dec(m[1]); r.requete = q; if (!r.nom) r.nom = q.split(',')[0]; }
+    m = /\/maps\/search\/([^/@?]+)/.exec(u); if (m && !r.nom) r.nom = dec(m[1]);
+    return r;
+  };
+  /* Texte partagé depuis l'appli Google Maps : « Nom », puis l'adresse, puis le lien. */
+  I.partageMaps = t => { const l = String(t).split(/\r?\n/).map(x => x.trim()).filter(x => x && !/^https?:/.test(x)); return { nom: l[0] || '', adresse: l.slice(1).join(', ') }; };
+
+  /* ---------- liens LinkedIn : on lit le lien seulement, LinkedIn n'ouvre pas ses pages sans compte ---------- */
+  I.lireLinkedIn = u => {
+    const m = /linkedin\.com\/(in|pub|company|school)\/([^/?#]+)/i.exec(u || ''); if (!m) return null;
+    let s = decodeURIComponent(m[2]).replace(/[-_]+/g, ' ').trim(); if (m[1].toLowerCase() === 'company' || m[1].toLowerCase() === 'school') return { genre: 'societe', nom: majuscule(s), url: 'https://www.linkedin.com/' + m[1] + '/' + m[2] };
+    s = s.split(' ').filter(w => !/\d/.test(w) && !/^[a-f0-9]{6,}$/i.test(w)).join(' '); const n = F.couperNom(s); return { genre: 'personne', prenom: n.prenom, nom: n.nom, url: 'https://www.linkedin.com/in/' + m[2] };
+  };
+
+  /* ---------- registres publics : API Recherche d'entreprises (État, gratuite, sans clé) ---------- */
+  I.API = 'https://recherche-entreprises.api.gouv.fr';
+  const nomEts = e => propre([e.numero_voie, e.indice_repetition, e.type_voie, e.libelle_voie].filter(x => x).join(' '));
+  const PETITS = /\b(Rue|Avenue|Av|Boulevard|Bd|Chemin|Route|Place|Impasse|Allée|Allee|All|Lieu Dit|Quai|Cours|Square|Rond Point|De|Des|Du|La|Le|Les|Et|Sur|Sous|En|Aux|Au|L|D)\b/g;
+  const rueJolie = s => majuscule(s).replace(PETITS, (x, y, i) => i ? x.toLowerCase() : x).replace(/\b(Za|Zi|Zac|Zae|Cd|Rn|Rd)\b/g, x => x.toUpperCase()).replace(/\b([ld]) (?=[aeiouyhéè])/gi, '$1\'');
+  const adresseEts = (e, lib) => ({ lib, rue: rueJolie(nomEts(e)) || rueJolie(propre(e.adresse).replace(/\s*\d{5}.*$/, '')), complement: majuscule(propre(e.complement_adresse)), cp: propre(e.code_postal), ville: majuscule(propre(e.libelle_commune)), pays: 'France', siret: e.siret });
+  /* Chercher : texte libre, SIREN ou SIRET, avec code postal ou département facultatif. Rend la liste des résultats bruts. */
+  I.chercherSociete = async (web, q, o) => {
+    o = o || {}; const n = String(q || '').replace(/\s/g, ''); let u = I.API + '/search?per_page=8&q=';
+    if (/^\d{9}$|^\d{14}$/.test(n)) u += n; else u += encodeURIComponent(propre(q)) + (o.cp ? '&code_postal=' + o.cp : o.dep ? '&departement=' + o.dep : '');
+    const r = await web.json(u); return (r && r.results) || [];
+  };
+  I.chercherAutour = async (web, lat, lng) => { const r = await web.json(I.API + '/near_point?per_page=12&radius=0.2&lat=' + lat + '&long=' + lng); return (r && r.results) || []; };
+  /* Résultat de l'API → trouvailles pour la fiche. siret : l'établissement visé (sinon le siège). */
+  I.depuisRegistre = (e, siret) => {
+    const s = e.siege || {}, ets = (e.matching_etablissements || []).filter(x => x.siret === siret)[0] || (siret && s.siret === siret ? s : null);
+    const dir = (e.dirigeants || []).filter(d => !/commissaire|suppléant/i.test(d.qualite || '')).slice(0, 5).map(d => d.type_dirigeant === 'personne morale' ? propre(d.denomination) + (d.qualite ? ' (' + d.qualite + ')' : '') : [F.prenom(propre(d.prenoms).split(' ')[0]), F.nom(d.nom)].filter(x => x).join(' ') + (d.qualite ? ' (' + d.qualite + ')' : '')).filter(x => x);
+    const ape = propre(e.activite_principale || s.activite_principale), t = {
+      source: 'Registre des entreprises', ecraser: false, ape, secteur: F.activite(ape),
+      societe: { nom: propre(e.nom_raison_sociale || e.nom_complet), enseigne: propre((s.liste_enseignes || [])[0] || s.nom_commercial || e.sigle), siren: e.siren, siret: (ets || s).siret, siretLib: ets && !ets.est_siege ? 'établissement' : 'siège', tva: F.tva(e.siren), forme: F.forme(e.nature_juridique), creation: e.date_creation, effectif: e.tranche_effectif_salarie && e.tranche_effectif_salarie !== 'NN' ? F.EFFECTIFS[e.tranche_effectif_salarie] + (e.annee_tranche_effectif_salarie ? ' (' + e.annee_tranche_effectif_salarie + ')' : '') : '', dirigeants: dir.join(', '), etablissements: e.nombre_etablissements_ouverts > 1 ? e.nombre_etablissements_ouverts + ' ouverts' : '', ferme: e.etat_administratif === 'C' ? 'Société fermée' : '' },
+      adresses: [adresseEts(s, 'Siège')].concat(ets && !ets.est_siege ? [adresseEts(ets, 'Établissement')] : []),
+      sites: [{ v: 'https://annuaire-entreprises.data.gouv.fr/entreprise/' + e.siren, lib: 'Annuaire' }]
+    };
+    const fin = e.finances && Object.keys(e.finances).sort().pop(); if (fin && e.finances[fin].ca) t.societe.infos = 'Chiffre d\'affaires ' + fin + ' : ' + Math.round(e.finances[fin].ca / 1000).toLocaleString('fr-FR') + ' k€' + (e.finances[fin].resultat_net != null ? ' · résultat ' + Math.round(e.finances[fin].resultat_net / 1000).toLocaleString('fr-FR') + ' k€' : '');
+    return t;
+  };
+  I.resume = e => [propre(e.nom_complet), e.siren ? 'SIREN ' + F.groupes(e.siren) : '', majuscule(propre((e.siege || {}).libelle_commune)), e.etat_administratif === 'C' ? 'fermée' : ''].filter(x => x).join(' · ');
+
+  /* ---------- Base Adresse Nationale (État, gratuite) ---------- */
+  I.adresseDe = async (web, lat, lng) => { const r = await web.json('https://api-adresse.data.gouv.fr/reverse/?lat=' + lat + '&lon=' + lng); const p = r && r.features && r.features[0] && r.features[0].properties; return p ? { rue: p.name, cp: p.postcode, ville: p.city, pays: 'France', distance: p.distance } : null; };
+
+  /* ---------- OpenStreetMap (gratuit, données ODbL) : téléphone, site, mail quand ils y sont ---------- */
+  I.osm = async (web, nom, lat, lng) => {
+    const d = .004, u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&extratags=1&addressdetails=1&limit=5&bounded=1&viewbox=' + (lng - d) + ',' + (lat + d) + ',' + (lng + d) + ',' + (lat - d) + '&q=' + encodeURIComponent(nom);
+    const l = await web.json(u); if (!l || !l.length) return null; const x = l[0], e = x.extratags || {}, a = x.address || {}, t = { tels: [], mails: [], sites: [], adresses: [] };
+    [e.phone, e['contact:phone']].filter(v => v).join(';').split(/;/).forEach(v => { if (F.tel(v)) t.tels.push({ v, qui: 'Standard' }); });
+    [e.email, e['contact:email']].filter(v => v).forEach(v => t.mails.push({ v, qui: 'Contact' }));
+    [e.website, e['contact:website'], e.url].filter(v => v).forEach(v => t.sites.push({ v, lib: 'Site web' }));
+    if (a.road && a.postcode) t.adresses.push({ lib: '', rue: [a.house_number, a.road].filter(v => v).join(' '), cp: a.postcode, ville: a.city || a.town || a.village || a.municipality || '', pays: 'France' });
+    if (e.opening_hours) t.horaires = e.opening_hours; return t;
+  };
+
+  /* ---------- le site de la société : accueil, contact, mentions légales (dans l'appli seulement) ---------- */
+  I.lireSite = async (web, site) => {
+    let base = propre(site); if (!/^https?:/i.test(base)) base = 'https://' + base; const o = new URL(base).origin, vus = {}, tout = [];
+    const chemins = ['', '/contact', '/contact/', '/nous-contacter', '/mentions-legales', '/mentions-legales/', '/mentions-legales.html', '/legal'];
+    for (let i = 0; i < chemins.length && tout.length < 4; i++) {
+      const u = i ? o + chemins[i] : base; if (vus[u]) continue; vus[u] = 1;
+      try { const t = await web.texte(u); if (t && t.length > 200) tout.push(I.htmlTexte(t)); } catch (e) { if (!i) throw e; }
+    }
+    const r = I.texte(tout.join('\n'), 'Site web'); r.personnes = []; r.sites = r.sites.filter(x => /linkedin\.com\/company/i.test(x.v)); r.societe = { siren: r.societe.siren, siret: r.societe.siret, tva: r.societe.tva }; return r;
+  };
+  I.htmlTexte = h => String(h).replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, ' ').replace(/<a [^>]*href="(?:tel|mailto):([^"]+)"[^>]*>/gi, ' $1 ').replace(/<br\s*\/?>|<\/(p|div|li|h\d|tr|td|span|address|footer|section)>/gi, '\n').replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;|&apos;|&rsquo;/g, '\'').replace(/&eacute;/g, 'é').replace(/&egrave;/g, 'è').replace(/&agrave;/g, 'à').replace(/&ccedil;/g, 'ç').replace(/&#(\d+);/g, (x, n) => String.fromCharCode(+n)).replace(/[ \t]+/g, ' ');
+  /* Écran des fiches contacts : liste, fiche, remplissage automatique, sorties.
+     Codes.ecranFiches(zone, H, outils) ; outils : { info(texte, bouton, action), versQR(fiche), fichier(nom, mime, octets) }. */
+  const CSS_FICHES = `
+.cf h2{font-size:18px;margin:0}.cf small{display:block;font-size:13px;color:var(--cq-doux);margin-top:4px}
+.cf-barre{display:flex;align-items:center;margin:0 0 12px}.cf-barre h2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 8px}
+.cf .cf-ret{width:48px;flex:none;font-size:22px}
+.cf-cherche{margin:0 0 10px}
+.cf-li{list-style:none;margin:0 0 14px;padding:0}.cf-li li{display:flex;align-items:center;border-bottom:1px solid var(--cq-trait);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.cf .cf-li .cf-o{flex:1;min-width:0;display:flex;align-items:center;text-align:left;min-height:64px;padding:8px 0}
+.cf-ini{width:44px;height:44px;flex:none;border-radius:22px;background:var(--cq-champ);border:1px solid var(--cq-trait);display:flex;align-items:center;justify-content:center;font-weight:700;margin-right:12px}
+.cf-o .cf-t{flex:1;min-width:0}.cf-o b,.cf-o small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf-li li.cf-pris{opacity:.45}.cf-li li.cf-cible{box-shadow:0 -3px 0 var(--cq-acc)}
+.cf details{border:1px solid var(--cq-trait);border-radius:12px;background:var(--cq-carte);margin:0 0 10px;padding:0 12px}
+.cf summary{min-height:50px;display:flex;align-items:center;font-weight:700;font-size:16px;cursor:pointer;list-style:none}.cf summary::-webkit-details-marker{display:none}
+.cf summary:before{content:"+";flex:none;width:22px;font-weight:400;font-size:20px}.cf details[open]>summary:before{content:"–"}
+.cf summary em{font-style:normal;font-weight:400;color:var(--cq-doux);margin-left:auto;padding-left:8px;font-size:14px;white-space:nowrap}
+.cf-dedans{padding:2px 0 12px}
+.cf-carte{border:1px solid var(--cq-trait);border-radius:10px;padding:10px 10px 0;margin:0 0 10px;background:var(--cq-champ)}
+.cf-carte .cf-ent{display:flex;align-items:center;margin:-4px 0 6px}.cf-carte .cf-ent b{flex:1;min-width:0}
+.cf-ligne{display:flex;align-items:flex-end;margin:0 0 8px}.cf-ligne>label{flex:1 1 0;min-width:0;margin:0 4px 0 0!important}
+.cf .cf-x{width:44px;height:46px;flex:none;font-size:22px;color:var(--cq-doux);border-radius:10px}
+.cf .cf-grip{width:44px;height:46px;flex:none;color:var(--cq-doux);font-size:20px;touch-action:none}
+.cf-paire{border-left:3px solid var(--cq-trait);padding-left:8px;margin:0 0 14px}.cf-paire>label{margin:6px 0 0!important}.cf-paire .cf-ligne{margin:0}
+.cf-paire.cf-pris,.cf-carte.cf-pris{opacity:.45}.cf-paire.cf-cible,.cf-carte.cf-cible{box-shadow:0 -3px 0 var(--cq-acc)}
+.cf .cf-plus{display:block;width:100%;min-height:46px;border:1px dashed var(--cq-trait);border-radius:10px;font-weight:600;color:var(--cq-fg);margin:0 0 4px}
+.cf-deux{display:flex;margin:0 -4px}.cf-deux>*{flex:1 1 0;min-width:0;margin-left:4px!important;margin-right:4px!important}
+@media(max-width:460px){.cf-deux:not(.cf-tient){display:block;margin:0}.cf-deux:not(.cf-tient)>*{margin-left:0!important;margin-right:0!important}.cf-deux:not(.cf-tient)>.cq-b{width:100%;margin-bottom:8px!important}}
+.cf .cf-mini{min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--cq-trait);font-size:14px;background:var(--cq-carte)}
+.cf-auto{border-color:var(--cq-acc)!important}
+.cf-res{list-style:none;margin:8px 0;padding:0}.cf-res li{border-top:1px solid var(--cq-trait)}.cf .cf-res button{display:block;width:100%;text-align:left;min-height:52px;padding:8px 0}
+.cf-trouve{border:1px solid var(--cq-trait);border-radius:10px;padding:8px 10px;margin:10px 0;background:var(--cq-champ)}
+.cf-trouve label{display:flex;align-items:flex-start;min-height:44px;padding:8px 0;border-bottom:1px solid var(--cq-trait);font-size:15px}.cf-trouve label:last-of-type{border-bottom:0}
+.cf-trouve input{width:22px;height:22px;flex:none;margin:0 10px 0 0;accent-color:var(--cq-acc)}.cf-trouve span{min-width:0;overflow-wrap:break-word;word-break:break-word}.cf-trouve i{font-style:normal;color:var(--cq-doux);display:block;font-size:13px}
+.cf-note{white-space:pre-wrap;overflow-wrap:break-word;word-break:break-word;font:14px/1.45 inherit;background:var(--cq-champ);border:1px solid var(--cq-trait);border-radius:10px;padding:10px;margin:0 0 10px;max-height:60vh;overflow:auto}
+.cf-sorties{display:grid;grid-template-columns:1fr 1fr;grid-gap:8px;margin:12px 0}.cf-sorties .cq-p{grid-column:1/-1}
+.cf textarea.cf-a1{min-height:46px;height:46px;resize:none;overflow:hidden;line-height:1.35;padding:11px 12px;word-break:break-word}
+.cf textarea.cf-ag{resize:none;overflow:hidden}
+.cf label.cf-cp{flex:0 0 96px!important}
+.cf-etat{font-size:13px;color:var(--cq-doux);min-height:20px;margin:-4px 0 8px}
+.cf-att{color:var(--cq-doux);padding:8px 0}
+.cf .cf-danger{color:var(--cq-mal);border-color:var(--cq-mal)}
+@media(min-width:820px){.cf-ed{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-gap:24px;align-items:start}.cf-droite{position:sticky;top:12px}}`;
+
+  Codes.ecranFiches = function (zone, H, O) {
+    if (!document.getElementById('cf-css')) { const s = document.createElement('style'); s.id = 'cf-css'; s.textContent = CSS_FICHES; document.head.appendChild(s); }
+    const e = echap, lireJ = (k, d) => { try { const v = JSON.parse(H.lire(k)); return v == null ? d : v; } catch (x) { return d; } };
+    let fiches = lireJ('fiches', []).map(F.complete), vue = 'liste', f = null, filtre = '', trouve = null, resSoc = null, att = '', minut = 0, ouverts = {};
+    const garder = () => { if (f) f.modifie = F.aujourdhui(); if (!H.ecrire('fiches', JSON.stringify(fiches))) O.info('Le téléphone n\'a plus de place : la fiche n\'est pas enregistrée.'); };
+    const plusTard = () => { clearTimeout(minut); minut = setTimeout(() => { garder(); const n = zone.querySelector('.cf-note'); if (n) n.textContent = F.note(f); const t = zone.querySelector('.cf-barre h2'); if (t) t.textContent = F.titre(f); }, 350); };
+    const date = () => new Date().toISOString();
+    /* Réseau : le pont de l'appli lit toutes les pages (pas de blocage entre sites) ; sinon le navigateur, pour les services qui l'acceptent. */
+    const web = {
+      texte: async u => { if (H.lireWeb) { const r = await H.lireWeb(u); if (!r.ok) throw new Error(r.message || 'page illisible'); return r.texte; } const r = await fetch(u, { credentials: 'omit' }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); },
+      json: async u => { const t = await web.texte(u); try { return JSON.parse(t); } catch (x) { throw new Error('réponse illisible'); } },
+      suivre: async u => { if (!H.lireWeb) return null; const r = await H.lireWeb(u, { suivre: true }); return r.url || null; }
+    };
+
+    /* ---------- liste ---------- */
+    const initiales = x => (F.titre(x).match(/\b[A-ZÀ-Ý0-9]/g) || ['?']).slice(0, 2).join('');
+    function vueListe() {
+      const l = fiches.filter(x => !filtre || (F.titre(x) + ' ' + F.sousTitre(x) + ' ' + ((x.societe || {}).nom || '')).toLowerCase().indexOf(filtre.toLowerCase()) >= 0);
+      return '<div class="cf"><button type="button" class="cq-b cq-p cq-plein" data-f="nouvelle">Nouvelle fiche contact</button>'
+        + (fiches.length > 3 ? '<label class="cq-c cf-cherche"><span>Chercher</span><input type="text" data-filtre value="' + e(filtre) + '" autocomplete="off"></label>' : '')
+        + (fiches.length ? '<ul class="cf-li">' + l.map(x => '<li data-id="' + x.id + '"><button type="button" class="cf-o" data-ouvre="' + x.id + '"><span class="cf-ini" aria-hidden="true">' + e(initiales(x)) + '</span><span class="cf-t"><b>' + e(F.titre(x)) + '</b><small>' + e(F.sousTitre(x) || 'Créée le ' + F.dateFr(x.cree)) + '</small></span></button></li>').join('') + '</ul>' + (fiches.length > 1 && !filtre ? '<small style="margin:-6px 0 12px">Appui long sur une fiche, puis glisse pour la déplacer.</small>' : '')
+          : '<p class="cf-att">Une fiche rassemble une personne ou une société : numéros et mails étiquetés, adresses, société, secteur, machines, et d\'où vient le contact. Elle part dans les contacts du téléphone, dans Google Contacts ou dans un QR code.</p>')
+        + '<div class="cf-sorties">' + (fiches.length ? '<button type="button" class="cq-b" data-f="toutcsv">Toutes vers Google (.csv)</button>' : '') + '<button type="button" class="cq-b" data-f="ouvrirvcf">Ouvrir des cartes (.vcf)</button></div><input type="file" accept=".vcf,text/vcard,text/x-vcard" hidden data-fvcf></div>';
+    }
+
+    /* ---------- fiche ---------- */
+    const champ = (nom, chemin, val, o) => { o = o || {}; const at = ' data-c="' + chemin + '"' + (o.liste ? ' list="' + o.liste + '"' : '') + (o.mode ? ' inputmode="' + o.mode + '"' : '') + (o.ph ? ' placeholder="' + e(o.ph) + '"' : '');
+      const t = o.choix ? '<select' + at + '><option value=""></option>' + o.choix.map(c => '<option' + (c === val ? ' selected' : '') + '>' + e(c) + '</option>').join('') + (val && o.choix.indexOf(val) < 0 ? '<option selected>' + e(val) + '</option>' : '') + '</select>'
+        : !o.liste && (!o.type || /^(text|email|url)$/.test(o.type)) && !/^(numeric|tel|decimal)$/.test(o.mode || '') && !o.long ? '<textarea rows="1" class="cf-a1"' + at + ' autocapitalize="' + (o.maj || 'sentences') + '" spellcheck="false">' + e(val || '') + '</textarea>'
+        : o.long ? '<textarea rows="2" class="cf-ag"' + at + '>' + e(val || '') + '</textarea>' : '<input type="' + (o.type || 'text') + '"' + at + ' autocomplete="off" autocapitalize="' + (o.maj || 'sentences') + '" value="' + e(val || '') + '">';
+      return '<label class="cq-c' + (o.cls ? ' ' + o.cls : '') + '"><span>' + e(nom) + '</span>' + t + '</label>'; };
+    const listes = () => '<datalist id="cf-dl-tel">' + F.etiquettesPersonnes(f).concat(F.ETIQ_TEL).map(x => '<option value="' + e(x) + '">').join('') + '</datalist><datalist id="cf-dl-mail">' + F.etiquettesPersonnes(f).concat(F.ETIQ_MAIL).map(x => '<option value="' + e(x) + '">').join('') + '</datalist><datalist id="cf-dl-adr">' + F.ETIQ_ADR.map(x => '<option value="' + e(x) + '">').join('') + '</datalist><datalist id="cf-dl-site">' + F.ETIQ_SITE.map(x => '<option value="' + e(x) + '">').join('') + '</datalist><datalist id="cf-dl-mach">' + F.MACHINES.map(x => '<option value="' + e(x) + '">').join('') + '</datalist>';
+    const bloc = (id, titre, compte, corps) => '<details data-bloc="' + id + '"' + (ouverts[id] ? ' open' : '') + '><summary>' + titre + (compte ? '<em>' + compte + '</em>' : '') + '</summary><div class="cf-dedans">' + corps + '</div></details>';
+    const grip = (liste, i) => '<button type="button" class="cf-grip" data-grip="' + liste + '.' + i + '" aria-label="Appui long pour déplacer">⠿</button>';
+    const suppr = (liste, i, quoi) => '<button type="button" class="cf-x" data-suppr="' + liste + '.' + i + '" aria-label="Retirer ' + e(quoi) + '">×</button>';
+    const lignes2 = (liste, cle, dl, nomV, mode, typ) => (f[liste] || []).map((x, i) => '<div class="cf-paire" data-l="' + liste + '" data-i="' + i + '"><div class="cf-ligne">' + grip(liste, i) + champ(nomV, liste + '.' + i + '.v', x.v, { mode, type: typ, maj: 'none' }) + suppr(liste, i, nomV + ' ' + (i + 1)) + '</div>' + champ('Pour', liste + '.' + i + '.' + cle, x[cle], { liste: dl }) + '</div>').join('');
+
+    function vueFiche() {
+      const s = f.societe, nP = f.personnes.length, vide = !nP && !f.tels.length && !f.mails.length && !propre(s.nom);
+      if (vide) ouverts.auto = true;
+      const auto = '<label class="cq-c"><span>Lien Google Maps, LinkedIn, site, ou texte d\'un mail</span><textarea rows="3" data-coller placeholder="Colle ici ce que tu as"></textarea></label><div class="cf-deux cf-tient"><button type="button" class="cq-b cq-p" data-f="analyser">Lire</button><button type="button" class="cq-b" data-f="capture">Capture d\'écran</button></div><input type="file" accept="image/*" hidden data-fcapture>'
+        + '<label class="cq-c" style="margin-top:12px"><span>Société : nom, SIREN ou SIRET</span><input type="text" data-soc autocomplete="off" value="' + e(s.siret || s.siren || s.nom || '') + '"></label><button type="button" class="cq-b cq-plein" data-f="societe">Chercher dans le registre des entreprises</button>'
+        + (H.lireWeb && f.sites.some(x => !/linkedin|google|maps|facebook|pappers|annuaire/i.test(x.v)) ? '<button type="button" class="cq-b cq-plein" data-f="site">Lire le site de la société</button>' : '')
+        + '<div data-att class="cf-att" role="status">' + e(att) + '</div><div data-trouve>' + vueTrouve() + '</div><small>Sources gratuites : registre des entreprises et Base Adresse Nationale de l\'État, OpenStreetMap' + (H.lireWeb ? ', le site de la société' : '') + '. La capture est lue sur le téléphone.</small>';
+      const pers = f.personnes.map((p, i) => '<div class="cf-carte" data-l="personnes" data-i="' + i + '"><div class="cf-ent">' + grip('personnes', i) + '<b>' + e(F.nomComplet(p) || 'Personne ' + (i + 1)) + '</b>' + suppr('personnes', i, F.nomComplet(p) || 'la personne') + '</div><div class="cf-deux">' + champ('Prénom', 'personnes.' + i + '.prenom', p.prenom, { maj: 'words' }) + champ('NOM', 'personnes.' + i + '.nom', p.nom, { maj: 'characters' }) + '</div>' + champ('Fonction', 'personnes.' + i + '.fonction', p.fonction) + champ('Centres d\'intérêt', 'personnes.' + i + '.interets', p.interets, { long: 1 }) + '</div>').join('') + '<button type="button" class="cf-plus" data-ajout="personnes">+ Ajouter une personne</button>';
+      const coords = '<b style="display:block;margin:2px 0 6px">Téléphones</b>' + lignes2('tels', 'qui', 'cf-dl-tel', 'Numéro', 'tel', 'tel') + '<button type="button" class="cf-plus" data-ajout="tels">+ Téléphone</button><b style="display:block;margin:14px 0 6px">Mails</b>' + lignes2('mails', 'qui', 'cf-dl-mail', 'Mail', 'email', 'email') + '<button type="button" class="cf-plus" data-ajout="mails">+ Mail</button>'
+        + '<b style="display:block;margin:14px 0 6px">Sites et liens</b>' + lignes2('sites', 'lib', 'cf-dl-site', 'Lien', 'url', 'url') + '<button type="button" class="cf-plus" data-ajout="sites">+ Lien</button><small>« Pour » : Standard, ou le prénom et le NOM de la personne. Les noms de la fiche sont proposés.</small>';
+      const adr = f.adresses.map((a, i) => '<div class="cf-carte" data-l="adresses" data-i="' + i + '"><div class="cf-ent">' + grip('adresses', i) + '<b>' + e(propre(a.lib) || 'Adresse ' + (i + 1)) + '</b>' + suppr('adresses', i, 'l\'adresse') + '</div>' + champ('Siège, succursale…', 'adresses.' + i + '.lib', a.lib, { liste: 'cf-dl-adr' }) + champ('Rue', 'adresses.' + i + '.rue', a.rue) + champ('Complément', 'adresses.' + i + '.complement', a.complement) + '<div class="cf-deux cf-tient">' + champ('Code postal', 'adresses.' + i + '.cp', a.cp, { mode: 'numeric', cls: 'cf-cp' }) + champ('Ville', 'adresses.' + i + '.ville', a.ville) + '</div>' + champ('Pays', 'adresses.' + i + '.pays', a.pays) + '</div>').join('') + '<button type="button" class="cf-plus" data-ajout="adresses">+ Adresse</button>';
+      const r = f.rencontre, d = f.donnePar, orig = '<b style="display:block;margin:2px 0 6px">Rencontre</b>' + champ('Comment', 'rencontre.type', r.type, { choix: F.RENCONTRES }) + champ('Événement (nom du salon…)', 'rencontre.evenement', r.evenement) + champ('Type de salon ou d\'événement', 'rencontre.nature', r.nature) + '<div class="cf-deux">' + champ('Date', 'rencontre.date', r.date, { type: 'date' }) + champ('Lieu', 'rencontre.lieu', r.lieu) + '</div>'
+        + '<b style="display:block;margin:10px 0 6px">Donné par</b><div class="cf-deux">' + champ('Prénom NOM', 'donnePar.qui', d.qui) + champ('Société', 'donnePar.societe', d.societe) + '</div><div class="cf-deux">' + champ('Date', 'donnePar.date', d.date, { type: 'date' }) + champ('Comment', 'donnePar.comment', d.comment, { ph: 'au téléphone…' }) + '</div>';
+      const soc = champ('Raison sociale', 'societe.nom', s.nom) + champ('Enseigne ou nom commercial', 'societe.enseigne', s.enseigne) + '<div class="cf-deux">' + champ('SIREN', 'societe.siren', s.siren, { mode: 'numeric' }) + champ('SIRET', 'societe.siret', s.siret, { mode: 'numeric' }) + '</div>'
+        + '<div class="cf-deux">' + champ('N° TVA', 'societe.tva', s.tva, { maj: 'characters' }) + champ('Forme', 'societe.forme', s.forme) + '</div><div class="cf-deux">' + champ('Créée le', 'societe.creation', s.creation, { type: 'date' }) + champ('Effectif', 'societe.effectif', s.effectif) + '</div>' + champ('Capital', 'societe.capital', s.capital) + champ('Dirigeants', 'societe.dirigeants', s.dirigeants, { long: 1 }) + champ('Établissements', 'societe.etablissements', s.etablissements) + champ('Autres informations', 'societe.infos', s.infos, { long: 1 }) + (s.ferme ? '<div class="cq-avis" role="alert"><b>' + e(s.ferme) + '</b>Le registre la donne comme fermée.</div>' : '');
+      const sec = champ('Secteur d\'activité', 'secteur', f.secteur, { long: 1 }) + champ('Code APE', 'ape', f.ape, { maj: 'characters', ph: '25.62B' }) + (propre(f.ape) && F.activite(f.ape) && F.activite(f.ape) !== propre(f.secteur) ? '<button type="button" class="cq-b cq-plein" data-f="apelib">Mettre « ' + e(F.activite(f.ape)) + ' »</button>' : '');
+      const mach = f.machines.map((m, i) => '<div class="cf-carte" data-l="machines" data-i="' + i + '"><div class="cf-ent">' + grip('machines', i) + '<b>' + e([propre(m.type), propre(m.marque)].filter(x => x).join(' · ') || 'Machine ' + (i + 1)) + '</b>' + suppr('machines', i, 'la machine') + '</div>'
+        + '<div class="cf-deux">' + champ('Type', 'machines.' + i + '.type', m.type, { liste: 'cf-dl-mach' }) + champ('Nombre', 'machines.' + i + '.nombre', m.nombre, { mode: 'numeric', cls: 'cf-n' }) + '</div><div class="cf-deux">' + champ('Marque', 'machines.' + i + '.marque', m.marque) + champ('Modèle', 'machines.' + i + '.modele', m.modele) + '</div><div class="cf-deux">' + champ('Année', 'machines.' + i + '.annee', m.annee, { mode: 'numeric' }) + champ('Commande numérique', 'machines.' + i + '.cn', m.cn) + '</div>'
+        + champ('Capacités (courses, Ø, tonnage, longueur, puissance)', 'machines.' + i + '.capacites', m.capacites, { long: 1 }) + champ('Options (embarreur, palettes, robot…)', 'machines.' + i + '.options', m.options) + '<div class="cf-deux">' + champ('État', 'machines.' + i + '.etat', m.etat, { choix: F.ETATS }) + champ('Projet', 'machines.' + i + '.projet', m.projet, { ph: 'remplacement 2027' }) + '</div>' + champ('Remarques', 'machines.' + i + '.remarques', m.remarques, { long: 1 }) + '<button type="button" class="cq-b cf-mini" style="margin:0 0 10px" data-double="' + i + '">Dupliquer</button></div>').join('') + '<button type="button" class="cf-plus" data-ajout="machines">+ Machine</button>';
+      const n = x => x ? String(x) : '';
+      const gauche = bloc('auto', 'Remplir automatiquement', '', auto) + bloc('pers', '🕵️ Contacts', n(nP), pers) + bloc('coord', 'Téléphones, mails, sites', n(f.tels.length + f.mails.length + f.sites.length), coords) + bloc('orig', 'Rencontre, donné par', F.rencontreTexte(r) || F.donneParTexte(d) ? '✓' : '', orig)
+        + bloc('soc', '🗂️ Infos société', propre(s.nom) ? '✓' : '', soc) + bloc('adr', 'Adresses', n(f.adresses.length), adr) + bloc('sec', '🛒 Secteur d\'activité', propre(f.secteur) || propre(f.ape) ? '✓' : '', sec) + bloc('mach', '⚙️ Parc Machines', n(f.machines.length), mach) + bloc('notes', 'Notes', propre(f.notes) ? '✓' : '', champ('Notes libres', 'notes', f.notes, { long: 1 }));
+      const droite = '<b style="display:block;margin:0 0 6px">La note</b><div class="cf-note">' + e(F.note(f)) + '</div><div class="cf-sorties">' + (H.ajouterContact ? '<button type="button" class="cq-b cq-p" data-f="tel">Ajouter aux contacts du téléphone</button>' : '') + '<button type="button" class="cq-b' + (H.ajouterContact ? '' : ' cq-p') + '" data-f="qr">QR code</button><button type="button" class="cq-b" data-f="csv">Google (.csv)</button><button type="button" class="cq-b" data-f="vcf">Carte (.vcf)</button>' + (H.partager ? '<button type="button" class="cq-b" data-f="partager">Partager</button>' : '') + '<button type="button" class="cq-b" data-f="copier">Copier la note</button><button type="button" class="cq-b cf-danger" data-f="supprimer">Supprimer</button></div>';
+      return '<div class="cf">' + listes() + '<div class="cf-barre"><button type="button" class="cq-b cf-ret" data-f="liste" aria-label="Revenir à la liste">‹</button><h2>' + e(F.titre(f)) + '</h2></div><div class="cf-ed"><div>' + gauche + '</div><div class="cf-droite">' + droite + '</div></div></div>';
+    }
+
+    /* ---------- trouvailles : on coche ce qu'on garde ---------- */
+    function vueTrouve() {
+      if (!trouve) return ''; const t = trouve, o = [];
+      if (resSoc && resSoc.length) return '<b>Quelle société ?</b><ul class="cf-res">' + resSoc.map((x, i) => '<li><button type="button" data-soci="' + i + '">' + e(I.resume(x)) + '<small>' + e(propre((x.siege || {}).adresse)) + '</small></button></li>').join('') + '</ul><button type="button" class="cq-b cq-plein" data-f="annuler">Aucune de celles-là</button>';
+      (t.personnes || []).forEach((p, i) => o.push(['personnes', i, F.nomComplet(p) || p.fonction, [p.fonction].filter(x => x).join('')]));
+      if (t.societe) [['nom', 'Raison sociale'], ['enseigne', 'Enseigne'], ['siren', 'SIREN'], ['siret', 'SIRET'], ['tva', 'N° TVA'], ['forme', 'Forme'], ['creation', 'Créée le'], ['effectif', 'Effectif'], ['dirigeants', 'Dirigeants'], ['etablissements', 'Établissements'], ['infos', 'Chiffres']].forEach(k => { if (propre(t.societe[k[0]])) o.push(['societe', k[0], k[0] === 'creation' ? F.dateFr(t.societe[k[0]]) : t.societe[k[0]], k[1] + (propre(f.societe[k[0]]) && propre(f.societe[k[0]]) !== propre(t.societe[k[0]]) ? ' · remplace « ' + propre(f.societe[k[0]]) + ' »' : '')]); });
+      if (propre(t.ape)) o.push(['ape', 0, t.ape + (t.secteur ? ' – ' + t.secteur : ''), 'Secteur d\'activité']);
+      (t.tels || []).forEach((x, i) => o.push(['tels', i, x.v, x.qui || 'Téléphone, à étiqueter']));
+      (t.mails || []).forEach((x, i) => o.push(['mails', i, x.v, x.qui || 'Mail']));
+      (t.adresses || []).forEach((x, i) => o.push(['adresses', i, F.adresseTexte(x), x.lib || 'Adresse']));
+      (t.sites || []).forEach((x, i) => o.push(['sites', i, x.v, x.lib || 'Lien']));
+      if (!o.length) return '<div class="cq-avis" role="alert"><b>Rien de reconnu</b>' + e(t.vide || 'Essaie la capture d\'écran, ou recopie les informations à la main.') + '</div>';
+      return '<div class="cf-trouve"><b>Trouvé' + (t.source ? ' · ' + e(t.source) : '') + '</b>' + o.map(x => '<label><input type="checkbox" checked data-pr="' + x[0] + '.' + x[1] + '"><span>' + e(x[2]) + '<i>' + e(x[3]) + '</i></span></label>').join('') + '<div class="cf-deux cf-tient" style="margin-top:8px"><button type="button" class="cq-b cq-p" data-f="prendre">Ajouter à la fiche</button><button type="button" class="cq-b" data-f="annuler">Laisser</button></div>' + (t.texteLu ? '<details style="margin:10px 0 0"><summary>Texte lu</summary><div class="cf-note" style="max-height:30vh">' + e(t.texteLu) + '</div></details>' : '') + '</div>';
+    }
+    function prendre() {
+      const t = trouve, garde = {}; Array.from(zone.querySelectorAll('[data-pr]')).forEach(c => { if (c.checked) garde[c.dataset.pr] = 1; });
+      const pris = { source: t.source, tels: [], mails: [], sites: [], adresses: [], personnes: [], societe: {} };
+      ['tels', 'mails', 'sites', 'adresses', 'personnes'].forEach(k => (t[k] || []).forEach((x, i) => { if (garde[k + '.' + i]) pris[k].push(x); }));
+      Object.keys(t.societe || {}).forEach(k => { if (garde['societe.' + k]) f.societe[k] = t.societe[k]; });   // ce qui vient du registre remplace la saisie
+      if (garde['ape.0']) { f.ape = t.ape; if (!propre(f.secteur) || f.secteur === F.activite(f.ape)) f.secteur = t.secteur || F.activite(t.ape); }
+      (t.adresses || []).forEach((a, i) => { if (garde['adresses.' + i] && a.lib) { const k = F.adresseTexte(a).toLowerCase(), b = f.adresses.filter(x => F.adresseTexte(x).toLowerCase() === k)[0]; if (b && !propre(b.lib)) b.lib = a.lib; } });
+      F.fusionner(f, pris);
+      if (f.tels.filter(x => !propre(x.qui) && !F.estMobile(x.v)).length === 1 && !f.tels.some(x => x.qui === 'Standard')) f.tels.filter(x => !propre(x.qui) && !F.estMobile(x.v))[0].qui = 'Standard';
+      trouve = null; resSoc = null; att = ''; ['pers', 'coord', 'soc', 'adr', 'sec'].forEach(k => { ouverts[k] = true; }); garder(); dessinerF(); O.info('Ajouté à la fiche');
+    }
+    const montrer = (t, a) => { trouve = t; att = a || ''; const z = zone.querySelector('[data-trouve]'), w = zone.querySelector('[data-att]'); if (z) z.innerHTML = vueTrouve(); if (w) w.textContent = att; if (z && t) z.scrollIntoView({ block: 'nearest' }); };
+    const attendre = t => { att = t; const w = zone.querySelector('[data-att]'); if (w) w.textContent = t; };
+
+    /* ---------- lire un texte collé : lien Maps, LinkedIn, site, signature ---------- */
+    async function analyser(texte) {
+      texte = propre(texte); if (!texte) { O.info('Colle d\'abord un lien ou un texte.'); return; }
+      const r = I.texte(texte, 'Texte collé'), seul = texte.split(/\s+/).length === 1;
+      if (r.maps.length) return lireMaps(r.maps[0], texte);
+      if (r.linkedin.length) { const l = I.lireLinkedIn(r.linkedin[0]); if (l) { r.source = 'LinkedIn'; r.sites = [{ v: l.url, lib: 'LinkedIn' }]; if (l.genre === 'personne') { r.personnes = [{ prenom: l.prenom, nom: l.nom }]; r.vide = ''; } else { r.societe.nom = r.societe.nom || l.nom; } montrer(r, l.genre === 'personne' ? 'LinkedIn ne montre pas les profils sans compte : le nom vient du lien. Pour le reste, fais une capture du profil.' : 'Cherche maintenant la société dans le registre.'); const s = zone.querySelector('[data-soc]'); if (s && l.genre === 'societe' && !propre(s.value)) s.value = l.nom; return; } }
+      if (seul && r.sites.length === 1 && H.lireWeb) { montrer(null, 'Lecture du site…'); try { const s = await I.lireSite(web, r.sites[0].v); s.sites.unshift(r.sites[0]); s.source = 'Site web'; return montrer(s, ''); } catch (x) { return montrer(r, 'Le site n\'a pas répondu (' + x.message + ').'); } }
+      r.source = /@/.test(texte) && texte.split('\n').length > 2 ? 'Mail' : 'Texte collé'; montrer(r, '');
+      if (!r.societe.nom && r.indice) { const s = zone.querySelector('[data-soc]'); if (s && !propre(s.value)) s.value = r.indice; }
+    }
+    async function lireMaps(lien, texte) {
+      let u = lien.replace(/[.,;)]+$/, ''); if (!/^https?:/i.test(u)) u = 'https://' + u;
+      attendre('Lecture du lien Google Maps…');
+      if (I.estCourt(u)) { if (!H.lireWeb) { montrer({ vide: 'Un lien court (maps.app.goo.gl) ne s\'ouvre que dans l\'appli. Ici, ouvre-le, puis copie l\'adresse longue de la page.' }, ''); return; } try { u = await web.suivre(u) || u; } catch (x) { return montrer({ vide: 'Le lien ne répond pas (' + x.message + ').' }, ''); } }
+      const m = I.lireMaps(u), part = I.partageMaps(texte), t = { source: 'Google Maps', tels: [], mails: [], sites: [{ v: lien, lib: 'Google Maps' }], adresses: [], personnes: [], societe: {} };
+      const nom = propre(m.nom) || part.nom; if (nom) t.societe.nom = nom;
+      if (part.adresse) { const a = I.texte(part.adresse).adresses[0]; if (a) t.adresses.push(Object.assign(a, { lib: '' })); }
+      if (m.lat == null) { montrer(t, nom ? '' : 'Ce lien ne contient ni nom ni position. Partage le lieu depuis Google Maps vers la Caisse, ou colle le nom et l\'adresse.'); return; }
+      try { attendre('Adresse…'); const a = await I.adresseDe(web, m.lat, m.lng); if (a && !t.adresses.length && a.distance < 120) t.adresses.push(a); } catch (x) { /* adresse facultative */ }
+      try { if (nom) { attendre('OpenStreetMap…'); const o = await I.osm(web, nom, m.lat, m.lng); if (o) { t.tels = o.tels; t.mails = o.mails; t.sites = t.sites.concat(o.sites); if (!t.adresses.length) t.adresses = o.adresses; } } } catch (x) { /* OSM facultatif */ }
+      try {
+        attendre('Registre des entreprises…'); const cp = (t.adresses[0] || {}).cp; let l = nom ? await I.chercherSociete(web, nom, { cp }) : [];
+        if (!l.length && nom && cp) l = await I.chercherSociete(web, nom, { dep: cp.slice(0, 2) });
+        if (!l.length) l = (await I.chercherAutour(web, m.lat, m.lng)).filter(x => nom && I.resume(x).toLowerCase().indexOf(nom.toLowerCase().split(' ')[0]) >= 0);
+        if (l.length === 1) { const g = I.depuisRegistre(l[0], (l[0].matching_etablissements || []).filter(x => x.code_postal === cp).map(x => x.siret)[0]); fusion(t, g); }
+        else if (l.length > 1) { resSoc = l; montrer(t, ''); trouveMaps = t; return; }
+      } catch (x) { attendre('Registre indisponible (' + x.message + ').'); }
+      montrer(t, t.tels.length ? '' : 'Pas de téléphone public trouvé pour ce lieu : Google le garde pour son service payant. Lis le site de la société, ou fais une capture de la fiche Maps.');
+    }
+    let trouveMaps = null;
+    const fusion = (t, g) => { t.societe = Object.assign({}, g.societe, t.societe.nom && !g.societe.nom ? { nom: t.societe.nom } : {}); t.ape = g.ape; t.secteur = g.secteur; g.adresses.forEach(a => { const k = F.adresseTexte(a).toLowerCase(); const b = t.adresses.filter(x => propre(x.cp) === propre(a.cp))[0]; if (b && !b.lib) b.lib = a.lib; else if (!t.adresses.some(x => F.adresseTexte(x).toLowerCase() === k)) t.adresses.push(a); }); t.sites = t.sites.concat(g.sites); t.source = t.source ? t.source + ' et registre' : g.source; if (t.adresses.some(x => x.lib === 'Siège')) t.adresses.forEach(x => { if (!x.lib) x.lib = 'Établissement'; }); };
+
+    /* ---------- registre ---------- */
+    async function chercherSoc() {
+      const q = propre((zone.querySelector('[data-soc]') || {}).value); if (!q) { O.info('Écris le nom de la société, son SIREN ou son SIRET.'); return; }
+      attendre('Registre des entreprises…'); trouveMaps = null;
+      try { const cp = propre((f.adresses.filter(a => propre(a.cp))[0] || {}).cp), n = q.replace(/\s/g, ''); let l = await I.chercherSociete(web, q, {});
+        const rang = x => ((x.siege || {}).code_postal === cp || (x.matching_etablissements || []).some(y => y.code_postal === cp) ? 0 : cp && (x.siege || {}).code_postal && x.siege.code_postal.slice(0, 2) === cp.slice(0, 2) ? 1 : 2) + (x.etat_administratif === 'C' ? 3 : 0);
+        l = l.map((x, i) => [rang(x), i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+        if (!l.length) { montrer({ vide: 'Aucune société trouvée. Vérifie l\'orthographe, ou essaie le SIREN (sur une facture, en bas de page).' }, ''); return; }
+        if (l.length === 1) { const g = I.depuisRegistre(l[0], n.length === 14 ? n : null); montrer(g, ''); return; } resSoc = l; montrer({ societe: {} }, '');
+      } catch (x) { montrer({ vide: 'Le registre ne répond pas (' + x.message + '). Réessaie plus tard.' }, ''); }
+    }
+
+    /* ---------- capture d'écran ---------- */
+    async function capture(fichier) {
+      if (!fichier) return; if (!H.ocr) { O.info('La lecture des captures n\'est pas installée ici.'); return; }
+      attendre('Lecture de la capture… (la première fois, une dizaine de secondes)');
+      try { const t = await H.ocr(fichier, p => attendre('Lecture de la capture… ' + Math.round(p * 100) + ' %')); const r = I.texte(t, 'Capture d\'écran'); r.texteLu = t; if (I.vide(r)) r.vide = 'Le texte est lu, mais rien d\'utile n\'y est reconnu. Il est dans « Texte lu » : copie ce qu\'il te faut.'; montrer(r, '');
+      } catch (x) { montrer({ vide: 'Capture illisible (' + x.message + ').' }, ''); }
+    }
+
+    /* ---------- sorties ---------- */
+    const nomFichier = (x, ext) => (F.titre(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 _.-]+/g, ' ').trim().slice(0, 60) || 'contact') + '.' + ext;
+    async function sortir(q) {
+      try {
+        if (q === 'csv') O.info(await O.fichier(nomFichier(f, 'csv'), 'text/csv', new Uint8Array(utf8(F.csvGoogle([f])))) || 'Fichier prêt');
+        else if (q === 'vcf') O.info(await O.fichier(nomFichier(f, 'vcf'), 'text/vcard', new Uint8Array(utf8(F.vcard(f)))) || 'Fichier prêt');
+        else if (q === 'partager') await H.partager(nomFichier(f, 'vcf'), 'text/vcard', new Uint8Array(utf8(F.vcard(f))));
+        else if (q === 'tel') O.info(await H.ajouterContact(f) || 'Vérifie puis enregistre dans l\'appli Contacts');
+        else if (q === 'copier') { await H.copier(F.note(f)); O.info('Note copiée'); }
+        else if (q === 'qr') O.versQR(JSON.parse(JSON.stringify(f)));
+      } catch (x) { O.info('Impossible : ' + (x && x.message || x)); }
+    }
+
+    /* ---------- dessin, saisie ---------- */
+    const ajuster = t => { t.style.height = '46px'; t.style.height = Math.max(46, t.scrollHeight + 2) + 'px'; };
+    function dessinerF() { zone.innerHTML = vue === 'liste' ? vueListe() : vueFiche(); Array.from(zone.querySelectorAll('textarea.cf-a1,textarea.cf-ag')).forEach(ajuster); }
+    zone.addEventListener('keydown', v => { if (v.key === 'Enter' && v.target.matches('textarea.cf-a1')) { v.preventDefault(); v.target.blur(); } });
+    zone.addEventListener('toggle', v => { if (v.target.matches && v.target.matches('details[open]')) Array.from(v.target.querySelectorAll('textarea.cf-a1,textarea.cf-ag')).forEach(ajuster); }, true);
+    const ouvrir = id => { f = fiches.filter(x => x.id === id)[0]; if (!f) return; vue = 'fiche'; trouve = null; resSoc = null; att = ''; ouverts = { pers: true, coord: true }; dessinerF(); window.scrollTo(0, 0); };
+    const nouvelle = () => { f = F.nouvelle(); fiches.unshift(f); vue = 'fiche'; trouve = null; resSoc = null; att = ''; ouverts = { auto: true, pers: true }; garder(); dessinerF(); window.scrollTo(0, 0); return f; };
+    const poser = (chemin, v) => { const p = chemin.split('.'); let o = f; for (let i = 0; i < p.length - 1; i++) { if (o[p[i]] == null) o[p[i]] = {}; o = o[p[i]]; } o[p[p.length - 1]] = v; };
+    const NOUVEAU = { personnes: () => ({ prenom: '', nom: '', fonction: '', interets: '' }), tels: () => ({ v: '', qui: '' }), mails: () => ({ v: '', qui: '' }), sites: () => ({ v: '', lib: '' }), adresses: () => ({ lib: f.adresses.length ? 'Succursale' : 'Siège', rue: '', complement: '', cp: '', ville: '', pays: 'France' }), machines: () => ({ type: '', nombre: '1', marque: '', modele: '', annee: '', cn: '', capacites: '', options: '', etat: '', projet: '', remarques: '' }) };
+    const BLOC = { personnes: 'pers', tels: 'coord', mails: 'coord', sites: 'coord', adresses: 'adr', machines: 'mach' };
+    zone.addEventListener('click', v => {
+      const b = v.target.closest('button'); if (!b || !zone.contains(b)) return; const d = b.dataset;
+      if (d.ouvre) { if (Date.now() - glisse.t > 400) ouvrir(d.ouvre); }
+      else if (d.ajout) { f[d.ajout].push(NOUVEAU[d.ajout]()); ouverts[BLOC[d.ajout]] = true; garder(); dessinerF(); const l = zone.querySelectorAll('[data-l="' + d.ajout + '"]'), z = l[l.length - 1]; if (z) { const i = z.querySelector('input,select'); if (i) i.focus(); } }
+      else if (d.suppr) { const p = d.suppr.split('.'), x = f[p[0]].splice(+p[1], 1)[0]; garder(); dessinerF(); O.info('Retiré', 'Annuler', () => { f[p[0]].splice(+p[1], 0, x); garder(); dessinerF(); }); }
+      else if (d.double) { const m = JSON.parse(JSON.stringify(f.machines[+d.double])); f.machines.splice(+d.double + 1, 0, m); garder(); dessinerF(); }
+      else if (d.soci) { const x = resSoc[+d.soci], t = trouveMaps; resSoc = null; trouveMaps = null; const cp = t && t.adresses[0] && t.adresses[0].cp, g = I.depuisRegistre(x, cp ? (x.matching_etablissements || []).filter(y => y.code_postal === cp && y.etat_administratif !== 'F').map(y => y.siret)[0] : null); if (t) { fusion(t, g); montrer(t, ''); } else montrer(g, ''); }
+      else if (d.f === 'nouvelle') nouvelle(); else if (d.f === 'liste') { garder(); vue = 'liste'; f = null; dessinerF(); }
+      else if (d.f === 'analyser') analyser(zone.querySelector('[data-coller]').value); else if (d.f === 'capture') zone.querySelector('[data-fcapture]').click();
+      else if (d.f === 'societe') chercherSoc(); else if (d.f === 'prendre') prendre(); else if (d.f === 'annuler') { trouve = null; resSoc = null; trouveMaps = null; montrer(null, ''); }
+      else if (d.f === 'site') { const s = f.sites.filter(x => !/linkedin|google|maps|facebook|pappers|annuaire/i.test(x.v))[0]; attendre('Lecture du site…'); I.lireSite(web, s.v).then(r => montrer(r, I.vide(r) ? '' : ''), x => montrer({ vide: 'Le site ne répond pas (' + x.message + ').' }, '')); }
+      else if (d.f === 'apelib') { f.secteur = F.activite(f.ape); garder(); zone.querySelector('[data-c=secteur]').value = f.secteur; b.remove(); plusTard(); }
+      else if (d.f === 'supprimer') { const i = fiches.indexOf(f), x = f; fiches.splice(i, 1); f = null; vue = 'liste'; garder(); dessinerF(); O.info('Fiche supprimée', 'Annuler', () => { fiches.splice(i, 0, x); garder(); dessinerF(); }); }
+      else if (d.f === 'toutcsv') O.fichier('contacts-google.csv', 'text/csv', new Uint8Array(utf8(F.csvGoogle(fiches)))).then(m => O.info(m || 'Fichier prêt'), x => O.info('Impossible : ' + x.message));
+      else if (d.f === 'ouvrirvcf') zone.querySelector('[data-fvcf]').click();
+      else if (d.f) sortir(d.f);
+    });
+    zone.addEventListener('input', v => { const t = v.target, d = t.dataset; if (t.matches('textarea.cf-a1')) { if (/\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' '); ajuster(t); } else if (t.matches('textarea.cf-ag')) ajuster(t); if (d.c && f) { poser(d.c, t.value); plusTard(); } else if ('filtre' in d) { filtre = t.value; const p = t.selectionStart; dessinerF(); const n = zone.querySelector('[data-filtre]'); n.focus(); n.setSelectionRange(p, p); } });
+    zone.addEventListener('change', v => {
+      const t = v.target, d = t.dataset, fi = t.files && t.files[0];
+      if (d.c && f) {   // mise en forme à la sortie du champ : Prénom, NOM, téléphone, numéros
+        let x = t.value; const k = d.c.split('.').pop();
+        if (k === 'prenom') x = F.prenom(x); else if (k === 'nom' && /^personnes/.test(d.c)) x = F.nom(x); else if (/^tels\.\d+\.v$/.test(d.c) && F.tel(x)) x = F.tel(x).local; else if (k === 'qui' && /^\S+\s+\S+/.test(x) && F.ETIQ_TEL.concat(F.ETIQ_MAIL).indexOf(x) < 0) { const n = F.couperNom(x); x = F.nomComplet(n); }
+        else if (k === 'siren' || k === 'siret') { x = x.replace(/\D/g, ''); if (k === 'siren' && F.sirenValide(x) && !propre(f.societe.tva)) f.societe.tva = F.tva(x); if (k === 'siret' && F.siretValide(x) && !propre(f.societe.siren)) { f.societe.siren = x.slice(0, 9); if (!propre(f.societe.tva)) f.societe.tva = F.tva(f.societe.siren); } }
+        else if (k === 'ape') x = x.toUpperCase().replace(/\s/g, '').replace(/^(\d\d)(\d\d)/, '$1.$2');
+        poser(d.c, x); if (x !== t.value) t.value = x; garder(); retoucher(d.c);
+      }
+      else if ('fcapture' in d && fi) { capture(fi); t.value = ''; }
+      else if ('fvcf' in d && fi) { const r = new FileReader(); r.onload = () => { const l = String(r.result).split(/END:VCARD/i).filter(x => /BEGIN:VCARD/i.test(x)).map(x => F.depuisVcard(x + 'END:VCARD')); l.forEach(x => { x.imports.push({ source: 'Carte de visite (.vcf)', date: F.aujourdhui() }); fiches.unshift(x); }); garder(); dessinerF(); O.info(l.length + ' fiche' + (l.length > 1 ? 's' : '') + ' ajoutée' + (l.length > 1 ? 's' : '')); }; r.readAsText(fi); t.value = ''; }
+    });
+    /* Après une saisie, on retouche seulement ce qui en dépend : redessiner ferait perdre le champ suivant. */
+    function retoucher(c) {
+      const vf = (k, v) => { const i = zone.querySelector('[data-c="' + k + '"]'); if (i && i.value !== (v || '')) { i.value = v || ''; if (i.matches('textarea.cf-a1,textarea.cf-ag')) ajuster(i); } };
+      vf('societe.siren', f.societe.siren); vf('societe.tva', f.societe.tva);
+      const m = /^(personnes|adresses|machines)\.(\d+)/.exec(c); if (m) { const x = f[m[1]][+m[2]], b = zone.querySelector('[data-l="' + m[1] + '"][data-i="' + m[2] + '"] .cf-ent b');
+        if (b) b.textContent = m[1] === 'personnes' ? F.nomComplet(x) || 'Personne ' + (+m[2] + 1) : m[1] === 'adresses' ? propre(x.lib) || 'Adresse ' + (+m[2] + 1) : [propre(x.type), propre(x.marque)].filter(y => y).join(' · ') || 'Machine ' + (+m[2] + 1); }
+      if (/^personnes/.test(c)) { const d = zone.querySelector('#cf-dl-tel'); if (d) { const t = document.createElement('div'); t.innerHTML = listes(); ['cf-dl-tel', 'cf-dl-mail'].forEach(id => { const n = t.querySelector('#' + id), o = zone.querySelector('#' + id); if (n && o) o.innerHTML = n.innerHTML; }); } }
+      if (c === 'ape') { const z = zone.querySelector('[data-f=apelib]'), l = F.activite(f.ape), html = l && l !== propre(f.secteur) ? '<button type="button" class="cq-b cq-plein" data-f="apelib">Mettre « ' + e(l) + ' »</button>' : ''; if (z) z.outerHTML = html || ''; else if (html) zone.querySelector('[data-c=ape]').closest('label').insertAdjacentHTML('afterend', html); }
+    }
+    zone.addEventListener('toggle', v => { const b = v.target.closest && v.target.closest('[data-bloc]'); if (b && b === v.target) ouverts[b.dataset.bloc] = b.open; }, true);
+
+    /* Appui long : déplacer une fiche dans la liste, ou une ligne dans sa rubrique (par la poignée ⠿). */
+    const glisse = { el: null, cible: null, min: 0, x: 0, y: 0, t: 0 };
+    const fin = ok => { clearTimeout(glisse.min); glisse.min = 0; const a = glisse.el, b = glisse.cible; if (!a) return; a.classList.remove('cf-pris'); if (b) b.classList.remove('cf-cible'); glisse.el = glisse.cible = null; glisse.t = Date.now(); if (!ok || !b || b === a) return;
+      if (a.dataset.id) { const i = fiches.map(x => x.id).indexOf(a.dataset.id), j = fiches.map(x => x.id).indexOf(b.dataset.id), x = fiches.splice(i, 1)[0]; fiches.splice(j, 0, x); }
+      else { const l = f[a.dataset.l], i = +a.dataset.i, j = +b.dataset.i, x = l.splice(i, 1)[0]; l.splice(j, 0, x); }
+      garder(); const y = window.scrollY; dessinerF(); window.scrollTo(0, y); };
+    zone.addEventListener('pointerdown', v => { const g = v.target.closest('[data-grip]'), li = v.target.closest('.cf-li li'), el = g ? g.closest('[data-l]') : li; if (!el) return; glisse.x = v.clientX; glisse.y = v.clientY; glisse.min = setTimeout(() => { glisse.el = el; el.classList.add('cf-pris'); if (navigator.vibrate) navigator.vibrate(15); }, g ? 300 : 450); });
+    const bouge = v => { if (!zone.isConnected) { document.removeEventListener('pointermove', bouge); document.removeEventListener('pointerup', leve); document.removeEventListener('pointercancel', annule); return; }
+      if (!glisse.el) { if (glisse.min && Math.abs(v.clientX - glisse.x) + Math.abs(v.clientY - glisse.y) > 10) { clearTimeout(glisse.min); glisse.min = 0; } return; }
+      if (v.clientY < 70) window.scrollBy(0, -12); else if (v.clientY > window.innerHeight - 70) window.scrollBy(0, 12);   // près d'un bord, l'écran suit le doigt
+      const a = document.elementFromPoint(v.clientX, v.clientY), b = a && (glisse.el.dataset.id ? a.closest('.cf-li li') : a.closest('[data-l="' + glisse.el.dataset.l + '"]')); if (b !== glisse.cible) { if (glisse.cible) glisse.cible.classList.remove('cf-cible'); glisse.cible = b; if (b && b !== glisse.el) b.classList.add('cf-cible'); } }, leve = () => fin(true), annule = () => fin(false);
+    document.addEventListener('pointermove', bouge); document.addEventListener('pointerup', leve); document.addEventListener('pointercancel', annule);
+    zone.addEventListener('touchmove', v => { if (glisse.el) v.preventDefault(); }, { passive: false }); zone.addEventListener('contextmenu', v => { if (v.target.closest('.cf-li li,[data-grip]')) v.preventDefault(); });
+
+    dessinerF();
+    return {
+      dessiner: dessinerF, liste: () => fiches, retour: () => { if (vue === 'fiche') { garder(); vue = 'liste'; f = null; dessinerF(); return true; } return false; },
+      ouvrir, nouvelle,
+      /* Un partage reçu d'une autre appli (texte ou image) : nouvelle fiche, et on la remplit. */
+      recevoir: o => { nouvelle(); if (o.texte) { const c = zone.querySelector('[data-coller]'); if (c) c.value = o.texte; analyser(o.texte); } else if (o.image) capture(o.image); },
+      depuisVcard: txt => { const x = F.depuisVcard(txt); x.imports.push({ source: 'QR code lu', date: F.aujourdhui() }); fiches.unshift(x); garder(); ouvrir(x.id); },
+      etat: () => ({ vue, fiches: fiches.length, ouverte: f ? f.id : null })
+    };
+  };
+
+  /* Lecture du texte d'une image, sur l'appareil (Tesseract, Apache 2.0, chargé au premier besoin).
+     dossier : où sont tesseract.min.js, worker.min.js, tesseract-core-lstm.js/.wasm et fra.traineddata.gz. */
+  Codes.lecteurTexte = function (dossier) {
+    let ouvrier = null;
+    const charger = () => new Promise((ok, ko) => { if (window.Tesseract) return ok(); const s = document.createElement('script'); s.src = dossier + 'tesseract.min.js'; s.onload = ok; s.onerror = () => ko(new Error('lecteur absent')); document.head.appendChild(s); });
+    return async (image, progres) => {
+      await charger(); const abs = u => new URL(u, location.href).href; let suivi = null;
+      if (!ouvrier) ouvrier = window.Tesseract.createWorker('fra', 1, { workerPath: abs(dossier + 'worker.min.js'), corePath: abs(dossier + 'tesseract-core-lstm.js'), langPath: abs(dossier.replace(/\/?$/, '/')), gzip: true, cacheMethod: 'none', workerBlobURL: false, logger: m => { if (suivi && m.status === 'recognizing text') suivi(m.progress); } });
+      const w = await ouvrier; suivi = progres || null; const r = await w.recognize(image); suivi = null; return r.data.text;
+    };
+  };
   /* L'écran. Codes.monter(element, hote) : tout ce qui touche au téléphone passe par « hote » (voir docs/PONT.md). */
   const CSS_CODES = `
 .cq{color:var(--cq-fg);font-size:16px;line-height:1.4;--cq-fg:var(--fg,#2b2726);--cq-doux:var(--muted,#6f6965);--cq-carte:var(--card,#fff);--cq-trait:var(--line,#d9d4d1);--cq-champ:var(--field,#f8f6f5);--cq-acc:var(--red,#b8322b);--cq-sur:var(--on-red,#fff);--cq-mal:var(--bad,#b8322b)}
@@ -2119,7 +2733,7 @@ var Codes = (function () {
 .cq button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cq button:focus,.cq input:focus,.cq textarea:focus,.cq select:focus{outline:2px solid var(--cq-acc);outline-offset:1px}
 .cq-ong{display:flex;border-bottom:1px solid var(--cq-trait);margin-bottom:14px}
-.cq .cq-ong button{flex:1 1 auto;min-width:44px;min-height:46px;padding:0 4px;font-weight:600;font-size:15px;color:var(--cq-doux);border-bottom:3px solid transparent}
+.cq .cq-ong button{flex:1 1 auto;min-width:44px;min-height:46px;padding:0 3px;font-weight:600;font-size:15px;color:var(--cq-doux);border-bottom:3px solid transparent}
 .cq .cq-ong button[aria-selected=true]{color:var(--cq-fg);border-color:var(--cq-acc)}
 .cq-deux{display:block}
 .cq-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));grid-gap:6px;margin:0 0 14px}
@@ -2161,7 +2775,8 @@ var Codes = (function () {
 .cq-info{position:fixed;left:12px;right:12px;bottom:18px;z-index:60;background:#2b2726;color:#fff;border-radius:12px;padding:12px 14px;display:flex;align-items:center;max-width:520px;margin:0 auto;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 .cq-info span{flex:1}.cq .cq-info button{min-height:44px;padding:0 12px;font-weight:700;color:#ffd0cc}
 @media(min-width:820px){.cq-deux{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-gap:28px;align-items:start}.cq-droite{position:sticky;top:12px}}
-@media(max-width:359px){.cq .cq-ong button{font-size:13.5px}.cq-types{grid-template-columns:repeat(3,1fr)}.cq .cq-seg button{font-size:13px}}`;
+@media(max-width:389px){.cq .cq-ong button{font-size:13.5px;letter-spacing:-.2px}}
+@media(max-width:359px){.cq .cq-ong button{font-size:12.5px}.cq-types{grid-template-columns:repeat(3,1fr)}.cq .cq-seg button{font-size:13px}}`;
   const ICO = { texte: 'M5 6h14M12 6v13', url: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', ref: 'M4 4h7l9 9-7 7-9-9zM8 8h.01', wifi: 'M3 9c5-5 13-5 18 0M6.5 12.5c3-3 8-3 11 0M10 16c1-1 3-1 4 0M12 19h.01', contact: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 20c1-5 15-5 16 0', tel: 'M6 3h3l2 5-2 2c1 2 3 4 5 5l2-2 5 2v3c0 2-2 3-4 2C10 18 5 12 4 6c0-2 1-3 2-3z', sms: 'M4 5h16v11H10l-5 4v-4H4z', mail: 'M3 6h18v13H3zM3 7l9 7 9-7', geo: 'M12 21c-5-6-7-9-7-12a7 7 0 0114 0c0 3-2 6-7 12zM12 11a2 2 0 100-4 2 2 0 000 4z', agenda: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5', sepa: 'M18 7a6 6 0 100 10M4 10.5h9M4 13.5h9' };
   const SORTES = [['qr', 'QR'], ['datamatrix', 'Data Matrix'], ['code128', 'Code 128'], ['ean13', 'EAN-13']];
   const NOMS = { qr: 'QR code', datamatrix: 'Data Matrix', code128: 'Code 128', ean13: 'EAN-13' };
@@ -2173,6 +2788,9 @@ var Codes = (function () {
     const c = Codes.contenu(d.contenu), v = d.valeurs || {}; let t;
     if (d.sorte === 'ean13') t = v.t; else if (d.sorte === 'code128' && d.contenu === 'ref') t = exige(v.r, 'la référence'); else t = c.faire(v);
     const niveau = c.max && 'LMQH'.indexOf(d.niveau) > 'LMQH'.indexOf(c.max) ? c.max : d.niveau;   // le virement SEPA impose la correction M
+    if (d.sorte === 'qr' && c.fiche) {   // une fiche complète est longue : on baisse la correction plutôt que de couper la note
+      const L = 'LMQH', n0 = L.indexOf(niveau || 'H'); for (let k = n0; k >= 0; k--) { try { const q = Codes.encodeurs.qr(t, { niveau: L[k], monter: false }); q.contenu = t; if (k < n0) q.baisse = L[k]; return q; } catch (x) { if (!(x instanceof ErreurCode) || !k) throw new ErreurCode('La fiche est trop longue pour un QR code. Coche « Note courte ».'); } }
+    }
     const code = Codes.encodeurs[d.sorte](t, d.sorte === 'qr' ? { niveau: niveau || 'H', monter: !c.max } : {}); code.contenu = t; return code;
   };
   Codes.optionsDe = (d, leg) => ({ largeur: Math.max(5, Math.min(600, nombre(d.largeur) || 30)), hauteur: d.sorte === 'code128' || d.sorte === 'ean13' ? Math.max(4, nombre(d.hauteur) || 12) : 0, legende: leg, couleur: d.couleur, fond: d.fond, logo: d.logo || null, logoPart: (+d.logoPart || 20) / 100 });
@@ -2186,6 +2804,7 @@ var Codes = (function () {
     }, hote || {});
     const lireJ = (k, d) => { try { const v = JSON.parse(H.lire(k)); return v == null ? d : v; } catch (e) { return d; } }, ecrireJ = (k, v) => H.ecrire(k, JSON.stringify(v));
     const DEFAUT = { contenu: 'texte', valeurs: {}, sorte: 'qr', niveau: 'H', largeur: '30', hauteur: '12', leg: 'auto', legende: '', couleur: '#000000', fond: '#ffffff', logo: '', logoPart: 20 };
+    let fichesV = null;
     let D = Object.assign({}, DEFAUT, lireJ('reglages', {}), { valeurs: {} }), ong = 'faire', histo = lireJ('historique', []), ordre = lireJ('ordre', []), saisies = {}, code = null, erreur = '', idOuvert = null;
     let S = Object.assign({ texte: '', format: 'a4-3x8', depart: '0', reperes: false, l: '50', h: '30', sorte: 'qr', largeur: '25', niveau: 'H', legende: true }, lireJ('serie', {})), lu = null;
     if (!document.getElementById('cq-css')) { const s = document.createElement('style'); s.id = 'cq-css'; s.textContent = CSS_CODES; document.head.appendChild(s); }
@@ -2207,11 +2826,18 @@ var Codes = (function () {
     }
     const impossible = s => (s === 'ean13' && D.contenu !== 'texte') || (s === 'code128' && D.contenu !== 'texte' && D.contenu !== 'ref') || (s === 'datamatrix' && D.contenu === 'sepa');
 
+    const listeFiches = () => fichesV ? fichesV.liste() : lireJ('fiches', []);
+    function formFiche() {
+      const L = listeFiches(), v = D.valeurs, id = v.fiche && v.fiche.id;
+      if (!L.length && !v.fiche) return '<p class="cq-vide" style="padding:4px 0 12px">Le QR code d\'un contact reprend sa fiche, note comprise.</p><button type="button" class="cq-b cq-p cq-plein" data-fich="nouvelle">Créer une fiche contact</button>';
+      return '<label class="cq-c"><span>Fiche</span><select data-fichsel>' + (v.fiche && !L.some(x => x.id === id) ? '<option value="">' + e(Codes.fiche.titre(v.fiche)) + '</option>' : '') + L.map(x => '<option value="' + x.id + '"' + (x.id === id ? ' selected' : '') + '>' + e(Codes.fiche.titre(x) + (Codes.fiche.sousTitre(x) ? ' · ' + Codes.fiche.sousTitre(x) : '')) + '</option>').join('') + '</select></label>'
+        + '<label class="cq-case"><input type="checkbox" data-court' + (v.court ? ' checked' : '') + '>Note courte (sans liens ni historique)</label><div class="cq-sorties"><button type="button" class="cq-b" data-fich="modifier">Modifier la fiche</button><button type="button" class="cq-b" data-fich="nouvelle">Nouvelle fiche</button></div>';
+    }
     function vueFaire() {
       const c = Codes.contenu(D.contenu), barre = D.sorte === 'code128' || D.sorte === 'ean13';
       if (impossible(D.sorte)) D.sorte = 'qr';
       return '<div class="cq-deux"><div><div class="cq-types" role="group" aria-label="Contenu du code">' + ordonnes().map(x => '<button type="button" data-type="' + x.id + '" aria-pressed="' + (x.id === D.contenu) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICO[x.id] + '"/></svg>' + e(x.nom) + '</button>').join('') + '</div>'
-        + '<div data-form>' + (D.sorte === 'ean13' ? champ({ id: 't', nom: 'Numéro : 12 ou 13 chiffres', mode: 'numeric', ex: '376000000001' }, D.valeurs.t) : c.champs.map(x => champ(x, D.valeurs[x.id])).join('')) + '</div></div>'
+        + '<div data-form>' + (c.fiche && D.sorte !== 'ean13' ? formFiche() : D.sorte === 'ean13' ? champ({ id: 't', nom: 'Numéro : 12 ou 13 chiffres', mode: 'numeric', ex: '376000000001' }, D.valeurs.t) : c.champs.map(x => champ(x, D.valeurs[x.id])).join('')) + '</div></div>'
         + '<div class="cq-droite">' + seg('sorte', SORTES, D.sorte, impossible) + '<div class="cq-vue"></div><div class="cq-fiche"></div><div data-avis></div><div class="cq-sorties" data-sorties>'
         + '<button type="button" class="cq-b cq-p" data-s="png">Image</button><button type="button" class="cq-b" data-s="pdf">PDF</button><button type="button" class="cq-b" data-s="svg">SVG</button><button type="button" class="cq-b" data-s="copier">Copier</button>' + (H.partager ? '<button type="button" class="cq-b" data-s="partager">Partager</button>' : '') + (H.imprimer ? '<button type="button" class="cq-b" data-s="imprimer">Imprimer</button>' : '') + '</div>'
         + '<details data-reg' + (vueFaire.ouvert ? ' open' : '') + '><summary>Taille et habillage</summary><div class="cq-rang"><label class="cq-c"><span>Largeur en mm</span><input type="text" inputmode="decimal" data-d="largeur" value="' + e(D.largeur) + '"></label>' + (barre ? '<label class="cq-c"><span>Hauteur en mm</span><input type="text" inputmode="decimal" data-d="hauteur" value="' + e(D.hauteur) + '"></label>' : '') + '</div>'
@@ -2221,12 +2847,12 @@ var Codes = (function () {
         + (D.sorte === 'qr' ? '<button type="button" class="cq-b cq-plein" data-logo>' + (D.logo ? 'Retirer le logo' : 'Mettre un logo au centre') + '</button>' : '') + '<input type="file" accept="image/*" hidden data-flogo></details></div></div>';
     }
     function actualiser() {
-      if (ong !== 'faire') return; code = null; erreur = ''; const v = q('.cq-vue'), vide = Object.keys(D.valeurs).every(k => !propre(D.valeurs[k] === true ? '' : D.valeurs[k]) || /^(k|g)$/.test(k));
+      if (ong !== 'faire') return; code = null; erreur = ''; const v = q('.cq-vue'), vide = Codes.contenu(D.contenu).fiche && D.sorte !== 'ean13' ? !D.valeurs.fiche && !propre(D.valeurs.p) && !propre(D.valeurs.n) && !propre(D.valeurs.o) : Object.keys(D.valeurs).every(k => !propre(D.valeurs[k] === true || D.valeurs[k] === false ? '' : D.valeurs[k]) || /^(k|g)$/.test(k));
       const o = Codes.optionsDe(D, legende(D)); if (D.sorte !== 'qr') o.logo = null;
       if (!vide) try { code = Codes.fabriquer(D); } catch (x) { if (!(x instanceof ErreurCode)) throw x; erreur = x.message; }
       v.className = 'cq-vue' + (code && code.barres ? ' cq-large' : ''); v.innerHTML = code ? Codes.svg(code, o) : '<span>' + (vide ? 'Le code apparaît ici pendant que tu remplis.' : 'Pas encore de code') + '</span>';
       const p = code && plan(code, o); q('.cq-fiche').textContent = code ? NOMS[D.sorte] + ' · ' + fr(p.L) + ' × ' + fr(p.H) + ' mm · ' + (code.barres ? 'barre fine de ' : 'carrés de ') + fr(p.module, 2) + ' mm' : '';
-      const l = code ? Codes.conseils(code, o) : erreur ? [erreur] : []; q('[data-avis]').innerHTML = l.length ? '<div class="cq-avis" role="alert"><b>' + (code ? 'Attention à la lecture' : 'À corriger') + '</b>' + l.map(e).join('<br>') + '</div>' : '';
+      const l = code ? Codes.conseils(code, o) : erreur ? [erreur] : []; if (code && code.baisse) l.unshift('Correction baissée à ' + { L: '7 %', M: '15 %', Q: '25 %' }[code.baisse] + ' pour que toute la fiche tienne. Imprime-le assez grand, ou coche « Note courte ».'); q('[data-avis]').innerHTML = l.length ? '<div class="cq-avis" role="alert"><b>' + (code ? 'Attention à la lecture' : 'À corriger') + '</b>' + l.map(e).join('<br>') + '</div>' : '';
       Array.from(R.querySelectorAll('[data-s]')).forEach(b => { b.disabled = !code; });
     }
     function garder(id) {
@@ -2276,7 +2902,7 @@ var Codes = (function () {
     /* Lire */
     const vueLire = () => '<button type="button" class="cq-b cq-p cq-plein" data-photo>Prendre le code en photo</button><button type="button" class="cq-b cq-plein" data-image>Choisir une image</button><input type="file" accept="image/*" capture="environment" hidden data-fl="1"><input type="file" accept="image/*" hidden data-fl="2"><div data-lu>' + resLu() + '</div>';
     const resLu = () => !lu ? '<p class="cq-vide">QR, Data Matrix, Code 128, EAN-13 et les autres codes courants. Tout se passe sur ce téléphone.</p>' : (lu.img ? '<img class="cq-photo" alt="" src="' + lu.img + '">' : '') + (lu.attente ? '<p class="cq-vide" role="status">Recherche du code…</p>' : lu.texte == null ? '<div class="cq-avis" role="alert"><b>Aucun code trouvé</b>' + e(lu.raison || 'Rapproche-toi, évite les reflets et cadre le code bien droit, avec un peu de blanc autour.') + '</div>'
-      : '<div class="cq-res"><h3>' + e(lu.r.nom) + '</h3><p>' + e(lu.r.resume) + '</p><div class="cq-sorties" style="margin:0">' + (lu.r.ouvrir || (lu.r.genre === 'ref' && H.ouvrirRef) ? '<button type="button" class="cq-b cq-p" data-lo>Ouvrir</button>' : '') + '<button type="button" class="cq-b" data-lc>Copier</button><button type="button" class="cq-b" data-lr>Refaire ce code</button></div><small style="margin-top:10px">' + e(lu.format || '') + '</small></div>');
+      : '<div class="cq-res"><h3>' + e(lu.r.nom) + '</h3><p>' + e(lu.r.resume) + '</p><div class="cq-sorties" style="margin:0">' + (lu.r.ouvrir || (lu.r.genre === 'ref' && H.ouvrirRef) ? '<button type="button" class="cq-b cq-p" data-lo>Ouvrir</button>' : '') + '' + (lu.r.genre === 'contact' ? '<button type="button" class="cq-b cq-p" data-lf>Créer une fiche</button>' : '') + '<button type="button" class="cq-b" data-lc>Copier</button><button type="button" class="cq-b" data-lr>Refaire ce code</button></div><small style="margin-top:10px">' + e(lu.format || '') + '</small></div>');
     async function lireImage(f) {
       if (!f) return; lu = { attente: 1, img: URL.createObjectURL(f) }; q('[data-lu]').innerHTML = resLu();
       try {
@@ -2293,14 +2919,18 @@ var Codes = (function () {
     }
 
     function dessiner() {
-      R.innerHTML = '<div class="cq-ong" role="tablist">' + [['faire', 'Fabriquer'], ['serie', 'Série'], ['lire', 'Lire'], ['histo', 'Historique']].map(o => '<button type="button" role="tab" data-ong="' + o[0] + '" aria-selected="' + (ong === o[0]) + '">' + o[1] + '</button>').join('') + '</div>' + (ong === 'faire' ? vueFaire() : ong === 'serie' ? vueSerie() : ong === 'lire' ? vueLire() : vueHisto());
+      R.innerHTML = '<div class="cq-ong" role="tablist">' + [['faire', 'Codes'], ['fiches', 'Fiches'], ['serie', 'Série'], ['lire', 'Lire'], ['histo', 'Historique']].map(o => '<button type="button" role="tab" data-ong="' + o[0] + '" aria-selected="' + (ong === o[0]) + '">' + o[1] + '</button>').join('') + '</div>' + (ong === 'faire' ? vueFaire() : ong === 'serie' ? vueSerie() : ong === 'lire' ? vueLire() : ong === 'fiches' ? '<div data-fiches></div>' : vueHisto());
+      if (ong === 'fiches') fichesV = Codes.ecranFiches(q('[data-fiches]'), H, { info, fichier: (n, m, o) => Promise.resolve(H.fichier(n, m, o)), versQR: versQR });
       actualiser(); bilan();
     }
+    const versQR = fiche => { saisies[D.contenu] = D.valeurs; D.contenu = 'contact'; D.valeurs = { fiche, court: false }; if (D.sorte !== 'qr' && D.sorte !== 'datamatrix') D.sorte = 'qr'; ong = 'faire'; dessiner(); window.scrollTo(0, 0); };
     const choisirType = id => { saisies[D.contenu] = D.valeurs; D.contenu = id; D.valeurs = saisies[id] || {}; idOuvert = null; if (impossible(D.sorte)) D.sorte = 'qr'; dessiner(); };
     let debut = 0;
     R.addEventListener('click', v => {
       const b = v.target.closest('button'); if (!b) return; const d = b.dataset;
-      if (d.ong) { ong = d.ong; dessiner(); } else if (d.type) { if (Date.now() - debut > 400) choisirType(d.type); }
+      if (d.fich) { const id = D.valeurs.fiche && D.valeurs.fiche.id; ong = 'fiches'; dessiner(); if (d.fich === 'nouvelle') fichesV.nouvelle(); else if (id) fichesV.ouvrir(id); }
+      else if ('lf' in d) { ong = 'fiches'; dessiner(); fichesV.depuisVcard(lu.texte); }
+      else if (d.ong) { ong = d.ong; dessiner(); } else if (d.type) { if (Date.now() - debut > 400) choisirType(d.type); }
       else if (d.s) sortir(d.s);
       else if (d.v) { const n = b.parentNode.dataset.seg; if (n === 'ssorte') { S.sorte = d.v; ecrireJ('serie', S); } else { D[n] = d.v; if (n === 'leg' && d.v === 'perso' && !D.legende) D.legende = legende(Object.assign({}, D, { leg: 'auto' })); if (n === 'sorte' && (d.v === 'code128' || d.v === 'ean13') && nombre(D.largeur) < 40) D.largeur = '40'; } dessiner(); }
       else if ('logo' in d) { if (D.logo) { D.logo = ''; dessiner(); } else q('[data-flogo]').click(); }
@@ -2315,7 +2945,9 @@ var Codes = (function () {
     let att = 0;
     const saisie = v => {
       const t = v.target, d = t.dataset, val = t.type === 'checkbox' ? t.checked : t.value;
-      if (d.k) { D.valeurs[d.k] = val; actualiser(); } else if (d.d) { D[d.d] = val; actualiser(); }
+      if ('fichsel' in d) { const x = listeFiches().filter(y => y.id === val)[0]; if (x) D.valeurs = { fiche: JSON.parse(JSON.stringify(x)), court: D.valeurs.court }; actualiser(); }
+      else if ('court' in d) { D.valeurs.court = val; actualiser(); }
+      else if (d.k) { D.valeurs[d.k] = val; actualiser(); } else if (d.d) { D[d.d] = val; actualiser(); }
       else if ('sansfond' in d) { D.fond = val ? 'aucun' : '#ffffff'; actualiser(); }
       else if (d.sk) { S[d.sk] = val; ecrireJ('serie', S); if (d.sk === 'format') dessiner(); else { clearTimeout(att); att = setTimeout(bilan, 250); } }
     };
@@ -2336,7 +2968,9 @@ var Codes = (function () {
     document.addEventListener('pointermove', bouge); document.addEventListener('pointerup', leve); document.addEventListener('pointercancel', annule);
     R.addEventListener('touchmove', v => { if (pris) v.preventDefault(); }, { passive: false }); R.addEventListener('contextmenu', v => { if (v.target.closest('[data-type]')) v.preventDefault(); });
     dessiner();
-    return { aller: o => { ong = o; dessiner(); }, ouvrir: (contenu, valeurs, sorte) => { D = Object.assign({}, D, { contenu, valeurs: valeurs || {}, sorte: sorte || 'qr' }); ong = 'faire'; dessiner(); }, lu: (texte, format) => { lu = { texte, format, r: Codes.reconnaitre(texte) }; ong = 'lire'; dessiner(); }, onglet: () => ong, etat: () => ({ onglet: ong, contenu: D.contenu, sorte: D.sorte, niveau: D.niveau, largeur: D.largeur }) };
+    return { fiches: () => { ong = 'fiches'; dessiner(); return fichesV; }, retour: () => ong === 'fiches' && fichesV ? fichesV.retour() : false,
+      recevoir: o => { ong = 'fiches'; dessiner(); fichesV.recevoir(o); },
+      aller: o => { ong = o; dessiner(); }, ouvrir: (contenu, valeurs, sorte) => { D = Object.assign({}, D, { contenu, valeurs: valeurs || {}, sorte: sorte || 'qr' }); ong = 'faire'; dessiner(); }, lu: (texte, format) => { lu = { texte, format, r: Codes.reconnaitre(texte) }; ong = 'lire'; dessiner(); }, onglet: () => ong, etat: () => ({ onglet: ong, contenu: D.contenu, sorte: D.sorte, niveau: D.niveau, largeur: D.largeur }) };
   };
   Codes.VERSION = '0.1.0';
   return Codes;
@@ -4235,8 +4869,19 @@ function codesMonter(view){
   const h={ lire:k=>store('codes.'+k), ecrire:(k,v)=>{ try{ localStorage.setItem('codes.'+k,v); return true; }catch(e){ return false; } }, lecteur:lecteurCodes };
   if(FICHIERS.pont()) Object.assign(h,{ fichier:(n,m,o)=>FICHIERS.appel('enregistrer',n,m,o), partager:(n,m,o)=>FICHIERS.appel('partager',n,m,o), copierImage:o=>FICHIERS.appel('copierImage','','image/png',o), ouvrir:u=>{ location.href=u; } });
   else h.fichier=FICHIERS.web;
+  // Fiches contacts : lecture des captures sur le téléphone, et dans l'appli lecture des sites et ajout aux contacts
+  h.ocr=Codes.lecteurTexte('ocr/'); h.copier=t=>Promise.resolve(clipCopy(t));
+  if(window.NB&&NB.lireWeb) h.lireWeb=(u,o)=>new Promise(ok=>{ const id='w'+Date.now()+Math.random(); WEB_ATT[id]=ok; NB.lireWeb(id,u,!!(o&&o.suivre)); setTimeout(()=>{ if(WEB_ATT[id]){ delete WEB_ATT[id]; ok({ok:false,message:'le site ne répond pas'}); } },40000); });
+  if(window.NB&&NB.ajouterContact) h.ajouterContact=f=>{ const F=Codes.fiche, p=f.personnes[0]||{}; const m=NB.ajouterContact(JSON.stringify({ nom:F.nomComplet(p)||f.societe.nom||'', societe:f.societe.nom||'', fonction:F.nomComplet(p)?(p.fonction||''):'', note:F.note(f), tels:f.tels.filter(x=>F.tel(x.v)).map(x=>({v:F.tel(x.v).inter,qui:x.qui||''})), mails:f.mails, adresses:f.adresses, sites:f.sites })); if(m) throw new Error(m); return 'Vérifie, puis enregistre dans Contacts'; };
   CODES_VUE=Codes.monter(c,h);
 }
+const WEB_ATT={};
+window.__nbWeb=(id,r)=>{ const f=WEB_ATT[id]; if(f){ delete WEB_ATT[id]; f(r); } };
+// Un lieu Google Maps, un texte ou une capture partagés depuis une autre appli : nouvelle fiche contact
+window.__partageRecu=o=>{
+  if(o.image){ const b=atob(o.image), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); o={ image:new Blob([u],{type:o.type||'image/jpeg'}) }; }
+  NET.sec='codes'; store('netSec','codes'); show('net'); setTimeout(()=>{ if(CODES_VUE) CODES_VUE.recevoir(o); },50);
+};
 
 // Petite animation : comment le partage fonctionne, en trois temps
 function ftAnim(){
@@ -4280,6 +4925,7 @@ const NET_SECS=[
  ['ft','Transfert de fichiers','Recevoir ou envoyer des fichiers entre ce téléphone et un ordinateur, par le Wi-Fi.'],
  ['ecran','Écran distant','Montrer cette appli en direct sur un ou plusieurs ordinateurs, par le Wi-Fi.'],
  ['num','Numériser','Photographier un papier : bords repérés, page redressée et nettoyée, PDF de plusieurs pages.'],
+ ['fiches','Fiches contacts','Une personne ou une société : numéros étiquetés, société, secteur, machines, rencontre. Depuis un lien Google Maps, LinkedIn ou une capture.'],
  ['codes','Codes','Fabriquer et lire des QR codes, Data Matrix et codes-barres. Planches d\'étiquettes à imprimer.'],
  ['rj45','Câblage RJ45','Codes de couleur, catégories, blindage, PoE et les erreurs qui font tomber un lien.'],
  ['fibre','Fibre optique','Monomode et multimode, connecteurs, pertes et budget optique.'],
@@ -4289,6 +4935,7 @@ const NET_SECS=[
 const NET_IC={ft:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="17" height="12" rx="2"/><path d="M7 19 H14"/><path d="M10.5 15 V19"/><path d="M22 9 V21"/><path d="M18.5 12.5 L22 9 L25.5 12.5"/><path d="M27 21 H17"/></svg>',
  ecran:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="14" rx="2"/><path d="M7 21h7"/><rect x="18" y="9" width="9" height="13" rx="2" fill="var(--chip)"/><path d="M22 19h1"/></svg>',
  num:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4h7l4 4v12H10z"/><path d="M13 12h5M13 16h5"/><path d="M5 6V2h4M5 18v4h4M26 6V2h-4M26 18v4h-4"/></svg>',
+ fiches:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="24" height="18" rx="2"/><circle cx="11" cy="10" r="3"/><path d="M6 17c1-3 9-3 10 0M19 9h4M19 13h4"/></svg>',
  codes:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="8" height="8"/><rect x="17" y="2" width="8" height="8"/><rect x="5" y="14" width="8" height="8"/><path d="M17 14h3v3M25 14v4M20 22h-3v-1M25 22h-1"/></svg>',
  rj45:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h12v12l-3 3h-6l-3-3z"/><path d="M12 15v3M15 15v3M18 15v3" stroke-width="1.2"/><path d="M13 3V1.5h4V3"/><path d="M9 9H2"/></svg>',
  fibre:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20C10 20 8 4 16 4"/><path d="M16 4h8v6h-8z"/><circle cx="26" cy="7" r="1.6" fill="currentColor" stroke="none"/><path d="M2 20h5" stroke-width="1.2"/></svg>',
@@ -4601,6 +5248,7 @@ function renderNet(view){
   if(sec==='ecran'){ ECR.monter(view); return; }
   if(sec==='num'){ numMonter(view); return; }
   if(sec==='codes'){ codesMonter(view); return; }
+  if(sec==='fiches'){ codesMonter(view); CODES_VUE.fiches(); return; }
   if(sec!=='ft'){ netDoc(sec,view); return; }
   view.append(el(ftCard()));
   ftBind(view);
@@ -9201,6 +9849,7 @@ function buildIdx(){
   add('Transfert de fichiers','Recevoir ou envoyer des fichiers par le Wi-Fi','net','ftp serveur wifi reseau partage envoyer recevoir ordinateur pc fichier transfert informatique',()=>{ NET.sec='ft'; store('netSec','ft'); });
   add('Écran sur l\'ordinateur','Montrer l\'appli en direct par le Wi-Fi','net','ecran distant ordinateur pc projeter projection demonstration formation miroir partage wifi image direct',()=>{ NET.sec='ecran'; store('netSec','ecran'); });
   add('Numériser un document','Photo redressée et nettoyée, PDF','net','scanner scan numeriser document papier photo facture ticket pdf recadrer page',()=>{ NET.sec='num'; store('netSec','num'); });
+  add('Fiches contacts','Contact depuis Google Maps, LinkedIn, une capture','net','contact fiche contacts google maps linkedin societe siret tva vcard carte de visite salon client fournisseur prospect machine parc',()=>{ NET.sec='fiches'; store('netSec','fiches'); });
   add('Codes et étiquettes','Fabriquer et lire QR codes et codes-barres','net','qr qrcode code barre data matrix ean 128 etiquette planche scanner wifi contact vcard virement',()=>{ NET.sec='codes'; store('netSec','codes'); });
   add('Informatique','Transfert de fichiers','net','informatique reseau ftp wifi',()=>{ NET.sec=''; store('netSec',''); });
   add('Vitesses de coupe','Abaque · perçage, tournage, fraisage, taraudage · HSS et carbure','usi','vitesse coupe vc rotation tr/min tours minute avance hss carbure percage tournage fraisage matiere abaque',us('perc',()=>store('ccAbq','1')));
@@ -9465,7 +10114,7 @@ function themeSet(o,save){ Object.keys(o||{}).forEach(k=>{ if(k in THEME_DEF&&o[
     if(d.type==='caisse-outils:show'&&d.tool) show(d.tool); });
   window.CaisseOutils={version:VERSION,pause:()=>startPause(),reprise:()=>startReprise(),setTheme:o=>themeSet(o,false),getTheme:()=>({...THEME}),show:id=>show(id),tools:TOOLS.map(t=>t.id),
     // bouton Retour d'Android : ferme ce qui est ouvert (barre copier, fiche, menu, clavier, plein écran) ; renvoie false s'il n'y a rien à fermer
-    retour:()=>{ if(NUM_VUE&&document.getElementById('numCard')&&NUM_VUE.retour()) return true; if(CLIP.bar){ clipHide(); return true; } if(document.querySelector('.hmodal')){ closeHelp(); return true; }
+    retour:()=>{ if(NUM_VUE&&document.getElementById('numCard')&&NUM_VUE.retour()) return true; if(CODES_VUE&&document.getElementById('codesCard')&&CODES_VUE.retour()) return true; if(CLIP.bar){ clipHide(); return true; } if(document.querySelector('.hmodal')){ closeHelp(); return true; }
       const m=document.getElementById('menu'); if(m&&!m.hidden){ if(MENU.view!=='main'){ MENU.view='main'; menuRender(); } else menuClose(); return true; }
       if(Socle.clavier.fermer()) return true;
       const fs=document.querySelector('.perzoom.full #perFS'); if(fs){ fs.click(); return true; }

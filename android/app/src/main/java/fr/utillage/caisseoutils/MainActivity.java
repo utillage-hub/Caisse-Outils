@@ -96,6 +96,12 @@ public class MainActivity extends Activity {
         });
         vue.setWebViewClient(new WebViewClient() {
             @Override
+            public void onPageFinished(WebView v, String url) {
+                pagePrete = true;
+                livrerPartage();
+            }
+
+            @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest demande) {
                 Uri u = demande.getUrl();
                 // three.js (vues 3D) est embarqué dans l'APK : la 3D marche hors connexion
@@ -118,6 +124,7 @@ public class MainActivity extends Activity {
         });
 
         if (etat != null) vue.restoreState(etat); else vue.loadUrl(ACCUEIL);
+        if (etat == null) lirePartage(getIntent());
     }
 
     /** L'appli passe en arrière-plan : la page note l'heure, pour savoir au retour combien de temps on est parti. */
@@ -263,8 +270,70 @@ public class MainActivity extends Activity {
         return o;
     }
 
+    /* ---------- partage reçu d'une autre appli (Google Maps, mail, galerie) : une fiche contact ---------- */
+    private String partageEnAttente;
+    private boolean pagePrete;
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        lirePartage(i);
+    }
+
+    private void lirePartage(Intent i) {
+        if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return;
+        try {
+            JSONObject o = new JSONObject();
+            String t = i.getStringExtra(Intent.EXTRA_TEXT), sujet = i.getStringExtra(Intent.EXTRA_SUBJECT);
+            Uri u = i.getParcelableExtra(Intent.EXTRA_STREAM);
+            if (t != null) o.put("texte", (sujet != null && !t.contains(sujet) ? sujet + "\n" : "") + t);
+            else if (u != null && i.getType() != null && i.getType().startsWith("image/")) {
+                InputStream in = getContentResolver().openInputStream(u);
+                if (in == null) return;
+                java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[65536]; int n;
+                while ((n = in.read(buf)) > 0 && b.size() < 20 * 1024 * 1024) b.write(buf, 0, n);
+                in.close();
+                o.put("image", android.util.Base64.encodeToString(b.toByteArray(), android.util.Base64.NO_WRAP)); o.put("type", i.getType());
+            } else return;
+            partageEnAttente = o.toString();
+            i.setAction(Intent.ACTION_MAIN);   // une rotation ne doit pas le relivrer
+            livrerPartage();
+        } catch (Exception e) { /* partage illisible : on ouvre l'appli normalement */ }
+    }
+
+    private void livrerPartage() {
+        if (!pagePrete || partageEnAttente == null) return;
+        final String js = "window.__partageRecu&&window.__partageRecu(" + partageEnAttente + ")";
+        partageEnAttente = null;
+        runOnUiThread(() -> vue.evaluateJavascript(js, null));
+    }
+
     /** Fonctions du téléphone offertes à la page (window.NB). */
     private class Passerelle {
+        /** Fiches contacts : lit une page web pour la page (réponse par window.__nbWeb(id, résultat)). */
+        @JavascriptInterface
+        public void lireWeb(final String id, final String url, final boolean suivre) {
+            new Thread(() -> {
+                final String js = "window.__nbWeb&&window.__nbWeb(" + JSONObject.quote(id) + "," + fr.utillage.codes.Fiches.lire(url, suivre).toString() + ")";
+                runOnUiThread(() -> vue.evaluateJavascript(js, null));
+            }).start();
+        }
+
+        /** Fiches contacts : ouvre « Nouveau contact » de l'appli Contacts, déjà rempli. */
+        @JavascriptInterface
+        public String ajouterContact(String fiche) {
+            try {
+                final Intent i = fr.utillage.codes.Fiches.contact(new JSONObject(fiche));
+                runOnUiThread(() -> startActivity(i));
+                return "";
+            } catch (Exception e) {
+                return "Pas d'appli Contacts sur ce téléphone.";
+            }
+        }
+
+        /** Partage un texte (notes de débogage…) vers une autre appli : mail, messagerie, Drive… */
         /** Partage un texte (notes de débogage…) vers une autre appli : mail, messagerie, Drive… */
         @JavascriptInterface
         public void share(String nom, String texte) {

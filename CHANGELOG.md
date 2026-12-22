@@ -1,5 +1,15 @@
 # Historique
 
+## v1.31
+- **Nouveau : Informatique › Fiches contacts** (module commun `Appli-qr-code` 0.2.0). Une fiche pour une personne
+  ou une société : téléphones et mails étiquetés (« Standard », « Pierre DUPONT »), adresses (siège, succursale),
+  sites, société (SIREN, SIRET, TVA, forme, dirigeants), secteur d'activité, parc machines détaillé, rencontre
+  (salon, portes ouvertes…) et qui a donné le contact. La note suit toujours la même trame.
+- Remplissage automatique et gratuit : lien Google Maps, lien LinkedIn, texte d'un mail, capture d'écran lue sur
+  le téléphone, registre des entreprises de l'État, OpenStreetMap, site de la société.
+- Sorties : contacts du téléphone, fichier pour Google Contacts, carte .vcf, QR code avec la note entière.
+- Partager un lieu Google Maps, un texte ou une capture vers la Caisse crée une fiche.
+
 ## v1.30
 - **Nouveau : Informatique › Écran sur l'ordinateur** (module commun `Appli-ecran-distant` 0.5.0). Montrer la Caisse
   en direct sur un à quatre ordinateurs, par le Wi-Fi, image chiffrée. QR code puis code à 6 chiffres comparé. Le
