@@ -1754,7 +1754,7 @@ input.sc-cible{outline:2px solid var(--hl2,var(--red,#c0392b))!important;outline
 })(window);
 /* SOCLE : fin */</script>
 <script>/* CODES : début */
-/* Appli-qr-code 0.1.0 : fabriquer et lire des codes. Fichier produit par outils/construire.py : ne pas modifier ici. */
+/* Appli-qr-code 0.2.0 : fabriquer et lire des codes. Fichier produit par outils/construire.py : ne pas modifier ici. */
 var Codes = (function () {
   'use strict';
   /* Codes : fabrication et lecture. Aucun appel réseau. Chrome 78 (Android 7).
@@ -2492,7 +2492,7 @@ var Codes = (function () {
     const date = () => new Date().toISOString();
     /* Réseau : le pont de l'appli lit toutes les pages (pas de blocage entre sites) ; sinon le navigateur, pour les services qui l'acceptent. */
     const web = {
-      texte: async u => { if (H.lireWeb) { const r = await H.lireWeb(u); if (!r.ok) throw new Error(r.message || 'page illisible'); return r.texte; } const r = await fetch(u, { credentials: 'omit' }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); },
+      texte: async u => { if (H.lireWeb) { const r = await H.lireWeb(u); if (!r.ok) throw new Error(r.message || 'page illisible'); return r.texte; } let r; try { r = await fetch(u, { credentials: 'omit' }); } catch (x) { throw new Error(navigator.onLine === false ? 'pas de connexion Internet' : 'recherche bloquée dans cette page, elle marche dans l\'appli'); } if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); },
       json: async u => { const t = await web.texte(u); try { return JSON.parse(t); } catch (x) { throw new Error('réponse illisible'); } },
       suivre: async u => { if (!H.lireWeb) return null; const r = await H.lireWeb(u, { suivre: true }); return r.url || null; }
     };
@@ -2972,7 +2972,7 @@ var Codes = (function () {
       recevoir: o => { ong = 'fiches'; dessiner(); fichesV.recevoir(o); },
       aller: o => { ong = o; dessiner(); }, ouvrir: (contenu, valeurs, sorte) => { D = Object.assign({}, D, { contenu, valeurs: valeurs || {}, sorte: sorte || 'qr' }); ong = 'faire'; dessiner(); }, lu: (texte, format) => { lu = { texte, format, r: Codes.reconnaitre(texte) }; ong = 'lire'; dessiner(); }, onglet: () => ong, etat: () => ({ onglet: ong, contenu: D.contenu, sorte: D.sorte, niveau: D.niveau, largeur: D.largeur }) };
   };
-  Codes.VERSION = '0.1.0';
+  Codes.VERSION = '0.2.0';
   return Codes;
 })();
 if (typeof module !== 'undefined') module.exports = Codes;
