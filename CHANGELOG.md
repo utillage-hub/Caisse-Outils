@@ -1,5 +1,20 @@
 # Historique
 
+## v2.0
+**Nouveau design : la servante d'atelier.** Tout a été rangé de zéro, aucune fonction n'est retirée.
+- Les 11 onglets deviennent **7 tiroirs** : Calcul, Usinage, Visserie, Matières et profilés, Transport et levage,
+  Documents et contacts, Téléphone et réseau. Un toucher ouvre le tiroir, un deuxième la fonction.
+- **37 fonctions, chacune à une seule place.** Fin des doublons : un seul « Taraudage » (l'autre devient « Longueur de
+  filet »), fiches contacts sorties des Codes, groupes ISO avec les matières, grue et calcul de tonnage séparés des
+  bennes. Les fonctions voisines sont reliées par « Voir aussi ».
+- **Barre du bas** : Accueil, Chercher, Calculatrice (un second toucher ramène à l'écran quitté), Réglages.
+- **Sous la main** : l'étoile d'une fonction la garde en raccourci sur l'accueil. Toucher le titre montre le reste du tiroir.
+- **Recherche plein écran** : la fonction d'abord, ses détails ensuite, et les derniers écrans ouverts.
+- **Retour** (flèche ou bouton du téléphone) : écran précédent, puis l'accueil, au lieu de quitter l'appli.
+- Tiroirs, outils et raccourcis se déplacent par appui long. La couleur choisie dans Apparence peint la servante.
+- L'en-tête passe de 97 à 54 px. Téléphone couché : barre à gauche. Ordinateur : tiroirs ouverts à côté de la fonction.
+- L'appli s'ouvre sur l'accueil (réglable). Socle commun 0.3.1. Audit de tous les écrans : `tests/essai_ecrans.py`.
+
 ## v1.32
 - **Nouveau : onglet Visserie.** Classes de vis et d'écrous (4.6 à 12.9, inox A2 et A4) et comment les lire ;
   quel écrou avec quelle vis ; dimensions de M3 à M36 (pas gros et fins, section résistante, perçage pour

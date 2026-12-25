@@ -1,8 +1,8 @@
-/* Socle d'interface 0.3.0. Fichier fabriqué : modifier src/ puis lancer outils/construire.py. */
+/* Socle d'interface 0.3.1. Fichier fabriqué : modifier src/ puis lancer outils/construire.py. */
 (function (racine) {
   'use strict';
   /* Base : petits outils du socle. Rien ici ne dépend d'une application. Chrome 78 (Android 7). */
-  const Socle = { VERSION: '0.3.0' };
+  const Socle = { VERSION: '0.3.1' };
   const styles = [];
   function poserStyles() {
     if (document.getElementById('socle-style')) return;
@@ -241,11 +241,13 @@ input.sc-cible{outline:2px solid var(--hl2,var(--red,#c0392b))!important;outline
     const elements = () => [].slice.call(zone.querySelectorAll('[' + attr + ']'));
     const vibrer = () => { try { if (o.vibrer) o.vibrer(); else if (Socle.vibrer) Socle.vibrer('long'); } catch (e) {} };
     function annule() { if (lp) { clearTimeout(lp.t); lp = null; } }
-    function debut(b, x, y) {
+    function debut(b, x, y, pid) {
       annule();
       lp = { b: b, x: x, y: y, t: setTimeout(function () {
         lp = null; drag = { b: b }; b.classList.add(classe, 'socle-glisse'); zone.classList.add(classeZone);
         if (ligne) { styleAvant = [zone.style.touchAction, zone.style.overflowX]; zone.style.touchAction = 'none'; zone.style.overflowX = 'hidden'; }
+        // capturer seulement une fois le déplacement commencé : dès l'appui, un bouton placé dans l'élément perdrait son clic
+        if (pid !== undefined) { try { b.setPointerCapture(pid); } catch (e) {} }
         vibrer();
       }, delai) };
     }
@@ -276,7 +278,7 @@ input.sc-cible{outline:2px solid var(--hl2,var(--red,#c0392b))!important;outline
     const ici = e => { const b = e.target && e.target.closest ? e.target.closest('[' + attr + ']') : null; return b && zone.contains(b) ? b : null; };
     const L = [];
     const ecoute = (t, f, opt) => { zone.addEventListener(t, f, opt); L.push([t, f, opt]); };
-    ecoute('pointerdown', function (e) { if (e.pointerType === 'touch' || e.button > 0) return; const b = ici(e); if (!b) return; debut(b, e.clientX, e.clientY); try { b.setPointerCapture(e.pointerId); } catch (er) {} });
+    ecoute('pointerdown', function (e) { if (e.pointerType === 'touch' || e.button > 0) return; const b = ici(e); if (!b) return; debut(b, e.clientX, e.clientY, e.pointerId); });
     ecoute('pointermove', function (e) { if (e.pointerType === 'touch') return; if (!bouge(e.clientX, e.clientY)) e.preventDefault(); });
     ecoute('pointerup', function (e) { if (e.pointerType !== 'touch') fin(); });
     ecoute('pointercancel', function (e) { if (e.pointerType !== 'touch') fin(); });

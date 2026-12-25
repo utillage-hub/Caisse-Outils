@@ -1,7 +1,7 @@
 # Socle d'interface
 
 Les morceaux d'écran que toutes les applications refont. **Un seul module**, recopié dans chaque application.
-**Copie du dépôt `utillage-hub/socle-interface` (0.3.0) : ne rien modifier ici**, corriger dans le dépôt puis recopier.
+**Copie du dépôt `utillage-hub/socle-interface` (0.3.1) : ne rien modifier ici**, corriger dans le dépôt puis recopier.
 
 | Morceau | État |
 |---|---|

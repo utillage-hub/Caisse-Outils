@@ -1,5 +1,8 @@
 # Historique
 
+## 0.3.1 — 25/12/2026
+- Appui long pour déplacer : à la souris, un bouton placé **dans** un élément déplaçable reçoit de nouveau son clic (tiroirs de la Caisse v2).
+
 ## 0.3.0 — 25/12/2026
 - **Appui long pour déplacer** (`Socle.deplacable`, `Socle.ordre`) : onglets en rangée ou tuiles en grille, ordre
   enregistré, tactile géré à part du pointeur (anciens Android), défilement au bord pendant le glissé. Sorti des deux
