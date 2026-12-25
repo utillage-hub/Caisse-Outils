@@ -1,4 +1,4 @@
-/* Appli-qr-code 0.2.0 : fabriquer et lire des codes. Fichier produit par outils/construire.py : ne pas modifier ici. */
+/* Appli-qr-code 0.3.0 : fabriquer et lire des codes. Fichier produit par outils/construire.py : ne pas modifier ici. */
 var Codes = (function () {
   'use strict';
   /* Codes : fabrication et lecture. Aucun appel réseau. Chrome 78 (Android 7).
@@ -1015,6 +1015,10 @@ var Codes = (function () {
 .cq-vide{color:var(--cq-doux);padding:18px 0}
 .cq-res{border:1px solid var(--cq-trait);border-radius:12px;padding:14px;background:var(--cq-carte);margin:12px 0}.cq-res h3{margin:0 0 6px;font-size:17px}
 .cq-res p{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:break-word;word-break:break-word}
+.cq-cam{position:relative;border-radius:20px;overflow:hidden;background:#17181b;margin-bottom:12px}.cq-cam[hidden]{display:none}.cq-cam video{display:block;width:100%;height:62vh;max-height:560px;object-fit:cover}
+.cq-vise{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center}.cq-vise i{width:230px;height:230px;border-radius:24px;box-shadow:0 0 0 999px rgba(10,8,12,.42),inset 0 0 0 4px #ffb384}
+.cq-cam p{position:absolute;left:12px;right:12px;bottom:14px;margin:0;text-align:center;color:#fff;font-weight:600;text-shadow:0 1px 4px #000}.cq-lampe{position:absolute;right:12px;top:12px;min-height:44px;border:0;border-radius:22px;padding:0 16px;background:#fff;color:#2b0d22;font:600 .95rem inherit}.cq-lampe[hidden],[data-relire][hidden],[data-photo][hidden]{display:none!important}.cq-lampe[aria-pressed=true]{background:#ffb384}
+.cq-autre{display:flex;flex-wrap:wrap;margin:4px -4px 0}.cq-autre .cq-b{flex:1 1 140px;margin:4px}
 .cq-photo{max-width:100%;max-height:34vh;border-radius:10px;display:block;margin:0 auto 12px}
 .cq-info{position:fixed;left:12px;right:12px;bottom:18px;z-index:60;background:#2b2726;color:#fff;border-radius:12px;padding:12px 14px;display:flex;align-items:center;max-width:520px;margin:0 auto;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 .cq-info span{flex:1}.cq .cq-info button{min-height:44px;padding:0 12px;font-weight:700;color:#ffd0cc}
@@ -1144,11 +1148,42 @@ var Codes = (function () {
     }
 
     /* Lire */
-    const vueLire = () => '<button type="button" class="cq-b cq-p cq-plein" data-photo>Prendre le code en photo</button><button type="button" class="cq-b cq-plein" data-image>Choisir une image</button><input type="file" accept="image/*" capture="environment" hidden data-fl="1"><input type="file" accept="image/*" hidden data-fl="2"><div data-lu>' + resLu() + '</div>';
-    const resLu = () => !lu ? '<p class="cq-vide">QR, Data Matrix, Code 128, EAN-13 et les autres codes courants. Tout se passe sur ce téléphone.</p>' : (lu.img ? '<img class="cq-photo" alt="" src="' + lu.img + '">' : '') + (lu.attente ? '<p class="cq-vide" role="status">Recherche du code…</p>' : lu.texte == null ? '<div class="cq-avis" role="alert"><b>Aucun code trouvé</b>' + e(lu.raison || 'Rapproche-toi, évite les reflets et cadre le code bien droit, avec un peu de blanc autour.') + '</div>'
+    /* L'appareil photo s'ouvre tout seul et lit en continu : rien à toucher, rien à photographier. */
+    const vueLire = () => '<div class="cq-cam" data-cam hidden><video playsinline muted autoplay></video><div class="cq-vise" aria-hidden="true"><i></i></div><p role="status" data-camtxt>Vise le code</p><button type="button" class="cq-lampe" data-lampe hidden aria-pressed="false">Lampe</button></div><button type="button" class="cq-b cq-p cq-plein" data-relire hidden>Lire un autre code</button><div class="cq-autre"><button type="button" class="cq-b" data-image>Lire une image enregistrée</button><button type="button" class="cq-b" data-photo hidden>Prendre une photo</button></div><input type="file" accept="image/*" capture="environment" hidden data-fl="1"><input type="file" accept="image/*" hidden data-fl="2"><div data-lu>' + resLu() + '</div>';
+    const resLu = () => !lu ? '' : (lu.img ? '<img class="cq-photo" alt="" src="' + lu.img + '">' : '') + (lu.attente ? '<p class="cq-vide" role="status">Recherche du code…</p>' : lu.texte == null ? '<div class="cq-avis" role="alert"><b>Aucun code trouvé</b>' + e(lu.raison || 'Rapproche-toi, évite les reflets et cadre le code bien droit, avec un peu de blanc autour.') + '</div>'
       : '<div class="cq-res"><h3>' + e(lu.r.nom) + '</h3><p>' + e(lu.r.resume) + '</p><div class="cq-sorties" style="margin:0">' + (lu.r.ouvrir || (lu.r.genre === 'ref' && H.ouvrirRef) ? '<button type="button" class="cq-b cq-p" data-lo>Ouvrir</button>' : '') + '' + (lu.r.genre === 'contact' ? '<button type="button" class="cq-b cq-p" data-lf>Créer une fiche</button>' : '') + '<button type="button" class="cq-b" data-lc>Copier</button><button type="button" class="cq-b" data-lr>Refaire ce code</button></div><small style="margin-top:10px">' + e(lu.format || '') + '</small></div>');
+    let flux = null, camN = 0;
+    function arreterCam() { camN++; if (flux) { flux.getTracks().forEach(t => t.stop()); flux = null; } const c = q('[data-cam]'); if (c) c.hidden = true; }
+    async function ouvrirCam() {
+      arreterCam(); const n = camN, c = q('[data-cam]'); if (!c || !H.lecteur) return; const v = c.querySelector('video'), txt = t => { const z = q('[data-camtxt]'); if (z) z.textContent = t; };
+      lu = null; q('[data-lu]').innerHTML = ''; q('[data-relire]').hidden = true; q('[data-photo]').hidden = true; c.hidden = false; txt('Ouverture de l\'appareil photo…');
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('absent');
+        const f = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } } });
+        if (n !== camN || !R.isConnected) { f.getTracks().forEach(t => t.stop()); return; }
+        flux = f; v.srcObject = f; await v.play();
+      } catch (x) {
+        if (n !== camN) return; arreterCam(); q('[data-photo]').hidden = false;
+        q('[data-lu]').innerHTML = '<div class="cq-avis" role="alert"><b>L\'appareil photo ne s\'ouvre pas</b>' + (x && x.name === 'NotAllowedError' ? 'Il n\'est pas autorisé. Autorise-le pour cette application dans les réglages du téléphone, puis reviens ici.' : 'Prends le code en photo à la place.') + '</div>'; return;
+      }
+      const piste = flux.getVideoTracks()[0], cap = piste.getCapabilities ? piste.getCapabilities() : {};
+      try { if (cap.focusMode && cap.focusMode.indexOf('continuous') >= 0) await piste.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (x) { /* mise au point du téléphone */ }
+      const lampe = q('[data-lampe]'); if (lampe) { lampe.hidden = !cap.torch; lampe.onclick = () => { const on = lampe.getAttribute('aria-pressed') !== 'true'; piste.applyConstraints({ advanced: [{ torch: on }] }).then(() => lampe.setAttribute('aria-pressed', on), () => {}); }; }
+      txt('Vise le code : la lecture est automatique'); let natif = null; try { if (window.BarcodeDetector) natif = new BarcodeDetector(); } catch (x) { natif = null; }
+      const FN = { qr_code: 'QR code', data_matrix: 'Data Matrix', code_128: 'Code 128', ean_13: 'EAN-13', ean_8: 'EAN-8', upc_a: 'UPC-A', code_39: 'Code 39', itf: 'ITF', pdf417: 'PDF417', aztec: 'Aztec' };
+      (async function boucle() {
+        if (n !== camN) return; if (!R.isConnected || ong !== 'lire') { arreterCam(); return; }
+        let r = null; if (document.visibilityState !== 'hidden' && v.videoWidth) {
+          if (natif) { try { const d = await natif.detect(v); if (d.length) r = { texte: d[0].rawValue, format: FN[d[0].format] || d[0].format }; } catch (x) { natif = null; } }
+          if (!r) { try { r = await H.lecteur(v, true); } catch (x) { r = null; } }
+        }
+        if (n !== camN) return;
+        if (r && r.texte) { if (navigator.vibrate) { try { navigator.vibrate(60); } catch (x) { /* facultatif */ } } arreterCam(); lu = { texte: r.texte, format: r.format, r: Codes.reconnaitre(r.texte) }; q('[data-lu]').innerHTML = resLu(); q('[data-relire]').hidden = false; return; }
+        setTimeout(boucle, 90);
+      })();
+    }
     async function lireImage(f) {
-      if (!f) return; lu = { attente: 1, img: URL.createObjectURL(f) }; q('[data-lu]').innerHTML = resLu();
+      if (!f) return; arreterCam(); q('[data-relire]').hidden = false; lu = { attente: 1, img: URL.createObjectURL(f) }; q('[data-lu]').innerHTML = resLu();
       try {
         if (!H.lecteur) throw new ErreurCode('La lecture n\'est pas installée ici.'); const i = new Image(); await new Promise((ok, ko) => { i.onload = ok; i.onerror = () => ko(new ErreurCode('Cette image ne s\'ouvre pas.')); i.src = lu.img; });
         const r = await H.lecteur(i); lu = r ? { img: lu.img, texte: r.texte, format: r.format, r: Codes.reconnaitre(r.texte) } : { img: lu.img, texte: null };
@@ -1164,6 +1199,8 @@ var Codes = (function () {
 
     function dessiner() {
       R.innerHTML = '<div class="cq-ong" role="tablist">' + [['faire', 'Codes'], ['fiches', 'Fiches'], ['serie', 'Série'], ['lire', 'Lire'], ['histo', 'Historique']].map(o => '<button type="button" role="tab" data-ong="' + o[0] + '" aria-selected="' + (ong === o[0]) + '">' + o[1] + '</button>').join('') + '</div>' + (ong === 'faire' ? vueFaire() : ong === 'serie' ? vueSerie() : ong === 'lire' ? vueLire() : ong === 'fiches' ? '<div data-fiches></div>' : vueHisto());
+      if (ong === 'lire' && !lu) ouvrirCam(); else arreterCam();
+      if (ong === 'lire' && lu) q('[data-relire]').hidden = false;
       if (ong === 'fiches') fichesV = Codes.ecranFiches(q('[data-fiches]'), H, { info, fichier: (n, m, o) => Promise.resolve(H.fichier(n, m, o)), versQR: versQR });
       actualiser(); bilan();
     }
@@ -1174,10 +1211,11 @@ var Codes = (function () {
       const b = v.target.closest('button'); if (!b) return; const d = b.dataset;
       if (d.fich) { const id = D.valeurs.fiche && D.valeurs.fiche.id; ong = 'fiches'; dessiner(); if (d.fich === 'nouvelle') fichesV.nouvelle(); else if (id) fichesV.ouvrir(id); }
       else if ('lf' in d) { ong = 'fiches'; dessiner(); fichesV.depuisVcard(lu.texte); }
-      else if (d.ong) { ong = d.ong; dessiner(); } else if (d.type) { if (Date.now() - debut > 400) choisirType(d.type); }
+      else if (d.ong) { if (d.ong === 'lire') lu = null; ong = d.ong; dessiner(); } else if (d.type) { if (Date.now() - debut > 400) choisirType(d.type); }
       else if (d.s) sortir(d.s);
       else if (d.v) { const n = b.parentNode.dataset.seg; if (n === 'ssorte') { S.sorte = d.v; ecrireJ('serie', S); } else { D[n] = d.v; if (n === 'leg' && d.v === 'perso' && !D.legende) D.legende = legende(Object.assign({}, D, { leg: 'auto' })); if (n === 'sorte' && (d.v === 'code128' || d.v === 'ean13') && nombre(D.largeur) < 40) D.largeur = '40'; } dessiner(); }
       else if ('logo' in d) { if (D.logo) { D.logo = ''; dessiner(); } else q('[data-flogo]').click(); }
+      else if ('relire' in d) ouvrirCam();
       else if ('csv' in d) q('[data-fcsv]').click(); else if ('photo' in d) q('[data-fl="1"]').click(); else if ('image' in d) q('[data-fl="2"]').click();
       else if ('planche' in d) { const r = calculSerie(); Promise.resolve().then(() => H.fichier('etiquettes-' + r.bons.length + '.pdf', 'application/pdf', Codes.pdf(r.bons, r.f))).then(m => m && info(m), x => info('Impossible : ' + x.message)); }
       else if ('lc' in d) Promise.resolve(H.copier(lu.texte)).then(() => info('Copié'), () => info('La copie a été refusée.'));
@@ -1212,11 +1250,11 @@ var Codes = (function () {
     document.addEventListener('pointermove', bouge); document.addEventListener('pointerup', leve); document.addEventListener('pointercancel', annule);
     R.addEventListener('touchmove', v => { if (pris) v.preventDefault(); }, { passive: false }); R.addEventListener('contextmenu', v => { if (v.target.closest('[data-type]')) v.preventDefault(); });
     dessiner();
-    return { fiches: () => { ong = 'fiches'; dessiner(); return fichesV; }, retour: () => ong === 'fiches' && fichesV ? fichesV.retour() : false,
+    return { lire: () => { ong = 'lire'; lu = null; dessiner(); }, faire: () => { if (ong === 'lire' || ong === 'fiches') { ong = 'faire'; dessiner(); } }, fermer: arreterCam, fiches: () => { ong = 'fiches'; dessiner(); return fichesV; }, retour: () => ong === 'fiches' && fichesV ? fichesV.retour() : false,
       recevoir: o => { ong = 'fiches'; dessiner(); fichesV.recevoir(o); },
       aller: o => { ong = o; dessiner(); }, ouvrir: (contenu, valeurs, sorte) => { D = Object.assign({}, D, { contenu, valeurs: valeurs || {}, sorte: sorte || 'qr' }); ong = 'faire'; dessiner(); }, lu: (texte, format) => { lu = { texte, format, r: Codes.reconnaitre(texte) }; ong = 'lire'; dessiner(); }, onglet: () => ong, etat: () => ({ onglet: ong, contenu: D.contenu, sorte: D.sorte, niveau: D.niveau, largeur: D.largeur }) };
   };
-  Codes.VERSION = '0.2.0';
+  Codes.VERSION = '0.3.0';
   return Codes;
 })();
 if (typeof module !== 'undefined') module.exports = Codes;

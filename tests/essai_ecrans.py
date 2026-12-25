@@ -63,7 +63,7 @@ if __name__ == '__main__':
             # retour jusqu'à l'accueil, puis la main est rendue à Android
             g.evaluate("()=>{show('accueil');aller('tar');aller('filet');aller('trigo')}")
             suite = [g.evaluate("()=>[CaisseOutils.retour(),COQ.f&&COQ.f.id]") for _ in range(4)]
-            ok(suite == [[True, 'filet'], [True, 'perc'], [True, None], [False, None]], f'{T} retour {suite}')
+            ok(suite == [[True, 'filet'], [True, 'tar'], [True, None], [False, None]], f'{T} retour {suite}')
             # ouverture sur la calculatrice, d'où Retour rend la main ; TVA : le montant courant arrive en HT
             g.evaluate("()=>{COQ.f=null;COQ.hist=[];store('vuA','');ouvrirDebut(startOutil())}"); ok(g.evaluate("[COQ.f.id,CaisseOutils.retour()]") == ['calc', False], f'{T} ouverture sur la calculatrice')
             for k in '250': g.click(f'#cKeys [data-v="{k}"]')
@@ -71,7 +71,7 @@ if __name__ == '__main__':
             ok(v[:1] + [str(x).replace(',00', '') for x in v[1:4]] + v[4:] == ['tva', '250', '50', '300', False], f'{T} TVA {v}')
             g.fill('#tvH', '80'); g.evaluate("()=>{aller('calc');aller('tva')}"); ok(g.input_value('#tvH') == '80', f'{T} TVA : le montant tapé reste {g.input_value("#tvH")}')
             # recherche : la fonction arrive en premier, une seule fois
-            for q, but in (('taraudage', 'Perçage et taraudage'), ('tva', 'TVA'), ('cle', 'Dimensions et clés'), ('couple', 'Couples de serrage'), ('nas', 'Sauvegarde NAS'), ('foisonnement', 'Volume et poids'), ('bijou', 'Or, diamant, pierres')):
+            for q, but in (('taraudage', 'Taraudage'), ('tva', 'TVA'), ('cle', 'Dimensions et clés'), ('couple', 'Couples de serrage'), ('nas', 'Sauvegarde NAS'), ('foisonnement', 'Volume et poids'), ('bijou', 'Or, diamant, pierres')):
                 g.evaluate('chercher(true)'); g.fill('#q', q); g.wait_for_timeout(60); L = g.evaluate("[...document.querySelectorAll('.sgt')].map(x=>x.textContent)")
                 ok(L and L[0] == but and L.count(but) == 1, f'{T} recherche « {q} » {L[:4]}'); g.evaluate('chercher(false)')
             if w < 700:
@@ -81,7 +81,7 @@ if __name__ == '__main__':
                 g.evaluate("show('accueil')"); ok(g.evaluate("document.querySelector('.tiroir').dataset.tir") == 'visserie', f'{T} ordre des tiroirs retenu')
                 if g.evaluate("document.querySelector('.tiroir').classList.contains('ouvert')") is False: g.click('[data-tir=visserie] .facade'); g.wait_for_timeout(500)
                 g.evaluate("document.querySelector('[data-tir=visserie]').scrollIntoView({block:'center'})"); g.wait_for_timeout(200)
-                x0, y0 = milieu(g, '.serv [data-fn=vcpl]'); x1, y1 = milieu(g, '.serv [data-fn=vcls]'); toucher(g, x0, y0, x1 - 20, y1)
+                x0, y0 = milieu(g, '.serv [data-fn=vcpl]'); x1, y1 = milieu(g, '.serv [data-fn=vinfo]'); toucher(g, x0, y0, x1 - 20, y1)
                 ok(g.evaluate("document.querySelector('[data-tir=visserie] .case').dataset.fn") == 'vcpl' and g.evaluate("document.querySelector('.tiroir').dataset.tir") == 'visserie', f'{T} outil déplacé dans son tiroir')
                 g.evaluate("aller('grue')"); g.click('#hEp'); g.evaluate("show('accueil')"); ok(g.locator('.ep[data-fn=grue]').count() == 1, f'{T} épingle ajoutée')
             ok(not g.err, f'{T} erreurs JavaScript {g.err[:3]}'); b.close()

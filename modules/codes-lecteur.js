@@ -28,5 +28,12 @@ var CodesLecteur = (function () {
     for (var i = 0; i < plan.length; i++) { await souffle(); var p = plan[i], r = essai(gris(img, p[0], p[1], p[2]), p[3]); if (r) return r; }
     return null;
   }
-  return { lire: lire };
+  /* Lecture en direct : un seul essai rapide par image, en alternant cadre de visée, image entière, sens et négatif. */
+  var tour = 0;
+  function direct(v) {
+    var W = v.videoWidth, H = v.videoHeight; if (!W) return null;
+    var m = Math.min(W, H) * .72, c = [(W - m) / 2, (H - m) / 2, m, m], t = [0, 0, W, H], plan = [[c, 520, 0], [t, 720, 0], [c, 800, 0], [c, 520, 1], [c, 520, 0, 1], [t, 1000, 0]], p = plan[tour++ % plan.length];
+    return essai(gris(v, p[0], p[1], p[2]), p[3]);
+  }
+  return { lire: lire, direct: direct };
 })();
