@@ -7,6 +7,8 @@
   Eurocode 3 en traction et cisaillement) ; précharge et couple de serrage selon le frottement (VDI 2230) ;
   longueur de filet en prise selon la matière taraudée.
 - Outil de débogage 1.3.1 : la bulle se déplace même après un appui un peu long et garde sa place.
+- Socle commun 0.3.0 : l'appui long pour déplacer les onglets et les icônes, le retour tactile et la palette du
+  thème viennent maintenant du module `socle-interface`, partagé avec les autres applis (même comportement).
 
 ## v1.31
 - **Nouveau : Informatique › Fiches contacts** (module commun `Appli-qr-code` 0.2.0). Une fiche pour une personne

@@ -1,8 +1,8 @@
-/* Socle d'interface 0.2.0. Fichier fabriqué : modifier src/ puis lancer outils/construire.py. */
+/* Socle d'interface 0.3.0. Fichier fabriqué : modifier src/ puis lancer outils/construire.py. */
 (function (racine) {
   'use strict';
   /* Base : petits outils du socle. Rien ici ne dépend d'une application. Chrome 78 (Android 7). */
-  const Socle = { VERSION: '0.2.0' };
+  const Socle = { VERSION: '0.3.0' };
   const styles = [];
   function poserStyles() {
     if (document.getElementById('socle-style')) return;
@@ -218,5 +218,134 @@ input.sc-cible{outline:2px solid var(--hl2,var(--red,#c0392b))!important;outline
     ouvrir: i => { if (K.o && estCase(i)) ouvrir(i); },
     fermer: fermer, ouvert: ouvert, ancre: () => K.bas, ancrer: ancrer
   };
+  /* Appui long pour déplacer : onglets, tuiles, éléments de liste. On appuie, ça vibre, on glisse, on lâche ;
+     l'ordre est enregistré. Le tactile est géré à part du pointeur : sur les anciens Android, le tactile passé
+     par « pointer » est annulé par le défilement avant que l'appui long n'aboutisse.
+     Socle.deplacable(conteneur, { attribut, cle, sens: 'ligne' | 'grille', delai, vibrer, fin })
+       attribut : attribut qui identifie chaque élément déplaçable (sa valeur est enregistrée)
+       cle      : clé localStorage où ranger l'ordre (facultatif) ; fin(ordre) est appelé de toute façon
+       sens     : 'ligne' (une rangée qui défile de côté) ou 'grille' (plusieurs lignes)
+     Socle.ordre(cle, liste, idDe) : remet une liste dans l'ordre enregistré, les nouveaux à la fin. */
+  styles.push(`.socle-glisse{opacity:.85;transform:scale(1.06);box-shadow:0 8px 22px rgba(0,0,0,.25);position:relative;z-index:5}`);
+  function lireOrdre(cle) { try { return (localStorage.getItem(cle) || '').split(',').filter(Boolean); } catch (e) { return []; } }
+  Socle.ordre = function (cle, liste, idDe) {
+    const m = lireOrdre(cle), id = idDe || (x => Array.isArray(x) ? x[0] : x);
+    return liste.slice().sort((a, b) => { const ia = m.indexOf(String(id(a))), ib = m.indexOf(String(id(b))); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib); });
+  };
+  Socle.deplacable = function (zone, o) {
+    o = o || {}; if (!zone) return { detruire: function () {} };
+    poserStyles();
+    const attr = o.attribut || 'data-id', ligne = o.sens === 'ligne', delai = o.delai || 450;
+    const classe = o.classe || 'dragging', classeZone = o.classeZone || 'reorder';
+    let lp = null, drag = null, skip = false, idDoigt = null, styleAvant = null;
+    const elements = () => [].slice.call(zone.querySelectorAll('[' + attr + ']'));
+    const vibrer = () => { try { if (o.vibrer) o.vibrer(); else if (Socle.vibrer) Socle.vibrer('long'); } catch (e) {} };
+    function annule() { if (lp) { clearTimeout(lp.t); lp = null; } }
+    function debut(b, x, y) {
+      annule();
+      lp = { b: b, x: x, y: y, t: setTimeout(function () {
+        lp = null; drag = { b: b }; b.classList.add(classe, 'socle-glisse'); zone.classList.add(classeZone);
+        if (ligne) { styleAvant = [zone.style.touchAction, zone.style.overflowX]; zone.style.touchAction = 'none'; zone.style.overflowX = 'hidden'; }
+        vibrer();
+      }, delai) };
+    }
+    function bouge(x, y) {
+      if (lp && Math.hypot(x - lp.x, y - lp.y) > (ligne ? 10 : 12)) annule();
+      if (!drag) return true;
+      const autres = elements().filter(e => e !== drag.b); let cible = null;
+      for (let i = 0; i < autres.length; i++) {
+        const r = autres[i].getBoundingClientRect();
+        if (ligne ? x < r.left + r.width / 2 : (y < r.top || (y <= r.bottom && x < r.left + r.width / 2))) { cible = autres[i]; break; }
+      }
+      if (cible) { if (drag.b.nextElementSibling !== cible) cible.parentNode.insertBefore(drag.b, cible); }
+      else { const der = autres[autres.length - 1]; if (der && der.nextElementSibling !== drag.b) der.parentNode.insertBefore(drag.b, der.nextElementSibling); }
+      if (ligne) { const R = zone.getBoundingClientRect(); if (x < R.left + 36) zone.scrollLeft -= 10; else if (x > R.right - 36) zone.scrollLeft += 10; }
+      else if (o.defiler !== false) { if (y < 60) scrollBy(0, -12); else if (y > innerHeight - 60) scrollBy(0, 12); }
+      return false;
+    }
+    function fin() {
+      annule();
+      if (styleAvant) { zone.style.touchAction = styleAvant[0]; zone.style.overflowX = styleAvant[1]; styleAvant = null; }
+      if (!drag) return;
+      drag.b.classList.remove(classe, 'socle-glisse'); zone.classList.remove(classeZone);
+      skip = true; setTimeout(function () { skip = false; }, 400);
+      const ordre = elements().map(e => e.getAttribute(attr));
+      if (o.cle) { try { localStorage.setItem(o.cle, ordre.join(',')); } catch (e) {} }
+      drag = null; if (o.fin) o.fin(ordre);
+    }
+    const ici = e => { const b = e.target && e.target.closest ? e.target.closest('[' + attr + ']') : null; return b && zone.contains(b) ? b : null; };
+    const L = [];
+    const ecoute = (t, f, opt) => { zone.addEventListener(t, f, opt); L.push([t, f, opt]); };
+    ecoute('pointerdown', function (e) { if (e.pointerType === 'touch' || e.button > 0) return; const b = ici(e); if (!b) return; debut(b, e.clientX, e.clientY); try { b.setPointerCapture(e.pointerId); } catch (er) {} });
+    ecoute('pointermove', function (e) { if (e.pointerType === 'touch') return; if (!bouge(e.clientX, e.clientY)) e.preventDefault(); });
+    ecoute('pointerup', function (e) { if (e.pointerType !== 'touch') fin(); });
+    ecoute('pointercancel', function (e) { if (e.pointerType !== 'touch') fin(); });
+    ecoute('touchstart', function (e) {
+      if (e.touches.length > 1) { fin(); return; }
+      const t = e.changedTouches[0], b = t.target && t.target.closest ? t.target.closest('[' + attr + ']') : null;
+      if (!b || !zone.contains(b)) return; idDoigt = t.identifier; debut(b, t.clientX, t.clientY);
+    }, { passive: true });
+    ecoute('touchmove', function (e) {
+      const t = [].slice.call(e.changedTouches).filter(x => x.identifier === idDoigt)[0];
+      if (t && !bouge(t.clientX, t.clientY)) e.preventDefault();
+    }, { passive: false });
+    const finTactile = function (e) { if ([].slice.call(e.changedTouches).some(x => x.identifier === idDoigt)) { idDoigt = null; fin(); } };
+    ecoute('touchend', finTactile); ecoute('touchcancel', finTactile);
+    ecoute('click', function (e) { if (skip) { e.stopPropagation(); e.preventDefault(); skip = false; } }, true);
+    ecoute('contextmenu', function (e) { if (ici(e)) e.preventDefault(); });
+    return { detruire: function () { annule(); L.forEach(a => zone.removeEventListener(a[0], a[1], a[2])); } };
+  };
+  /* Retour tactile. La WebView d'Android n'implémente pas navigator.vibrate (seul Chrome le fait) : dans un APK,
+     l'appli donne un pont qui a une méthode vibrer('ms,pause,ms…').
+     Socle.vibrer('court' | 'ok' | 'long') ; Socle.vibrer.regler({ ms, pont }) ; Socle.vibrer.dispo() ; Socle.vibrer.tester() */
+  const VIB = { ms: 7, pont: null };
+  const pontVib = () => { const P = typeof VIB.pont === 'function' ? VIB.pont() : VIB.pont; return P && typeof P.vibrer === 'function' ? P : null; };
+  const lancer = motif => {
+    const P = pontVib();
+    if (P) { try { P.vibrer(motif.join(',')); return true; } catch (e) {} }
+    if (navigator.vibrate) { try { navigator.vibrate(motif.length === 1 ? motif[0] : motif); return true; } catch (e) {} }
+    return false;
+  };
+  Socle.vibrer = function (genre) {
+    const m = VIB.ms; if (!m) return false;
+    return lancer(genre === 'long' ? [m * 2, 40, m * 2, 40, m * 2] : genre === 'ok' ? [m, 30, m] : [m]);
+  };
+  Socle.vibrer.regler = function (o) { if (o && 'ms' in o) VIB.ms = Math.max(0, Math.min(60, +o.ms || 0)); if (o && 'pont' in o) VIB.pont = o.pont; return Object.assign({}, VIB); };
+  Socle.vibrer.dispo = function () { const P = pontVib(); if (P) { try { return typeof P.peutVibrer === 'function' ? !!P.peutVibrer() : true; } catch (e) { return true; } } return !!navigator.vibrate; };
+  Socle.vibrer.tester = function () { return lancer([160]); };
+  Socle.vibrer.NIVEAUX = [[0, 'Désactivé'], [4, 'Très léger'], [7, 'Léger'], [12, 'Moyen'], [20, 'Fort'], [35, 'Très fort']];
+  /* Thème : clair, sombre ou comme le téléphone, et couleur principale. La palette tirée de la couleur garde
+     des textes lisibles même avec une couleur très claire ou très sombre.
+     Socle.theme.mode('auto' | 'light' | 'dark') ; Socle.theme.sombre(mode) ;
+     Socle.theme.palette(couleur, sombre, carte) → variables CSS ; Socle.theme.appliquer({ mode, couleur, carte })
+     Socle.couleur : rgb(hex), hex([r,g,b]), melange(a, b, t), luminance(hex), texteSur(hex) */
+  const C = {};
+  C.rgb = h => { h = String(h || '').replace('#', '').trim(); if (h.length === 3) h = h.split('').map(x => x + x).join(''); const n = parseInt(h, 16); return isNaN(n) || h.length !== 6 ? null : [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  C.hex = a => '#' + a.map(v => { const s = Math.round(Math.max(0, Math.min(255, v))).toString(16); return s.length < 2 ? '0' + s : s; }).join('');
+  C.melange = (a, b, t) => { const x = C.rgb(a), y = C.rgb(b); return C.hex(x.map((v, i) => v + (y[i] - v) * t)); };
+  C.luminance = h => { const c = C.rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+  C.texteSur = h => C.luminance(h) > .42 ? '#141414' : '#ffffff';
+  Socle.couleur = C;
+  const T = {};
+  T.sombre = mode => mode === 'dark' || (mode !== 'light' && !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches));
+  T.mode = mode => { const R = document.documentElement; if (!mode || mode === 'auto') R.removeAttribute('data-theme'); else R.setAttribute('data-theme', mode); };
+  T.palette = function (a, sombre, carte) {
+    a = C.rgb(a) ? (String(a)[0] === '#' ? a : '#' + a) : '#d9423a'; carte = carte || (sombre ? '#221e1d' : '#ffffff');
+    const surA = C.texteSur(a);
+    const v = { '--red': sombre ? C.melange(a, '#000000', .08) : a, '--on-red': surA, '--on-red-dim': surA === '#ffffff' ? 'rgba(255,255,255,.74)' : 'rgba(0,0,0,.62)',
+      '--calc': sombre ? C.melange(a, carte, .8) : C.melange(a, '#ffffff', .9), '--calc-fg': sombre ? C.melange(a, '#ffffff', .45) : C.melange(a, '#000000', .22),
+      '--tri': sombre ? C.melange(a, carte, .78) : C.melange(a, '#ffffff', .86), '--hl': sombre ? C.melange(a, '#000000', .25) : C.melange(a, '#ffffff', .55), '--box': a };
+    if (!sombre && C.luminance(a) > .45) v['--calc-fg'] = C.melange(a, '#000000', .55);
+    if (sombre && C.luminance(a) < .03) { v['--red'] = C.melange(a, '#ffffff', .35); v['--calc-fg'] = C.melange(a, '#ffffff', .7); }
+    v['--socle-accent'] = v['--red'];
+    return v;
+  };
+  T.appliquer = function (o) {
+    o = o || {}; T.mode(o.mode);
+    const v = T.palette(o.couleur, T.sombre(o.mode), o.carte), R = document.documentElement;
+    Object.keys(v).forEach(k => R.style.setProperty(k, v[k]));
+    return v;
+  };
+  Socle.theme = T;
   racine.Socle = Socle;
 })(window);

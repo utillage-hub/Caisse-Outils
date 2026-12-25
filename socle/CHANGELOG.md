@@ -1,5 +1,13 @@
 # Historique
 
+## 0.3.0 — 25/12/2026
+- **Appui long pour déplacer** (`Socle.deplacable`, `Socle.ordre`) : onglets en rangée ou tuiles en grille, ordre
+  enregistré, tactile géré à part du pointeur (anciens Android), défilement au bord pendant le glissé. Sorti des deux
+  copies de la Caisse à Outils (onglets du haut, icônes de menu).
+- **Retour tactile** (`Socle.vibrer`) : court, double, long ; pont Android ou navigator.vibrate ; niveaux réglables.
+- **Thème** (`Socle.theme`, `Socle.couleur`) : clair, sombre ou automatique ; palette tirée de la couleur principale,
+  textes toujours lisibles.
+
 ## 0.2.0
 - `java/fr/utillage/socle/Fichiers.java` : choisir ou photographier une image, enregistrer, partager, copier une image. Compilé, pas encore essayé sur un téléphone.
 

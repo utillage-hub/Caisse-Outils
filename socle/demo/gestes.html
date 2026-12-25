@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Socle : déplacer, vibrer, thème</title>
+<style>:root{--bg:#f4f2ee;--card:#fff;--fg:#222;--line:#d8d4cf}:root[data-theme=dark]{--bg:#171413;--card:#221e1d;--fg:#eeeae8;--line:#3a3432}
+body{margin:0;font:16px/1.5 sans-serif;background:var(--bg);color:var(--fg)}main{max-width:560px;margin:auto;padding:16px}
+.rangee{display:flex;overflow-x:auto;border-bottom:1px solid var(--line)}.rangee button{flex:none;min-width:88px;min-height:48px;margin:4px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;font:600 15px sans-serif}
+.grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:8px}.grille button{min-height:72px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;font:600 15px sans-serif}
+.dragging{outline:2px solid var(--red,#c0392b)}.bt{min-height:44px;margin:4px 4px 0 0;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.pastille{display:inline-block;min-height:44px;line-height:44px;padding:0 14px;border-radius:10px;background:var(--red,#c0392b);color:var(--on-red,#fff);font-weight:700}</style></head>
+<body><main><h1>Déplacer, vibrer, thème</h1>
+<p>Appui long sur un onglet ou une tuile, puis glisse : l'ordre est retenu.</p>
+<div class="rangee" id="rangee"></div>
+<h2>Tuiles</h2><div class="grille" id="grille"></div>
+<h2>Retour tactile</h2><button class="bt" id="vc">Court</button><button class="bt" id="vl">Long</button>
+<h2>Thème</h2><button class="bt" data-m="auto">Automatique</button><button class="bt" data-m="light">Clair</button><button class="bt" data-m="dark">Sombre</button>
+<p><button class="bt" data-c="#d9423a">Rouge</button><button class="bt" data-c="#1f6fd6">Bleu</button><button class="bt" data-c="#f5d000">Jaune</button></p>
+<p><span class="pastille">Couleur principale</span></p></main>
+<script src="../dist/socle.js"></script><script>
+const O=['Calcul','Usinage','Visserie','Matières','Bennes','Trigo'], T=['Perçage','Taraudage','Fraisage','Tournage','Coûts','Outils'];
+document.getElementById('rangee').innerHTML=Socle.ordre('demoRangee',O).map(n=>'<button data-o="'+n+'">'+n+'</button>').join('');
+document.getElementById('grille').innerHTML=Socle.ordre('demoGrille',T).map(n=>'<button data-t="'+n+'">'+n+'</button>').join('');
+Socle.deplacable(document.getElementById('rangee'),{attribut:'data-o',cle:'demoRangee',sens:'ligne'});
+Socle.deplacable(document.getElementById('grille'),{attribut:'data-t',cle:'demoGrille',sens:'grille'});
+let th={mode:'auto',couleur:'#d9423a'}; Socle.theme.appliquer(th);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-m],[data-c]'); if(!b) return; if(b.dataset.m) th.mode=b.dataset.m; if(b.dataset.c) th.couleur=b.dataset.c; Socle.theme.appliquer(th);});
+document.getElementById('vc').onclick=()=>Socle.vibrer('court'); document.getElementById('vl').onclick=()=>Socle.vibrer('long');
+</script></body></html>

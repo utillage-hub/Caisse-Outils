@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Essais du clavier sur la page de démonstration, de 320 x 480 à 1280 x 800. Usage : python3 socle/tests/essai_clavier.py"""
+"""Essais du clavier sur la page de démonstration, de 320 x 480 à 1280 x 800. Usage : python3 tests/essai_clavier.py"""
 import os, shutil, sys
 from playwright.sync_api import sync_playwright
 PAGE = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'demo', 'index.html'))
