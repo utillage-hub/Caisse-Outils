@@ -1,8 +1,8 @@
-/* Socle d'interface 0.3.1. Fichier fabriqué : modifier src/ puis lancer outils/construire.py. */
+/* Socle d'interface 0.4.0. Fichier fabriqué : modifier src/ puis lancer outils/construire.py. */
 (function (racine) {
   'use strict';
   /* Base : petits outils du socle. Rien ici ne dépend d'une application. Chrome 78 (Android 7). */
-  const Socle = { VERSION: '0.3.1' };
+  const Socle = { VERSION: '0.4.0' };
   const styles = [];
   function poserStyles() {
     if (document.getElementById('socle-style')) return;
@@ -296,6 +296,31 @@ input.sc-cible{outline:2px solid var(--hl2,var(--red,#c0392b))!important;outline
     ecoute('click', function (e) { if (skip) { e.stopPropagation(); e.preventDefault(); skip = false; } }, true);
     ecoute('contextmenu', function (e) { if (ici(e)) e.preventDefault(); });
     return { detruire: function () { annule(); L.forEach(a => zone.removeEventListener(a[0], a[1], a[2])); } };
+  };
+  /* Ressort commun, repris de la « Note de design interactive » (25/12/2026) : une impulsion, un petit
+     dépassement, le calme. Si les animations sont réduites sur l'appareil, l'état change sans bouger.
+     const r = Socle.ressort(raideur, amortissement, (x, v) => { … }, depart);
+     r.aller(cible, impulsion, raideur2, amortissement2) ; r.poser(x) */
+  const calme = window.matchMedia ? matchMedia('(prefers-reduced-motion:reduce)') : { matches: false };
+  Socle.calme = () => calme.matches;
+  Socle.ressort = function (k, c, dessine, x) {
+    x = x || 0; let v = 0, but = x, avant = 0, raf = 0;
+    const pas = t => {
+      const dt = Math.max(0, Math.min((t - avant) / 1000, .032)) / 4; avant = t;
+      for (let i = 0; i < 4; i++) { v += (k * (but - x) - c * v) * dt; x += v * dt; }
+      const fini = Math.abs(v) < .05 && Math.abs(but - x) < .05;
+      if (fini) { x = but; v = 0; }
+      raf = fini ? 0 : requestAnimationFrame(pas); dessine(x, v);
+    };
+    dessine(x, 0);
+    return {
+      aller(cible, elan, k2, c2) {
+        but = cible; if (k2) k = k2; if (c2) c = c2;
+        if (calme.matches) { x = but; v = 0; dessine(x, 0); return; }
+        v += elan || 0; if (!raf) { avant = performance.now(); raf = requestAnimationFrame(pas); }
+      },
+      poser(cible) { x = but = cible; v = 0; dessine(x, 0); }
+    };
   };
   /* Retour tactile. La WebView d'Android n'implémente pas navigator.vibrate (seul Chrome le fait) : dans un APK,
      l'appli donne un pont qui a une méthode vibrer('ms,pause,ms…').

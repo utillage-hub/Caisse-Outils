@@ -1,5 +1,8 @@
 # Historique
 
+## 0.4.0 — 25/12/2026
+- **Ressort commun** (`Socle.ressort`, `Socle.calme`), repris de la note de design de l'utilisateur : même mouvement dans toutes les applis, coupé si les animations sont réduites.
+
 ## 0.3.1 — 25/12/2026
 - Appui long pour déplacer : à la souris, un bouton placé **dans** un élément déplaçable reçoit de nouveau son clic (tiroirs de la Caisse v2).
 

@@ -1,5 +1,15 @@
 # Historique
 
+## v2.1 — 25/12/2026
+- **Ouverture sur la calculatrice** (règle de base rétablie). Retour, depuis la calculatrice, rend la main à Android.
+- **TVA** : touche TVA dans la calculatrice. Le montant courant arrive en HT, puis viennent la TVA et le TTC. La case du
+  taux appliqué est retirée : on touche 20, 10, 5,5 ou 2,1 % ; un autre taux se calcule dans Pourcentage.
+- **Menus** : plus de raccourcis imposés sur l'accueil. Taraudage devient un onglet de « Perçage et taraudage », les
+  groupes ISO un onglet d'« Outils coupants ». Noms complets : Fiches matières, Tableau périodique, Classes de vis,
+  Résistance des vis. 35 fonctions, rien de retiré.
+- **Habillage selon la note de design interactive** : aplats grenadine, abricot et aubergine, police Rethink Sans
+  embarquée, espaces de 8, une couleur pleine réservée à l'action, contraste 4,5:1, ressort commun (socle 0.4.0).
+
 ## v2.0
 **Nouveau design : la servante d'atelier.** Tout a été rangé de zéro, aucune fonction n'est retirée.
 - Les 11 onglets deviennent **7 tiroirs** : Calcul, Usinage, Visserie, Matières et profilés, Transport et levage,
