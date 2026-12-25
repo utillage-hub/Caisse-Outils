@@ -49,6 +49,7 @@ import java.util.List;
  */
 public class MainActivity extends Activity {
     private static final String ACCUEIL = "https://appassets.androidplatform.net/assets/www/index.html";
+    private fr.utillage.transfert.PontTransfert transfert;
     private static final int DEMANDE_ECOUTE = 41;
     private static final int DEMANDE_FICHIERS = 42;
     private static final int DEMANDE_STOCKAGE = 43;
@@ -82,6 +83,16 @@ public class MainActivity extends Activity {
         r.setSupportZoom(false);
 
         vue.addJavascriptInterface(new Passerelle(), "NB");
+        // Module transfert de fichiers (VERSION_TRANSFERT 0.4.1) : partage, FTP, LocalSend, sauvegarde NAS
+        fr.utillage.transfert.ServiceFtp.ecranHote(MainActivity.class);
+        File partage = dossierPartage();
+        transfert = new fr.utillage.transfert.PontTransfert(this, vue, partage, !partage.getAbsolutePath().contains("/Download"));
+        vue.addJavascriptInterface(transfert, "NBTransfert");
+        if (Build.VERSION.SDK_INT >= 24) {
+            File racine = new File(getFilesDir(), "sauvegarde"); new File(racine, "donnees").mkdirs();
+            vue.addJavascriptInterface(new fr.utillage.transfert.PontSauvegarde(this, vue, fr.utillage.transfert.SauvegardeReseau.dossier(racine),
+                    "Caisse à Outils", "caisse", java.util.Arrays.asList("donnees"), null), "NBSauvegarde");
+        }
         // Écran sur l'ordinateur (Appli-ecran-distant) : Android 7 et plus
         if (Build.VERSION.SDK_INT >= 24) {
             ecranDistant = new fr.utillage.ecran.CanalPont(this, vue, "www/canal/ordinateur.html");
@@ -165,6 +176,7 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int demande, int resultat, Intent donnees) {
         super.onActivityResult(demande, resultat, donnees);
         if (fichiersPage.resultat(demande, resultat, donnees)) return;
+        if (transfert != null && transfert.resultat(demande, resultat, donnees)) return;
         if (demande == DEMANDE_FICHIERS) {
             int copies = 0;
             if (resultat == RESULT_OK && donnees != null) {
@@ -529,228 +541,32 @@ public class MainActivity extends Activity {
             return o.toString();
         }
 
-        // ---------- transfert de fichiers ----------
+        // ---------- transfert de fichiers : module commun (fr.utillage.transfert), pont NBTransfert ----------
 
+        /** Données de la page pour la sauvegarde sur le NAS : écrites dans le dossier privé de l'appli. */
         @JavascriptInterface
-        public boolean ftpDispo() { return true; }
-
-        /** Ouvre le partage. Reçoit {port, utilisateur, motDePasse, ecriture}. */
-        @JavascriptInterface
-        public String ftpDemarrer(String config) {
-            JSONObject o = new JSONObject();
+        public boolean sauvegardeEcrire(String json) {
             try {
-                JSONObject c = new JSONObject(config == null || config.isEmpty() ? "{}" : config);
-                int port = c.optInt("port", 2121);
-                if (port < 1024 || port > 65535) port = 2121;
-                demanderStockage();
-                ServiceFtp.ouvrir(MainActivity.this, dossierPartage(), port,
-                        c.optString("utilisateur", ""), c.optString("motDePasse", ""), c.optBoolean("ecriture", true));
-                o.put("ok", true);
-            } catch (Exception e) {
-                try {
-                    o.put("ok", false);
-                    String m = e.getMessage();
-                    o.put("erreur", m != null && m.toLowerCase().contains("use") ? "Ce port est déjà pris : essayez-en un autre." : (m == null ? "Démarrage impossible" : m));
-                } catch (Exception ignore) { }
-            }
-            return fusion(o);
-        }
-
-        @JavascriptInterface
-        public String ftpArreter() {
-            ServiceFtp.fermer(MainActivity.this);
-            return ftpEtat();
-        }
-
-        /** État complet du partage, pour rafraîchir l'écran. */
-        @JavascriptInterface
-        public String ftpEtat() { return fusion(new JSONObject()); }
-
-        private String fusion(JSONObject o) {
-            try {
-                ServeurFtp s = ServiceFtp.serveur();
-                boolean actif = ServiceFtp.actif();
-                o.put("actif", actif);
-                o.put("port", actif ? s.port() : 0);
-                o.put("clients", actif ? s.clients() : 0);
-                ServeurWeb w = ServiceFtp.web();
-                boolean siteOk = w != null && w.tourne();
-                o.put("portWeb", siteOk ? w.port() : 0);
-                o.put("recus", (actif ? s.recus() : 0) + (siteOk ? w.recus() : 0));
-                o.put("envoyes", (actif ? s.envoyes() : 0) + (siteOk ? w.envoyes() : 0));
-                File d = dossierPartage();
-                o.put("dossier", d.getAbsolutePath());
-                o.put("prive", d.getAbsolutePath().contains("/Android/data/"));
-                JSONArray ip = new JSONArray();
-                for (String a : ServiceFtp.adresses()) ip.put(a);
-                o.put("adresses", ip);
-                JSONArray j = new JSONArray();
-                for (String l : ServiceFtp.journal()) j.put(l);
-                o.put("journal", j);
-                o.put("fichiers", listeFichiers(d));
-            } catch (Exception ignore) { }
-            return o.toString();
-        }
-
-        private JSONArray listeFichiers(File d) {
-            JSONArray a = new JSONArray();
-            File[] l = d.listFiles();
-            if (l == null) return a;
-            java.util.Arrays.sort(l, new java.util.Comparator<File>() {
-                public int compare(File x, File y) { return Long.compare(y.lastModified(), x.lastModified()); }
-            });
-            for (File f : l) {
-                try {
-                    JSONObject o = new JSONObject();
-                    o.put("nom", f.getName());
-                    o.put("taille", f.isDirectory() ? -1 : f.length());
-                    o.put("date", f.lastModified());
-                    a.put(o);
-                } catch (Exception ignore) { }
-            }
-            return a;
-        }
-
-        /** Ouvre un fichier reçu avec l'application du téléphone qui sait le lire. */
-        @JavascriptInterface
-        public boolean ftpOuvrir(String nom) {
-            try {
-                File f = new File(dossierPartage(), nom);
-                if (!f.isFile()) return false;
-                Uri u = androidx.core.content.FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fichiers", f);
-                Intent i = new Intent(Intent.ACTION_VIEW);
-                i.setDataAndType(u, typeDe(nom));
-                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(Intent.createChooser(i, "Ouvrir " + nom).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                File d = new File(getFilesDir(), "sauvegarde/donnees"); d.mkdirs();
+                java.io.FileOutputStream o = new java.io.FileOutputStream(new File(d, "caisse-a-outils.json"));
+                try { o.write((json == null ? "{}" : json).getBytes("UTF-8")); } finally { o.close(); }
                 return true;
             } catch (Exception e) { return false; }
         }
 
-        /** Envoie un fichier reçu vers une autre application (mail, messagerie, Drive…). */
+        /** Relit un fichier de la sauvegarde NAS (chemin relatif ; vide s'il n'y a rien). */
         @JavascriptInterface
-        public boolean ftpPartager(String nom) {
+        public String sauvegardeLire(String chemin) {
             try {
-                File f = new File(dossierPartage(), nom);
-                if (!f.isFile()) return false;
-                Uri u = androidx.core.content.FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fichiers", f);
-                Intent i = new Intent(Intent.ACTION_SEND);
-                i.setType(typeDe(nom));
-                i.putExtra(Intent.EXTRA_STREAM, u);
-                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                startActivity(Intent.createChooser(i, nom).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                return true;
-            } catch (Exception e) { return false; }
-        }
-
-        @JavascriptInterface
-        public boolean ftpSupprimer(String nom) {
-            try {
-                File f = new File(dossierPartage(), nom);
-                return f.isFile() && f.delete();
-            } catch (Exception e) { return false; }
-        }
-
-        /** Ouvre le sélecteur du téléphone pour déposer des fichiers dans le dossier partagé. */
-        @JavascriptInterface
-        public void ftpAjouter() {
-            runOnUiThread(new Runnable() {
-                public void run() {
-                    try {
-                        Intent i = new Intent(Build.VERSION.SDK_INT >= 19 ? Intent.ACTION_OPEN_DOCUMENT : Intent.ACTION_GET_CONTENT);
-                        i.setType("*/*");
-                        i.addCategory(Intent.CATEGORY_OPENABLE);
-                        i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-                        startActivityForResult(Intent.createChooser(i, "Choisir des fichiers"), DEMANDE_FICHIERS);
-                    } catch (Exception e) {
-                        vue.evaluateJavascript("window.__ftpAjout&&window.__ftpAjout(-1)", null);
-                    }
-                }
-            });
-        }
-
-        // --- mode « Envoyer » : la Caisse à Outils dépose sur un serveur FTP ---
-
-        /** Se connecte et liste le dossier distant. Réponse par window.__ftpc. */
-        @JavascriptInterface
-        public void ftpcLister(final String config) {
-            new Thread(new Runnable() {
-                public void run() {
-                    ClientFtp c = new ClientFtp();
-                    try {
-                        JSONObject q = new JSONObject(config);
-                        c.connecter(q.optString("hote"), q.optInt("port", 21), q.optString("utilisateur"), q.optString("motDePasse"));
-                        String chemin = q.optString("chemin", "");
-                        if (!chemin.isEmpty()) c.aller(chemin);
-                        JSONArray a = new JSONArray();
-                        for (ClientFtp.Entree e : c.lister()) {
-                            JSONObject o = new JSONObject();
-                            o.put("nom", e.nom);
-                            o.put("dossier", e.dossier);
-                            o.put("taille", e.taille);
-                            a.put(o);
-                        }
-                        JSONObject r = new JSONObject();
-                        r.put("action", "liste");
-                        r.put("ok", true);
-                        r.put("dossier", c.dossier());
-                        r.put("entrees", a);
-                        versPageFtp(r);
-                    } catch (Exception e) {
-                        versPageFtp(jsonErreur("liste", e));
-                    } finally {
-                        c.fermer();
-                    }
-                }
-            }).start();
-        }
-
-        /** Envoie les fichiers nommés (pris dans le dossier partagé) vers le serveur distant. */
-        @JavascriptInterface
-        public void ftpcEnvoyer(final String config) {
-            new Thread(new Runnable() {
-                public void run() {
-                    ClientFtp c = new ClientFtp();
-                    try {
-                        JSONObject q = new JSONObject(config);
-                        c.connecter(q.optString("hote"), q.optInt("port", 21), q.optString("utilisateur"), q.optString("motDePasse"));
-                        String chemin = q.optString("chemin", "");
-                        if (!chemin.isEmpty()) c.aller(chemin);
-                        JSONArray noms = q.optJSONArray("fichiers");
-                        int total = noms == null ? 0 : noms.length(), faits = 0;
-                        for (int i = 0; i < total; i++) {
-                            String nom = noms.getString(i);
-                            File f = new File(dossierPartage(), nom);
-                            if (!f.isFile()) continue;
-                            JSONObject p = new JSONObject();
-                            p.put("action", "progres");
-                            p.put("nom", nom);
-                            p.put("fait", faits);
-                            p.put("total", total);
-                            versPageFtp(p);
-                            c.envoyerFichier(f, nom);
-                            faits++;
-                        }
-                        JSONObject r = new JSONObject();
-                        r.put("action", "fini");
-                        r.put("ok", true);
-                        r.put("fait", faits);
-                        r.put("total", total);
-                        versPageFtp(r);
-                    } catch (Exception e) {
-                        versPageFtp(jsonErreur("fini", e));
-                    } finally {
-                        c.fermer();
-                    }
-                }
-            }).start();
-        }
-
-        private String typeDe(String nom) {
-            String n = nom.toLowerCase(java.util.Locale.US);
-            int p = n.lastIndexOf('.');
-            String ext = p < 0 ? "" : n.substring(p + 1);
-            String t = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
-            return t == null ? "*/*" : t;
+                String c = chemin == null || chemin.isEmpty() ? "donnees/caisse-a-outils.json" : chemin;
+                if (c.contains("..") || c.startsWith("/")) return "";
+                File f = new File(new File(getFilesDir(), "sauvegarde"), c);
+                if (!f.exists()) return "";
+                byte[] b = new byte[(int) f.length()];
+                java.io.FileInputStream in = new java.io.FileInputStream(f);
+                try { int n = 0; while (n < b.length) { int k = in.read(b, n, b.length - n); if (k < 0) break; n += k; } } finally { in.close(); }
+                return new String(b, "UTF-8");
+            } catch (Exception e) { return ""; }
         }
 
         @JavascriptInterface

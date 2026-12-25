@@ -10,6 +10,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- LocalSend : découverte des appareils (module transfert 0.3.0 et plus) -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <!-- Dépôt dans les Téléchargements : seulement jusqu'à Android 9, au-delà le dossier privé suffit -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 
@@ -47,7 +49,7 @@
 
         <!-- Garde le partage en vie tant qu'il est ouvert, avec une notification visible -->
         <service
-            android:name=".ServiceFtp"
+            android:name="fr.utillage.transfert.ServiceFtp"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
@@ -61,5 +63,11 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/chemins_fichiers" />
         </provider>
+        <!-- Module transfert de fichiers : envoi d'un fichier du dossier partagé vers une autre appli -->
+        <provider
+            android:name="fr.utillage.transfert.FournisseurFichiers"
+            android:authorities="${applicationId}.transfert"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

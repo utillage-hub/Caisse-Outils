@@ -1,4 +1,4 @@
-package fr.utillage.caisseoutils;
+package fr.utillage.transfert;
 
 import java.io.BufferedOutputStream;
 import java.io.File;
@@ -73,6 +73,7 @@ public class ServeurFtp {
     public int envoyes() { return envoyes; }
     public int clients() { return sessions.size(); }
     public File racine() { return racine; }
+    public boolean ecriture() { return ecriture; }
 
     private void note(String t) {
         if (journal != null) {

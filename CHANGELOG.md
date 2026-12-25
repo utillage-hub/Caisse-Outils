@@ -7,6 +7,13 @@
   Eurocode 3 en traction et cisaillement) ; précharge et couple de serrage selon le frottement (VDI 2230) ;
   longueur de filet en prise selon la matière taraudée.
 - Outil de débogage 1.3.1 : la bulle se déplace même après un appui un peu long et garde sa place.
+- **Transfert de fichiers à jour** (module commun `Appli-serveur-FTP` 0.4.1, copie dans `modules/transfert/`) :
+  compatibilité **LocalSend** (voir les appareils à proximité, leur envoyer les fichiers cochés, accepter ou
+  refuser une réception, code PIN), partage fiable sur Android 14 et plus. Le code natif de la Caisse est remplacé
+  par celui du module (pont `NBTransfert`).
+- **Nouveau : Informatique › Sauvegarde sur le NAS** (Android 7 et plus) : réglages, historique et fiches
+  contacts copiés et chiffrés sur un partage Windows (SMB) du réseau, à la main ou à intervalles réguliers.
+  Restaurer ajoute ce qui manque sans rien écraser.
 - Socle commun 0.3.0 : l'appui long pour déplacer les onglets et les icônes, le retour tactile et la palette du
   thème viennent maintenant du module `socle-interface`, partagé avec les autres applis (même comportement).
 

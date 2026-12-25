@@ -1415,6 +1415,249 @@ main[data-tool="per"]>*{min-width:0}
 .grok{list-style:none;margin:0;padding:0} .grok li{padding:8px 0;border-bottom:1px solid var(--line)} .grok li:last-child{border-bottom:0} .grok b{display:block} .grok span{font-size:.86rem;color:var(--muted)}
 .ctt td:first-child{overflow-wrap:break-word;word-break:break-word}
 @media (max-width:350px){ .pzb.pzt{font-size:.72rem;padding:0 4px;min-width:44px} .pzbar{gap:3px} main[data-tool="mat"] .tbl td:first-child{white-space:normal;overflow-wrap:break-word;word-break:break-word} }
+/* TRANSFERT CSS : début */
+/* Styles de l'écran Transfert de fichiers.
+   Les couleurs viennent des variables du projet hôte : --red, --bg, --card, --fg,
+   --muted, --line, --field, --chip, --ok, --bad, --calc, --display, --body, --num.
+   Si le projet hôte ne les définit pas, reprends le bloc :root de la Caisse à Outils. */
+
+.ftqr svg{display:block;width:190px;max-width:100%;height:auto}
+.ftqr p{margin:0;font:500 .82rem var(--body);color:#5a5553;text-align:center}
+.ftanim svg{display:block;width:100%;max-width:340px;height:auto;margin:0 auto}
+.ftpas3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ftpas3 span{display:block;font:500 .72rem var(--body);color:var(--muted);line-height:1.3;
+  border-top:2px solid var(--line);padding-top:5px;transition:color .3s,border-color .3s}
+.ftpas3 b{display:block;font:600 .95rem var(--num);color:var(--muted);transition:color .3s}
+.ftanim svg{--d:9s}
+.ftpas3 span[data-t="1"]{animation:faPas var(--d) linear infinite}
+.ftpas3 span[data-t="2"]{animation:faPas var(--d) linear infinite;animation-delay:calc(var(--d) * .333)}
+.ftpas3 span[data-t="3"]{animation:faPas var(--d) linear infinite;animation-delay:calc(var(--d) * .666)}
+.ftpas3 span[data-t="1"] b{animation:faPasB var(--d,9s) linear infinite}
+.ftpas3 span[data-t="2"] b{animation:faPasB var(--d,9s) linear infinite;animation-delay:3s}
+.ftpas3 span[data-t="3"] b{animation:faPasB var(--d,9s) linear infinite;animation-delay:6s}
+.fa-led,.fa-qr,.fa-o1,.fa-o2,.fa-o3,.fa-fic,.ftpas3 span,.ftpas3 b{animation:none}
+.fa-fic{transform:translate(150px,58px)}   /* animation coupée : le fichier se pose entre les deux appareils, pas dans le coin */
+.ftpas3 b{display:inline;margin-right:5px}
+.ftmode{width:100%;display:flex}
+.ftmode button{flex:1 1 0;min-height:42px}
+.ftvue{display:grid;gap:10px;min-width:0}
+.ftvue[hidden]{display:none}   /* sans ça, display:grid l'emporte sur hidden : les deux modes s'affichent */
+.ftgo{width:100%;box-sizing:border-box;min-height:54px;border:0;border-radius:var(--rc,8px);
+  background:var(--red);color:var(--on-red,#fff);font:600 1.05rem var(--body);cursor:pointer}
+.ftgo.stop{background:var(--kfn);color:var(--kfn-fg)}
+.ftgo:disabled{opacity:.5;cursor:default}
+.ftgo:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.ftlive{display:flex;align-items:center;font:600 .9rem var(--body);color:var(--ok)}
+.ftpuce{width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:7px;flex:0 0 auto}
+.ftoff{margin:0;font:500 .9rem var(--body);color:var(--muted)}
+.ftadr{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:11px 12px;border:1px dashed var(--line);
+  border-radius:var(--rc,8px);background:var(--calc);color:var(--calc-fg);font:600 1.15rem var(--num);
+  text-align:center;cursor:pointer;word-break:break-all}
+.ftadr:hover{border-color:var(--red)}
+.ftkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin-top:8px}
+.ftkpi div{background:var(--chip);border-radius:var(--rc,8px);padding:6px 9px;min-width:0}
+.ftkpi span{display:block;font:600 .66rem var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.ftkpi b{font:600 .95rem var(--num);word-break:break-all}
+.ftpas{margin:0;padding-left:20px;display:grid;gap:5px;font-size:.9rem;line-height:1.45}
+.ftpas b{font-family:var(--num);word-break:break-all}
+.fthead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.fthead h3{margin:0;font:600 1.1rem var(--display)}
+.ftliste{display:grid;gap:5px;min-width:0}
+.ftf{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  background:var(--chip);border-radius:var(--rc,8px);padding:8px 10px;min-width:0}
+.ftfn{min-width:0;font:500 .92rem var(--body);word-break:break-word}
+.ftfn i{display:block;font:500 .74rem var(--num);font-style:normal;color:var(--muted)}
+.ftfa{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ftfa .btn{padding:5px 10px;font-size:.78rem;min-height:34px}
+.ftcase{display:inline-flex;align-items:center;gap:7px;font:500 .84rem var(--body);cursor:pointer;min-height:34px}
+.ftcase input{width:20px;height:20px;flex:0 0 auto;accent-color:var(--red)}
+.ftacts{display:flex;gap:8px;flex-wrap:wrap}
+.ftmsg{margin:0;font:500 .86rem var(--body);color:var(--muted);min-height:1.2em}
+.ftmsg.ok{color:var(--ok)}
+.ftdist{display:grid;gap:4px}
+.ftlog{display:grid;gap:3px;max-height:220px;overflow-y:auto}
+.ftlg{font:500 .78rem var(--num);color:var(--muted);border-bottom:1px solid var(--line);padding:4px 0}
+.ftsec>summary{font-size:1rem;padding:10px 14px}
+.ftetapes li{display:grid;gap:4px;border-top:2px solid var(--line);padding-top:6px}
+.ftetapes b{font:700 1rem var(--num);color:var(--red)}
+.ftetapes span{font:500 .76rem var(--body);color:var(--muted);line-height:1.3}
+.ftsimple{margin:2px 0 10px}
+.ftdiag:empty{display:none}
+.ftcheck{display:grid;gap:8px;margin-top:10px}
+.ftck{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start}
+.ftck span{font:700 1rem var(--num);line-height:1.2}
+.ftck.ok span{color:var(--ok,#2e7d32)}
+.ftck.ko span{color:var(--bad)}
+.ftck b{display:block;font:600 .92rem var(--body)}
+.ftck i{display:block;font-style:normal;font:400 .84rem var(--body);color:var(--muted);line-height:1.4;word-break:break-word}
+.ftmode button{font-size:.88rem}
+
+/* l'adresse tient sur une ligne même à 320 px : on réduit la taille plutôt que de couper le port */
+.ftadr{font-size:min(1.05rem,4.6vw);white-space:nowrap;overflow-wrap:normal;letter-spacing:-.01em}
+
+/* LocalSend : demande de réception et appareils proches (0.3.0) */
+.ftdem{border:2px solid var(--red);border-radius:var(--rc,8px);padding:12px;display:grid;gap:8px;
+  background:rgba(200,16,46,.06);animation:ftdem .3s ease-out}
+.ftdem[hidden],.ftls[hidden]{display:none}
+.ftdemt{margin:0;font-size:.98rem;overflow-wrap:anywhere}
+.ftdeml{margin:0;padding-left:18px;font-size:.84rem;display:grid;gap:2px}
+.ftdeml li{overflow-wrap:anywhere}
+.ftdeml i,.ftfn i{font-style:normal;color:var(--muted);font-size:.78rem}
+.ftdem .ftacts .btn{flex:1 1 120px;min-height:44px}
+.ftls{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.ftls .ftfn{display:grid;gap:1px;min-width:0;overflow-wrap:anywhere}
+@keyframes ftdem{from{transform:translateY(-6px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ftdem{animation:none}}
+
+/* 0.4.1 : repris de la Caisse à Outils (v1.26), textes longs et tableaux sur téléphone */
+
+/* Informatique sur téléphone : les tableaux larges se replient en fiches.
+   Rien ne dépasse, rien ne se lit de travers. */
+@media (max-width:620px){
+  .nettbl:not(.rjtbl):not(.jbart) table,.nettbl:not(.rjtbl):not(.jbart) tbody,
+  .nettbl:not(.rjtbl):not(.jbart) tr,.nettbl:not(.rjtbl):not(.jbart) td{display:block;width:100%}
+  .nettbl:not(.rjtbl):not(.jbart) thead{display:none}
+  .nettbl:not(.rjtbl):not(.jbart) tr{box-sizing:border-box;border:1px solid var(--line);border-radius:8px;
+    background:var(--field);padding:10px 12px;margin-bottom:8px}
+  .nettbl:not(.rjtbl):not(.jbart) td{border:0;padding:4px 0;white-space:normal;font-family:var(--body)}
+  .nettbl:not(.rjtbl):not(.jbart) td:first-child{font:600 1rem var(--body);color:var(--fg);
+    padding:0 0 6px;margin-bottom:5px;border-bottom:1px solid var(--line)}
+  .nettbl:not(.rjtbl):not(.jbart) td+td{font-size:.9rem;line-height:1.45;color:var(--fg)}
+  .nettbl:not(.rjtbl):not(.jbart) td+td::before{content:attr(data-l);display:block;
+    font:600 .64rem var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:1px}
+  .nettbl:not(.rjtbl):not(.jbart) tr:last-child{margin-bottom:0}
+  .rjtbl td,.rjtbl th{padding:6px 4px}
+  .rjtbl table{font-size:.84rem}
+}
+/* Le calculateur de masque : les adresses tiennent sans être rognées */
+#ipRes .ccr strong{font-size:1rem;word-break:break-all;text-align:right}
+#ipCard .ccin{grid-template-columns:minmax(0,1fr)}
+#ftDossier,.ftadr,.ftmsg,.ftlg,.ftoff{overflow-wrap:anywhere;word-break:break-word}
+.ftmode{box-sizing:border-box}
+/* TRANSFERT CSS : fin */
+/* NAS CSS : début */
+/* Sauvegarde sur un NAS — module transfert de fichiers (0.4.0).
+   Les couleurs viennent de l'hôte : d'abord ses noms (Mes comptes : --surface, --ink, --accent…,
+   Caisse à Outils : --card, --fg, --red…), sinon des valeurs neutres.
+   Compatible WebView Chrome 78 : pas de gap en flex, pas d'inset, pas de :focus-visible. */
+.nas{
+  --nas-fond:var(--card,var(--surface,#fff)); --nas-sol:var(--field,var(--bg,#f3f4f7));
+  --nas-texte:var(--fg,var(--ink,#161a26)); --nas-doux:var(--muted,#5a6175); --nas-ligne:var(--line,#dce0e8);
+  --nas-accent:var(--accent,var(--red,#2f3fa0)); --nas-sur-accent:var(--accent-ink,var(--on-red,#fff));
+  --nas-ok:var(--in,var(--ok,#1b7a4d)); --nas-mal:var(--out,var(--bad,#b0372b));
+  --nas-alerte:var(--warn,#9a6212); --nas-alerte-fond:var(--warn-soft,rgba(154,98,18,.12));
+  --nas-r:var(--r,var(--rc,10px));
+  display:grid; grid-template-columns:minmax(0,1fr); grid-gap:10px; gap:10px;
+  color:var(--nas-texte); font-family:var(--f-body,var(--body,system-ui,sans-serif)); min-width:0;
+}
+.nas h4{margin:12px 0 0}
+.nas p{margin:0}
+.nas-ic{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nas :focus{outline:2px solid var(--nas-accent);outline-offset:2px}
+.nas button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nas button:disabled{opacity:.5;cursor:default}
+
+/* état en tête */
+.nas-etat{display:flex;align-items:flex-start;padding:12px;border:1px solid var(--nas-ligne);border-radius:var(--nas-r);background:var(--nas-fond)}
+.nas-etat>.nas-ic{width:22px;height:22px;margin:1px 10px 0 0;color:var(--nas-ok)}
+.nas-etat.a-regler>.nas-ic{color:var(--nas-alerte)}
+.nas-etat p{min-width:0}
+.nas-etat b{display:block;font-weight:700;font-size:.98rem;line-height:1.3}
+.nas-etat span{display:block;margin-top:2px;color:var(--nas-doux);font-size:.84rem;line-height:1.4;overflow-wrap:anywhere}
+.nas-alerte{display:flex;align-items:flex-start;padding:10px 12px;border-radius:var(--nas-r);background:var(--nas-alerte-fond);color:var(--nas-texte);font-size:.86rem;line-height:1.45}
+.nas-alerte .nas-ic{color:var(--nas-alerte);margin:0 8px 0 0}
+.nas-alerte span{min-width:0;overflow-wrap:anywhere}
+
+/* action principale et progression */
+.nas-go{width:100%;min-height:52px;border:1px solid var(--nas-accent);border-radius:var(--nas-r);background:var(--nas-accent);color:var(--nas-sur-accent);font-weight:700!important;font-size:1rem!important}
+.nas-prog:empty{display:none}
+.nas-barre{height:6px;border-radius:3px;background:var(--nas-ligne);overflow:hidden}
+.nas-barre i{display:block;height:100%;background:var(--nas-accent);border-radius:3px;transition:width .3s cubic-bezier(.2,.8,.2,1)}
+.nas-progt{display:flex;align-items:baseline;margin-top:6px!important;font-size:.84rem;min-width:0}
+.nas-progt b{flex:0 0 auto;margin-right:8px;font-variant-numeric:tabular-nums}
+.nas-progt span{flex:1 1 auto;min-width:0;color:var(--nas-doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* boutons */
+.nas-btn{min-height:44px;padding:9px 14px;border:1px solid var(--nas-ligne);border-radius:var(--nas-r);background:var(--nas-fond);color:var(--nas-texte);font-weight:600!important;font-size:.9rem!important;line-height:1.2}
+.nas-btn.p{background:var(--nas-accent);border-color:var(--nas-accent);color:var(--nas-sur-accent)}
+.nas-btn.large{width:100%}
+.nas-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));grid-gap:8px;gap:8px}
+.nas-oubli{justify-self:start;text-align:left;min-height:44px;padding:8px 2px;border:0;background:none;color:var(--nas-mal);font-weight:600!important;font-size:.88rem!important;text-decoration:underline;text-underline-offset:3px}
+
+/* formulaire */
+.nas-form{display:grid;grid-template-columns:minmax(0,1fr);grid-gap:12px;gap:12px;padding:4px 0 6px}
+.nas-bloc{display:grid;grid-template-columns:minmax(0,1fr);grid-gap:5px;gap:5px;min-width:0}
+.nas-bloc[hidden]{display:none}
+.nas-lab{display:flex;align-items:center;flex-wrap:wrap;font-weight:600;font-size:.88rem;color:var(--nas-texte)}
+.nas-lab small:not(.nas-tag){flex:1 0 100%;margin-top:2px;font-weight:500;font-size:.8rem;color:var(--nas-doux)}
+.nas-lab .nas-tag{margin-left:6px}
+.nas-lab>.nas-ic{width:18px;height:18px;margin-right:6px;color:var(--nas-doux)}
+.nas-champ{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid var(--nas-ligne);border-radius:var(--nas-r);background:var(--nas-sol);color:var(--nas-texte);font:inherit;font-size:1rem}
+.nas-champ::placeholder{color:var(--nas-doux);opacity:1}
+.nas-champ[aria-invalid="true"]{border-color:var(--nas-mal);border-width:2px;padding:9px 11px}
+.nas-aide{color:var(--nas-doux);font-size:.8rem;line-height:1.4;overflow-wrap:anywhere}
+.nas-err{color:var(--nas-mal);font-size:.84rem;font-weight:600;line-height:1.4}
+.nas-err:before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;border:2px solid currentColor;vertical-align:0}
+.nas-mdp{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-gap:6px;gap:6px}
+.nas-voir{min-width:84px;min-height:44px;padding:0 10px;border:1px solid var(--nas-ligne);border-radius:var(--nas-r);background:var(--nas-fond);color:var(--nas-texte);font-weight:600!important;font-size:.84rem!important}
+.nas-tag{display:inline-flex;align-items:center;padding:1px 7px 1px 5px;border-radius:999px;background:var(--nas-sol);border:1px solid var(--nas-ligne);font-size:.74rem!important;color:var(--nas-doux)}
+.nas-tag .nas-ic{width:13px;height:13px;margin-right:3px}
+.nas-chiffre>.nas-lab{display:block}
+.nas-chiffre>.nas-lab>.nas-ic{vertical-align:-4px}
+.nas-chiffre{display:grid;grid-template-columns:minmax(0,1fr);grid-gap:8px;gap:8px;padding:12px;border-radius:var(--nas-r);background:var(--nas-sol);border:1px solid var(--nas-ligne)}
+.nas-chiffre .nas-champ{background:var(--nas-fond)}
+
+/* fréquence */
+.nas-ligne{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;min-width:0}
+.nas-ligne>label,.nas-ligne>span{margin:4px 10px 4px 0;font-size:.92rem}
+.nas-ligne>.nas-champ{width:auto;flex:1 1 180px;max-width:240px;padding:8px 10px}
+.nas-perso{justify-content:flex-start}
+.nas-perso>.nas-champ{flex:0 1 auto;margin-right:8px}
+.nas-perso>input.nas-champ{width:76px}
+.nas-note{color:var(--nas-doux);font-size:.84rem;line-height:1.45}
+
+/* plis (réglages, journal) */
+.nas-pli{border:1px solid var(--nas-ligne);border-radius:var(--nas-r);background:var(--nas-fond);padding:0 12px}
+.nas-pli>summary{display:flex;align-items:center;min-height:52px;list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nas-pli>summary::-webkit-details-marker{display:none}
+.nas-pli>summary>span{flex:1 1 auto;min-width:0;padding:8px 0}
+.nas-pli>summary b{display:block;font-size:.95rem}
+.nas-pli>summary small{display:block;color:var(--nas-doux);font-size:.8rem;margin-top:1px;overflow-wrap:anywhere}
+.nas-pli>summary:after{content:"";flex:0 0 auto;width:8px;height:8px;margin:0 4px 4px 12px;border-right:2px solid var(--nas-doux);border-bottom:2px solid var(--nas-doux);transform:rotate(45deg);transition:transform .2s}
+.nas-pli[open]>summary:after{transform:rotate(-135deg);margin-bottom:-4px}
+.nas-pli[open]{padding-bottom:12px}
+
+/* liste des sauvegardes */
+.nas-svgs,.nas-jnl{list-style:none;margin:0;padding:0}
+.nas-svg{border-top:1px solid var(--nas-ligne)}
+.nas-svg:first-child{border-top:0}
+.nas-svgl{display:flex;align-items:center;justify-content:space-between;min-height:56px}
+.nas-svgl p{min-width:0;margin-right:10px!important}
+.nas-svgl b{display:block;font-size:.94rem;font-variant-numeric:tabular-nums}
+.nas-svgl span{display:block;color:var(--nas-doux);font-size:.82rem;font-variant-numeric:tabular-nums}
+.nas-svg.ouvert .nas-svgl .nas-btn{border-color:var(--nas-accent)}
+.nas-conf{display:grid;grid-template-columns:minmax(0,1fr);grid-gap:8px;gap:8px;margin:0 0 12px;padding:12px;border-radius:var(--nas-r);background:var(--nas-sol);border:1px solid var(--nas-ligne);font-size:.88rem;line-height:1.45}
+.nas-conf .nas-champ{background:var(--nas-fond)}
+
+/* messages et journal */
+.nas-msg{display:flex;align-items:flex-start;padding:10px 12px;border-radius:var(--nas-r);font-size:.88rem;line-height:1.45;border:1px solid var(--nas-ligne);background:var(--nas-fond)}
+.nas-msg .nas-ic{margin:0 8px 0 0}
+.nas-msg span{min-width:0;overflow-wrap:anywhere}
+.nas-msg.bien .nas-ic{color:var(--nas-ok)}
+.nas-msg.mal{border-color:var(--nas-mal)}
+.nas-msg.mal .nas-ic{color:var(--nas-mal)}
+.nas-jnl li{display:flex;align-items:flex-start;padding:9px 0;border-top:1px solid var(--nas-ligne)}
+.nas-jnl li:first-child{border-top:0}
+.nas-jnl .nas-ic{width:18px;height:18px;margin:1px 8px 0 0}
+.nas-jnl .ok .nas-ic{color:var(--nas-ok)}
+.nas-jnl .echec .nas-ic{color:var(--nas-mal)}
+.nas-jnl .reportee .nas-ic{color:var(--nas-alerte)}
+.nas-jnl .restauree .nas-ic{color:var(--nas-accent)}
+.nas-jnl p{min-width:0;font-size:.86rem;line-height:1.4}
+.nas-jnl time{color:var(--nas-doux);font-variant-numeric:tabular-nums}
+.nas-jnl span{display:block;color:var(--nas-doux);overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){.nas-barre i,.nas-pli>summary:after{transition:none}}
+/* NAS CSS : fin */
 </style>
 
 <script>
@@ -1540,6 +1783,303 @@ main[data-tool="per"]>*{min-width:0}
 <main id="view"></main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>/* NAS : début */
+/* Sauvegarde sur un NAS — module transfert de fichiers (0.4.1).
+   Le panneau se pose dans n'importe quel conteneur de l'application hôte :
+     NasSauvegarde.dispo()                      vrai si le pont natif est là (application Android)
+     NasSauvegarde.ouvrir(conteneur, options)   affiche le panneau ; renvoie { fermer() }
+     NasSauvegarde.auto(options)                à l'ouverture de l'appli : sauvegarde si c'est le moment
+     NasSauvegarde.resume()                     une ligne pour un menu (« Tous les mois · faite le 05/12 »)
+   options : { toast(texte), apresRestauration(r) → Promise<texte>, appli }
+   Le natif est décrit dans PONT.md (window.NBSauvegarde, rappels window.__nas).
+   Compatible WebView Chrome 78 : ni ?. ni ??. */
+(function () {
+  "use strict";
+  var PRESETS = [["0", 0, "month", "Désactivée"], ["1w", 1, "week", "Toutes les semaines"], ["2w", 2, "week", "Toutes les deux semaines"],
+    ["1m", 1, "month", "Tous les mois"], ["3m", 3, "month", "Tous les trois mois"], ["custom", null, null, "Personnalisé…"]];
+  var UNITES = { day: ["jour", "jours"], week: ["semaine", "semaines"], month: ["mois", "mois"] };
+  var GARDER = [3, 6, 12, 24, 52];
+  var ICONES = {
+    ok: '<path d="M20 6 9 17l-5-5"/>',
+    echec: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+    reportee: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    restauree: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+    regler: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    cadenas: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'
+  };
+  function icone(n) { return '<svg class="nas-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICONES[n] || "") + "</svg>"; }
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function pont() { var n = window.NB; if (n && n.nasDispo) return n; return window.NBSauvegarde || null; }
+  function lire() { var p = pont(); if (!p) return null; try { var r = JSON.parse(p.nasReglages()); return r && r.ok === false ? null : r; } catch (e) { return null; } }
+  function taille(o) { if (!o && o !== 0) return ""; if (o < 1024 * 1024) return Math.max(1, Math.round(o / 1024)) + " Ko"; return (o / 1048576).toFixed(o < 10485760 ? 1 : 0).replace(".", ",") + " Mo"; }
+  function dateDe(v) { if (!v) return null; var d = typeof v === "number" ? new Date(v) : new Date(String(v).length <= 10 ? v + "T12:00:00" : v); return isNaN(d) ? null : d; }
+  function jour(d) { return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" }); }
+  function quand(v) { var d = dateDe(v); if (!d) return ""; return jour(d) + " à " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); }
+  function cadence(R) { var c = (R && R.cadence) || {}; return { n: Math.max(0, Math.min(365, Math.round(+c.n || 0))), unite: UNITES[c.unite] ? c.unite : "month", preset: c.preset || "" }; }
+  function presetDe(c) { if (c.preset) return c.preset; for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i][1] === c.n && PRESETS[i][2] === c.unite) return PRESETS[i][0]; return c.n ? "custom" : "0"; }
+  function libelleCadence(c) {
+    if (!c.n) return "désactivée";
+    var p = presetDe(c); for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i][0] === p && PRESETS[i][1] !== null) return PRESETS[i][3].toLowerCase();
+    return c.n === 1 ? (c.unite === "week" ? "toutes les semaines" : c.unite === "day" ? "tous les jours" : "tous les mois") : "tous les " + c.n + " " + UNITES[c.unite][1];
+  }
+  function prochaine(R) {
+    var c = cadence(R); if (!c.n) return null; var d = dateDe(R.derniere); if (!d) return new Date();
+    d = new Date(d.getTime());
+    if (c.unite === "day") d.setDate(d.getDate() + c.n); else if (c.unite === "week") d.setDate(d.getDate() + 7 * c.n); else d.setMonth(d.getMonth() + c.n);
+    return d;
+  }
+  function pret(R) { return !!(R && R.hote && R.partage && R.mdpArchive); }
+  function echue(R) { if (!pret(R) || !cadence(R).n) return false; var p = prochaine(R); return !p || new Date() >= p; }
+
+  /* ---------- rappels du natif ---------- */
+  var ecoutes = [], ENCOURS = null;    // ENCOURS : { quoi, auto, pourcent, texte }
+  var avant = window.__nas;
+  window.__nas = function (r) {
+    if (r && r.action === "progres") { if (ENCOURS) { ENCOURS.pourcent = r.pourcent; ENCOURS.texte = r.texte; } }
+    else if (r) ENCOURS = null;
+    ecoutes.slice().forEach(function (f) { try { f(r); } catch (e) { } });
+    if (typeof avant === "function") { try { avant(r); } catch (e) { } }
+  };
+  function ecouter(f) { ecoutes.push(f); return function () { ecoutes = ecoutes.filter(function (x) { return x !== f; }); }; }
+  function demarrer(quoi, auto) { ENCOURS = { quoi: quoi, auto: !!auto, pourcent: 0, texte: "" }; }
+
+  /* ---------- à l'ouverture de l'appli ---------- */
+  function auto(opts) {
+    opts = opts || {};
+    var p = pont(), R = lire(); if (!p || !R || R.occupe || ENCOURS || !echue(R)) return false;
+    var essai = dateDe(R.essai); if (essai && Date.now() - essai.getTime() < 3600000) return false;    // au plus un essai par heure
+    demarrer("envoi", true);
+    var stop = ecouter(function (r) {
+      if (r.action === "fini") { stop(); if (opts.toast) opts.toast("Sauvegarde sur le NAS faite : " + taille(r.taille) + ", " + r.fichiers + " fichiers."); }
+      else if (r.action === "reportee") { stop(); }
+      else if (r.ok === false && r.action === "envoi") { stop(); if (opts.toast) opts.toast("Sauvegarde sur le NAS reportée : " + r.erreur + " Nouvel essai à la prochaine ouverture."); }
+    });
+    p.nasEnvoyer("auto");
+    return true;
+  }
+  function resume() {
+    var R = lire(); if (!R) return "";
+    if (!pret(R)) return "À régler : adresse du NAS et mot de passe";
+    var c = cadence(R), d = dateDe(R.derniere);
+    return (c.n ? "Automatique " + libelleCadence(c) : "À la demande") + (d ? " · dernière le " + jour(d) : " · jamais faite");
+  }
+
+  /* ---------- le panneau ---------- */
+  function ouvrir(boite, opts) {
+    opts = opts || {};
+    var p = pont();
+    if (!p) { boite.innerHTML = '<div class="nas"><p class="nas-note">La sauvegarde sur un NAS se fait depuis l\'application Android, sur le Wi-Fi de la maison.</p></div>'; return { fermer: function () { } }; }
+    var R = lire() || {}, liste = null, listeErr = "", restaurerNom = "", retour = { test: null, restau: null, form: {} }, oubli = false, oubliT = 0;
+    var racine = document.createElement("div"); racine.className = "nas"; boite.innerHTML = ""; boite.appendChild(racine);
+    var Z = function (n) { return racine.querySelector('[data-z="' + n + '"]'); };
+    var occupe = function () { return !!ENCOURS || !!R.occupe; };
+
+    function etatHTML() {
+      var j = (R.journal || [])[0], d = dateDe(R.derniere), out = "";
+      if (!pret(R)) return '<div class="nas-etat a-regler">' + icone("regler") + '<p><b>À régler</b><span>Indique ton NAS et choisis un mot de passe de chiffrement ci-dessous.</span></p></div>';
+      if (j && (j.etat === "echec" || j.etat === "reportee") && (!d || dateDe(j.date) > d))
+        out = '<p class="nas-alerte">' + icone(j.etat) + "<span><b>" + (j.etat === "echec" ? "Dernier essai en échec" : "Dernier essai reporté") + "</b> le " + esc(quand(j.date)) + " : " + esc(j.texte) + "</span></p>";
+      var ok = d ? (function () { for (var i = 0; i < (R.journal || []).length; i++) if (R.journal[i].etat === "ok") return R.journal[i]; return null; })() : null;
+      return '<div class="nas-etat">' + icone(d ? "ok" : "reportee") + "<p><b>" + (d ? "Dernière sauvegarde le " + esc(quand(R.derniere)) : "Aucune sauvegarde pour l'instant") + "</b>" +
+        "<span>" + (ok && ok.taille ? esc(taille(ok.taille)) + " · " + esc(ok.fichiers) + " fichiers · " : "") + esc(cheminNas()) + "</span></p></div>" + out;
+    }
+    function cheminNas() { return "\\\\" + (R.hote || "?") + "\\" + (R.partage || "?") + (R.dossier ? "\\" + R.dossier : ""); }
+    function progHTML() {
+      if (!ENCOURS || (ENCOURS.quoi !== "envoi" && ENCOURS.quoi !== "restauration")) return "";
+      var pc = Math.max(0, Math.min(100, ENCOURS.pourcent || 0)), t = ENCOURS.quoi === "envoi" ? (ENCOURS.auto ? "Sauvegarde automatique" : "Sauvegarde") : "Restauration";
+      return '<div class="nas-barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pc + '" aria-label="' + t + '"><i style="width:' + pc + '%"></i></div>' +
+        '<p class="nas-progt"><b>' + t + " · " + pc + " %</b><span>" + esc(ENCOURS.texte || "Connexion au NAS…") + "</span></p>";
+    }
+    function prochaineHTML() {
+      var c = cadence(R);
+      if (!c.n) return "Pas de sauvegarde automatique : seulement quand tu touches « Sauvegarder maintenant ».";
+      var n = prochaine(R);
+      return "Faite à l'ouverture de l'appli quand c'est le moment, sur le Wi-Fi seulement ; si le NAS ne répond pas, nouvel essai à l'ouverture suivante." +
+        (pret(R) ? " Prochaine : " + (!R.derniere || new Date() >= n ? "dès la prochaine ouverture" : "le " + jour(n)) + "." : "");
+    }
+    function listeHTML() {
+      if (ENCOURS && ENCOURS.quoi === "liste") return '<p class="nas-note" role="status">Lecture du dossier du NAS…</p>';
+      if (listeErr) return '<p class="nas-msg mal" role="alert">' + icone("echec") + "<span>" + esc(listeErr) + "</span></p>";
+      if (!liste) return "";
+      if (!liste.length) return '<p class="nas-note">Aucune sauvegarde dans ce dossier pour l\'instant.</p>';
+      return '<ul class="nas-svgs">' + liste.map(function (s) {
+        var ouvert = restaurerNom === s.nom;
+        return '<li class="nas-svg' + (ouvert ? " ouvert" : "") + '"><div class="nas-svgl"><p><b>' + esc(quand(s.date)) + "</b><span>" + esc(taille(s.taille)) + "</span></p>" +
+          '<button type="button" class="nas-btn" data-a="restaurer" data-nom="' + esc(s.nom) + '"' + (ouvert ? ' aria-expanded="true"' : ' aria-expanded="false"') + (occupe() ? " disabled" : "") + ">Restaurer</button></div>" +
+          (ouvert ? '<div class="nas-conf"><p>Restaurer la sauvegarde du <b>' + esc(quand(s.date)) + "</b> ? Ce qui manque sur le téléphone est remis à sa place, <b>rien n'est écrasé</b>" +
+            (opts.apresRestauration ? " ; les données sont fusionnées (seules les opérations absentes sont ajoutées)." : ".") + "</p>" +
+            '<label class="nas-lab" for="nasMdpR">Mot de passe de chiffrement <small>' + (R.mdpArchive ? "Seulement si ce n\'est pas celui enregistré" : "Celui choisi pour cette sauvegarde") + "</small></label>" +
+            '<div class="nas-mdp"><input class="nas-champ" id="nasMdpR" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="nas-voir" data-a="voir" data-c="nasMdpR" aria-label="Afficher le mot de passe" aria-pressed="false">Afficher</button></div>' +
+            '<div class="nas-2"><button type="button" class="nas-btn p" data-a="restaurer-ok" data-nom="' + esc(s.nom) + '"' + (occupe() ? " disabled" : "") + '>Restaurer</button><button type="button" class="nas-btn" data-a="restaurer-non">Annuler</button></div></div>' : "") + "</li>";
+      }).join("") + "</ul>";
+    }
+    function journalHTML() {
+      var J = R.journal || []; if (!J.length) return '<p class="nas-note">Rien pour l\'instant.</p>';
+      var nom = { ok: "Réussie", echec: "Échec", reportee: "Reportée", restauree: "Restaurée" };
+      return '<ul class="nas-jnl">' + J.slice(0, 12).map(function (e) {
+        var det = e.etat === "ok" ? [e.texte, taille(e.taille), e.fichiers + " fichiers"].filter(Boolean).join(" · ") : e.texte;
+        return '<li class="' + esc(e.etat) + '">' + icone(e.etat) + "<p><b>" + (nom[e.etat] || esc(e.etat)) + "</b> <time>" + esc(quand(e.date)) + "</time><span>" + esc(det) + "</span></p></li>";
+      }).join("") + "</ul>";
+    }
+    function msg(r) { return r ? '<p class="nas-msg ' + (r.ok ? "bien" : "mal") + '" role="' + (r.ok ? "status" : "alert") + '">' + icone(r.ok ? "ok" : "echec") + "<span>" + esc(r.texte) + "</span></p>" : ""; }
+    function champ(id, lab, val, attrs, aide) {
+      var e = retour.form[id];
+      return '<div class="nas-bloc"><label class="nas-lab" for="' + id + '">' + lab + "</label>" +
+        '<input class="nas-champ" id="' + id + '" value="' + esc(val) + '" ' + attrs + (e ? ' aria-invalid="true" aria-describedby="' + id + 'E"' : aide ? ' aria-describedby="' + id + 'A"' : "") + ">" +
+        (e ? '<p class="nas-err" id="' + id + 'E">' + esc(e) + "</p>" : aide ? '<p class="nas-aide" id="' + id + 'A">' + aide + "</p>" : "") + "</div>";
+    }
+    function mdp(id, lab, enregistre, auto, aide) {
+      var e = retour.form[id];
+      return '<div class="nas-bloc"><label class="nas-lab" for="' + id + '">' + lab + (enregistre ? ' <small class="nas-tag">' + icone("cadenas") + "enregistré</small>" : "") + "</label>" +
+        '<div class="nas-mdp"><input class="nas-champ" id="' + id + '" type="password" autocomplete="' + auto + '" autocapitalize="off" spellcheck="false"' + (e ? ' aria-invalid="true" aria-describedby="' + id + 'E"' : (aide || enregistre) ? ' aria-describedby="' + id + 'A"' : "") + '>' +
+        '<button type="button" class="nas-voir" data-a="voir" data-c="' + id + '" aria-label="Afficher le mot de passe" aria-pressed="false">Afficher</button></div>' +
+        (e ? '<p class="nas-err" id="' + id + 'E">' + esc(e) + "</p>" : (aide || enregistre) ? '<p class="nas-aide" id="' + id + 'A">' + (enregistre ? "Laisse vide pour garder celui enregistré." + (aide ? " " : "") : "") + aide + "</p>" : "") + "</div>";
+    }
+    function reglagesHTML() {
+      return '<details class="nas-pli" data-z="regl"' + (pret(R) && !Object.keys(retour.form).length ? "" : " open") + '><summary><span><b>Réglages du NAS</b><small>' + (pret(R) ? esc(cheminNas()) : "Adresse, identifiant, chiffrement") + "</small></span></summary>" +
+        '<div class="nas-form">' +
+        champ("nasHote", "Adresse du NAS", R.hote || "", 'inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="192.168.1.20"', "Son adresse IP ou son nom sur le réseau. Une adresse complète \\\\NAS\\partage\\dossier marche aussi.") +
+        champ("nasPartage", "Partage", R.partage || "", 'autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="sauvegardes"', "Le dossier partagé du NAS (partage Windows, SMB 2 ou 3).") +
+        champ("nasDossier", "Dossier dans le partage", R.dossier || "", 'autocomplete="off" spellcheck="false" placeholder="' + esc(opts.appli || R.appli || "") + '"', "Créé s'il n'existe pas.") +
+        champ("nasUtil", "Utilisateur du NAS", R.utilisateur || "", 'autocapitalize="off" autocomplete="username" spellcheck="false" placeholder="Vide pour un partage invité"', "") +
+        mdp("nasMdpNas", "Mot de passe du NAS", R.mdpNas, "current-password", "") +
+        '<div class="nas-chiffre"><p class="nas-lab">' + icone("cadenas") + "Chiffrement de la sauvegarde</p>" +
+        '<p class="nas-aide">Sans ce mot de passe, personne ne peut lire la sauvegarde sur le NAS, toi non plus : note-le en lieu sûr. Il reste dans le coffre du téléphone et n\'est jamais envoyé.</p>' +
+        mdp("nasMdpA", "Mot de passe de chiffrement", R.mdpArchive, "new-password", "8 caractères au moins.") +
+        '<div class="nas-bloc" data-z="conf" hidden><label class="nas-lab" for="nasMdpA2">Confirme le mot de passe</label><input class="nas-champ" id="nasMdpA2" type="password" autocomplete="new-password"' + (retour.form.nasMdpA2 ? ' aria-invalid="true" aria-describedby="nasMdpA2E"' : "") + ">" + (retour.form.nasMdpA2 ? '<p class="nas-err" id="nasMdpA2E">' + esc(retour.form.nasMdpA2) + "</p>" : "") + "</div></div>" +
+        '<div class="nas-bloc"><label class="nas-lab" for="nasGarder">Sur le NAS, garder les</label><select class="nas-champ" id="nasGarder">' +
+        GARDER.map(function (g) { return '<option value="' + g + '"' + (+(R.garder || 12) === g ? " selected" : "") + ">" + g + " dernières sauvegardes</option>"; }).join("") + "</select></div>" +
+        '<div class="nas-2"><button type="button" class="nas-btn p" data-a="enregistrer">Enregistrer</button><button type="button" class="nas-btn" data-a="tester"' + (occupe() ? " disabled" : "") + ">Tester la connexion</button></div>" +
+        '<div data-z="test">' + (ENCOURS && ENCOURS.quoi === "test" ? '<p class="nas-note" role="status">Connexion au NAS…</p>' : msg(retour.test)) + "</div>" +
+        "</div></details>";
+    }
+    function cadenceHTML() {
+      var c = cadence(R), pr = presetDe(c);
+      return '<div class="nas-ligne"><label for="nasCad">Fréquence</label><select class="nas-champ" id="nasCad">' +
+        PRESETS.map(function (x) { return '<option value="' + x[0] + '"' + (pr === x[0] ? " selected" : "") + ">" + x[3] + "</option>"; }).join("") + "</select></div>" +
+        (pr === "custom" ? '<div class="nas-ligne nas-perso"><span>Toutes les</span><input class="nas-champ" id="nasCadN" type="number" inputmode="numeric" min="1" max="365" value="' + (c.n || 1) + '" aria-label="Nombre"><select class="nas-champ" id="nasCadU" aria-label="Unité">' +
+          Object.keys(UNITES).map(function (k) { return '<option value="' + k + '"' + (c.unite === k ? " selected" : "") + ">" + UNITES[k][1] + "</option>"; }).join("") + "</select></div>" : "") +
+        '<p class="nas-note" data-z="proch">' + prochaineHTML() + "</p>";
+    }
+    function rendre() {
+      R = lire() || R;
+      var J = R.journal || [];
+      racine.innerHTML =
+        '<div data-z="etat">' + etatHTML() + "</div>" +
+        '<button type="button" class="nas-go" data-a="envoyer"' + (!pret(R) || occupe() ? " disabled" : "") + ">" + (ENCOURS && ENCOURS.quoi === "envoi" ? "Sauvegarde en cours…" : "Sauvegarder maintenant") + "</button>" +
+        '<div class="nas-prog" data-z="prog" aria-live="polite">' + progHTML() + "</div>" +
+        (pret(R) ? "" : reglagesHTML()) +
+        "<h4>Sauvegardes sur le NAS</h4>" +
+        '<button type="button" class="nas-btn large" data-a="lister"' + (!pret(R) || occupe() ? " disabled" : "") + ">" + (liste ? "Actualiser la liste" : "Voir les sauvegardes du NAS") + "</button>" +
+        '<div data-z="liste">' + listeHTML() + "</div>" +
+        '<div data-z="restau">' + msg(retour.restau) + "</div>" +
+        "<h4>Sauvegarde automatique</h4>" + cadenceHTML() +
+        (pret(R) ? "<h4>Le NAS</h4>" + reglagesHTML() : "") +
+        '<details class="nas-pli"><summary><span><b>Journal</b><small>' + (J.length ? J.length + " entrée" + (J.length > 1 ? "s" : "") : "vide") + "</small></span></summary>" + journalHTML() + "</details>" +
+        ((R.hote || R.mdpArchive) ? '<button type="button" class="nas-oubli" data-a="oublier"' + (occupe() ? " disabled" : "") + ">" + (oubli ? "Toucher encore pour tout oublier" : "Oublier les réglages et les mots de passe") + "</button>" : "");
+    }
+    // mises à jour partielles : on ne touche pas aux champs en cours de saisie
+    function rafraichirProgres() {
+      var z = Z("prog"); if (z) z.innerHTML = progHTML();
+      var b = racine.querySelector('[data-a="envoyer"]'); if (b) { b.disabled = !pret(R) || occupe(); b.textContent = ENCOURS && ENCOURS.quoi === "envoi" ? "Sauvegarde en cours…" : "Sauvegarder maintenant"; }
+      [].forEach.call(racine.querySelectorAll('[data-a="tester"],[data-a="lister"],[data-a="restaurer"],[data-a="restaurer-ok"],[data-a="oublier"]'), function (x) { x.disabled = occupe() || (x.dataset.a === "lister" && !pret(R)); });
+    }
+    function relire() { R = lire() || R; var z = Z("etat"); if (z) z.innerHTML = etatHTML(); z = Z("proch"); if (z) z.innerHTML = prochaineHTML(); }
+
+    function valeurs() {
+      var v = function (id) { var e = racine.querySelector("#" + id); return e ? e.value : ""; };
+      return { hote: v("nasHote").trim(), partage: v("nasPartage").trim(), dossier: v("nasDossier").trim(), utilisateur: v("nasUtil").trim(), mdpNas: v("nasMdpNas"), mdpArchive: v("nasMdpA"), mdpArchive2: v("nasMdpA2"), garder: +v("nasGarder") || 12 };
+    }
+    function enregistrer() {
+      var x = valeurs(), err = {};
+      if (!x.hote) err.nasHote = "Indique l'adresse du NAS.";
+      if (!x.partage && !/[\\\/]/.test(x.hote.replace(/^smb:\/\//i, "").replace(/^[\\\/]+/, ""))) err.nasPartage = "Indique le nom du partage.";
+      if (x.mdpArchive && x.mdpArchive.length < 8) err.nasMdpA = "8 caractères au moins.";
+      else if (x.mdpArchive && x.mdpArchive !== x.mdpArchive2) err.nasMdpA2 = "Les deux mots de passe ne sont pas les mêmes.";
+      if (!x.mdpArchive && !R.mdpArchive) err.nasMdpA = "Choisis un mot de passe de chiffrement.";
+      retour.form = err;
+      if (Object.keys(err).length) {
+        var garde = valeurs(); rendre(); remettre(garde);
+        var premier = racine.querySelector('[aria-invalid="true"]'); if (premier) premier.focus();
+        return false;
+      }
+      var r = {}; try { r = JSON.parse(p.nasRegler(JSON.stringify({ hote: x.hote, partage: x.partage, dossier: x.dossier, utilisateur: x.utilisateur, mdpNas: x.mdpNas, mdpArchive: x.mdpArchive, garder: x.garder }))); } catch (e) { r = { ok: false, erreur: "Réponse illisible du téléphone." }; }
+      if (r.ok === false) { retour.test = { ok: false, texte: r.erreur }; rendre(); return false; }
+      R = lire() || R; retour.test = { ok: true, texte: "Réglages enregistrés." }; rendre();
+      return true;
+    }
+    function remettre(v) {
+      var m = { nasHote: v.hote, nasPartage: v.partage, nasDossier: v.dossier, nasUtil: v.utilisateur, nasMdpNas: v.mdpNas, nasMdpA: v.mdpArchive, nasMdpA2: v.mdpArchive2 };
+      Object.keys(m).forEach(function (id) { var e = racine.querySelector("#" + id); if (e) e.value = m[id]; });
+      var c = Z("conf"); if (c) c.hidden = !v.mdpArchive;
+    }
+    function sale() { var x = valeurs(); return x.hote !== (R.hote || "") || x.partage !== (R.partage || "") || x.dossier !== (R.dossier || "") || x.utilisateur !== (R.utilisateur || "") || !!x.mdpNas || !!x.mdpArchive || x.garder !== +(R.garder || 12); }
+
+    racine.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-a]"); if (!b || b.disabled) return;
+      var a = b.dataset.a;
+      if (a === "voir") { var c = racine.querySelector("#" + b.dataset.c); if (c) { var vis = c.type === "password"; c.type = vis ? "text" : "password"; b.textContent = vis ? "Masquer" : "Afficher"; b.setAttribute("aria-pressed", vis ? "true" : "false"); b.setAttribute("aria-label", vis ? "Masquer le mot de passe" : "Afficher le mot de passe"); } return; }
+      if (a === "enregistrer") { enregistrer(); return; }
+      if (a === "tester") {
+        if (sale() && !enregistrer()) return;
+        demarrer("test"); retour.test = null; var z = Z("test"); if (z) z.innerHTML = '<p class="nas-note" role="status">Connexion au NAS…</p>'; rafraichirProgres();
+        p.nasTester(); return;
+      }
+      if (a === "envoyer") { demarrer("envoi"); retour.restau = null; rendre(); p.nasEnvoyer("main"); return; }
+      if (a === "lister") { demarrer("liste"); listeErr = ""; var zl = Z("liste"); if (zl) zl.innerHTML = listeHTML(); rafraichirProgres(); p.nasLister(); return; }
+      if (a === "restaurer") { restaurerNom = restaurerNom === b.dataset.nom ? "" : b.dataset.nom; Z("liste").innerHTML = listeHTML(); var f = racine.querySelector('[data-a="restaurer-ok"]'); if (f) { f.focus(); f.scrollIntoView({ block: "nearest" }); } return; }
+      if (a === "restaurer-non") { restaurerNom = ""; Z("liste").innerHTML = listeHTML(); return; }
+      if (a === "restaurer-ok") { var m = racine.querySelector("#nasMdpR"); demarrer("restauration"); retour.restau = null; restaurerNom = ""; rendre(); p.nasRestaurer(b.dataset.nom, m ? m.value : ""); return; }
+      if (a === "oublier") {
+        if (!oubli) { oubli = true; b.textContent = "Toucher encore pour tout oublier"; clearTimeout(oubliT); oubliT = setTimeout(function () { oubli = false; if (b.isConnected) b.textContent = "Oublier les réglages et les mots de passe"; }, 4000); return; }
+        oubli = false; var r = {}; try { r = JSON.parse(p.nasOublier()); } catch (x) { }
+        if (r.ok === false) { if (opts.toast) opts.toast(r.erreur); return; }
+        liste = null; retour = { test: null, restau: null, form: {} }; R = lire() || {}; rendre(); if (opts.toast) opts.toast("Réglages du NAS oubliés. Les sauvegardes déjà sur le NAS y restent.");
+      }
+    });
+    racine.addEventListener("input", function (e) { if (e.target.id === "nasMdpA") { var c = Z("conf"); if (c) c.hidden = !e.target.value; } });
+    racine.addEventListener("change", function (e) {
+      var id = e.target.id, c = cadence(R);
+      if (id === "nasCad") {
+        var x = PRESETS.filter(function (y) { return y[0] === e.target.value; })[0];
+        if (x[1] !== null) c = { n: x[1], unite: x[2], preset: x[0] }; else c = { n: c.n || 10, unite: c.n ? c.unite : "day", preset: "custom" };
+      } else if (id === "nasCadN" || id === "nasCadU") {
+        var n = racine.querySelector("#nasCadN"), u = racine.querySelector("#nasCadU");
+        c = { n: Math.max(1, Math.min(365, Math.round(+n.value || 1))), unite: u.value, preset: "custom" };
+      } else return;
+      try { p.nasRegler(JSON.stringify({ cadence: c })); } catch (x) { }
+      var garde = valeurs(); R = lire() || R; rendre(); remettre(garde);
+      if (id === "nasCad" && c.preset === "custom") { var f = racine.querySelector("#nasCadN"); if (f) f.focus(); }
+    });
+
+    var stop = ecouter(function (r) {
+      if (!racine.isConnected) { stop(); return; }
+      if (r.action === "progres") { rafraichirProgres(); return; }
+      if (r.action === "test") { retour.test = r.ok ? { ok: true, texte: "Connexion réussie : le dossier du NAS est accessible en écriture." } : { ok: false, texte: r.erreur }; ENCOURS = null; var z = Z("test"); if (z) z.innerHTML = msg(retour.test); rafraichirProgres(); return; }
+      if (r.ok === false && r.action === "liste") { ENCOURS = null; listeErr = r.erreur; liste = null; Z("liste").innerHTML = listeHTML(); rafraichirProgres(); return; }
+      if (r.action === "liste") { ENCOURS = null; liste = (r.sauvegardes || []).map(function (s) { return { nom: s.nom, taille: s.taille, date: s.date }; }); listeErr = ""; Z("liste").innerHTML = listeHTML(); rafraichirProgres(); var bl = racine.querySelector('[data-a="lister"]'); if (bl) bl.textContent = "Actualiser la liste"; return; }
+      if (r.ok === false && r.action === "test") { ENCOURS = null; retour.test = { ok: false, texte: r.erreur }; var zt = Z("test"); if (zt) zt.innerHTML = msg(retour.test); rafraichirProgres(); return; }
+      if (r.action === "fini") { var g = valeurs(); liste = null; retour.restau = { ok: true, texte: "Sauvegarde faite : " + r.fichiers + " fichiers, " + taille(r.taille) + (r.effacees ? ", " + r.effacees + " ancienne" + (r.effacees > 1 ? "s" : "") + " effacée" + (r.effacees > 1 ? "s" : "") : "") + "." }; rendre(); remettre(g); return; }
+      if (r.action === "restauree") {
+        var g2 = valeurs();
+        var base = r.remis + " fichier" + (r.remis > 1 ? "s" : "") + " remis" + (r.identiques ? ", " + r.identiques + " déjà à jour" : "");
+        retour.restau = { ok: true, texte: base + "." }; rendre(); remettre(g2);
+        if (opts.apresRestauration) {
+          Promise.resolve(opts.apresRestauration(r)).then(function (t) { retour.restau = { ok: true, texte: base + (t ? " · " + t : "") + "." }; var z = Z("restau"); if (z) z.innerHTML = msg(retour.restau); })
+            .catch(function (x) { retour.restau = { ok: false, texte: base + ", mais la fusion des données a échoué : " + (x && x.message || x) }; var z = Z("restau"); if (z) z.innerHTML = msg(retour.restau); });
+        }
+        return;
+      }
+      if (r.action === "reportee") { relire(); rafraichirProgres(); return; }
+      if (r.ok === false) { var g3 = valeurs(); retour.restau = { ok: false, texte: (r.action === "restauration" ? "Restauration impossible : " : r.action === "envoi" ? "Sauvegarde impossible : " : "") + r.erreur }; rendre(); remettre(g3); }
+    });
+    rendre();
+    return { fermer: stop, rendre: rendre };
+  }
+
+  window.NasSauvegarde = { dispo: function () { return !!pont(); }, ouvrir: ouvrir, auto: auto, resume: resume, echue: function () { return echue(lire()); }, version: "0.4.0" };
+})();
+/* NAS : fin */</script>
 <script>/* SOCLE : début */
 /* Socle d'interface 0.3.0. Fichier fabriqué : modifier src/ puis lancer outils/construire.py. */
 (function (racine) {
@@ -4972,6 +5512,13 @@ window.__partageRecu=o=>{
 };
 
 // Petite animation : comment le partage fonctionne, en trois temps
+// Transfert de fichiers et base informatique : module commun Appli-serveur-FTP (modules/transfert, VERSION_TRANSFERT)
+/* TRANSFERT : début */
+// Écran « Transfert de fichiers » : parcours en trois étapes, code QR, liste du dossier
+// partagé, client FTP et vérification point par point.
+// Dépend de : esc, el, store, parse, fmt, toast, clipCopy, haptic, qrSvg.
+// Dépend du pont natif window.NB, décrit dans PONT.md.
+
 function ftAnim(){
   return '<div class="ftanim"><svg viewBox="0 0 320 120" role="img" aria-label="Le téléphone ouvre un partage, l\'ordinateur s\'y connecte par le Wi-Fi, les fichiers circulent">'+
     // téléphone
@@ -4999,46 +5546,24 @@ function ftAnim(){
     '<span data-t="3"><b>3</b> Les fichiers passent</span></div></div>';
 }
 
-// --- adresse à partager : la page navigateur si elle tourne, le FTP sinon ---
 function ftUrl(etat){
   if(!etat||!etat.adresses||!etat.adresses.length) return '';
   return etat.portWeb ? 'http://'+etat.adresses[0]+':'+etat.portWeb
                       : 'ftp://'+etat.adresses[0]+':'+etat.port;
 }
 
-// ---------- INFORMATIQUE : transfert de fichiers ----------
-// Le partage est tenu par l'application Android (serveur FTP natif) : une page web ne peut pas
-// ouvrir de port. Hors APK, l'écran explique la situation au lieu de proposer un bouton inerte.
-const NET_SECS=[
- ['ft','Transfert de fichiers','Recevoir ou envoyer des fichiers entre ce téléphone et un ordinateur, par le Wi-Fi.'],
- ['ecran','Écran distant','Montrer cette appli en direct sur un ou plusieurs ordinateurs, par le Wi-Fi.'],
- ['num','Numériser','Photographier un papier : bords repérés, page redressée et nettoyée, PDF de plusieurs pages.'],
- ['fiches','Fiches contacts','Une personne ou une société : numéros étiquetés, société, secteur, machines, rencontre. Depuis un lien Google Maps, LinkedIn ou une capture.'],
- ['codes','Codes','Fabriquer et lire des QR codes, Data Matrix et codes-barres. Planches d\'étiquettes à imprimer.'],
- ['rj45','Câblage RJ45','Codes de couleur, catégories, blindage, PoE et les erreurs qui font tomber un lien.'],
- ['fibre','Fibre optique','Monomode et multimode, connecteurs, pertes et budget optique.'],
- ['wifi','Wi-Fi','Normes 802.11, bandes, canaux qui ne se recouvrent pas, puissances autorisées.'],
- ['radio','Radio longue portée','LoRa et Meshtastic : porter à plusieurs kilomètres sans réseau ni abonnement.'],
- ['ip','Adressage et dépannage','Masques et plages privées, ports courants, la marche à suivre quand « ça ne marche pas ».']];
-const NET_IC={ft:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="17" height="12" rx="2"/><path d="M7 19 H14"/><path d="M10.5 15 V19"/><path d="M22 9 V21"/><path d="M18.5 12.5 L22 9 L25.5 12.5"/><path d="M27 21 H17"/></svg>',
- ecran:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="14" rx="2"/><path d="M7 21h7"/><rect x="18" y="9" width="9" height="13" rx="2" fill="var(--chip)"/><path d="M22 19h1"/></svg>',
- num:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4h7l4 4v12H10z"/><path d="M13 12h5M13 16h5"/><path d="M5 6V2h4M5 18v4h4M26 6V2h-4M26 18v4h-4"/></svg>',
- fiches:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="24" height="18" rx="2"/><circle cx="11" cy="10" r="3"/><path d="M6 17c1-3 9-3 10 0M19 9h4M19 13h4"/></svg>',
- codes:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="8" height="8"/><rect x="17" y="2" width="8" height="8"/><rect x="5" y="14" width="8" height="8"/><path d="M17 14h3v3M25 14v4M20 22h-3v-1M25 22h-1"/></svg>',
- rj45:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h12v12l-3 3h-6l-3-3z"/><path d="M12 15v3M15 15v3M18 15v3" stroke-width="1.2"/><path d="M13 3V1.5h4V3"/><path d="M9 9H2"/></svg>',
- fibre:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20C10 20 8 4 16 4"/><path d="M16 4h8v6h-8z"/><circle cx="26" cy="7" r="1.6" fill="currentColor" stroke="none"/><path d="M2 20h5" stroke-width="1.2"/></svg>',
- wifi:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 9a16 16 0 0 1 22 0"/><path d="M8 13.5a10 10 0 0 1 14 0"/><path d="M11.5 18a5 5 0 0 1 7 0"/><circle cx="15" cy="21.5" r="1.4" fill="currentColor" stroke="none"/></svg>',
- radio:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21V8"/><path d="M11 21h8"/><circle cx="15" cy="5.5" r="2.2"/><path d="M8.5 10a9 9 0 0 1 0-9"/><path d="M21.5 1a9 9 0 0 1 0 9"/><path d="M5 12.5a13 13 0 0 1 0-14" stroke-width="1.2"/><path d="M25 -1.5a13 13 0 0 1 0 14" stroke-width="1.2"/></svg>',
- ip:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="12" r="9.5"/><path d="M5.5 12h19"/><path d="M15 2.5c3 3.4 3 15.6 0 19M15 2.5c-3 3.4-3 15.6 0 19"/></svg>'}
-const NET={sec:store('netSec')||''};
-function ftpAppel(nom,arg){ try{ const P=window.NB; if(!P||typeof P[nom]!=='function') return null;
+// Le pont peut être l'objet NB de l'hôte, ou PontTransfert du module exposé sous NBTransfert.
+function ftPont(nom){ const L=[window.NB,window.NBTransfert];
+  for(let k=0;k<L.length;k++){ const P=L[k]; if(P&&typeof P[nom]==='function') return P; } return null; }
+function ftpAppel2(nom,a,b){ try{ const P=ftPont(nom); if(!P) return null; return P[nom](a,b); }catch(e){ return null; } }
+function ftpAppel(nom,arg){ try{ const P=ftPont(nom); if(!P) return null;
   return arg===undefined?P[nom]():P[nom](arg); }catch(e){ return null; } }
 function ftpJson(nom,arg){ const r=ftpAppel(nom,arg); if(r==null) return null;
   try{ return JSON.parse(r); }catch(e){ return null; } }
 const octets=o=>{ o=+o; if(!isFinite(o)||o<0) return '—';
   if(o<1024) return o+' o'; if(o<1048576) return fmt(o/1024,1)+' ko';
   if(o<1073741824) return fmt(o/1048576,1)+' Mo'; return fmt(o/1073741824,2)+' Go'; };
-const FT_DEF={port:2121,utilisateur:'caisse',motDePasse:'outils',ecriture:true};
+const FT_DEF={port:2121,utilisateur:'caisse',motDePasse:'outils',ecriture:true,localsend:true,alias:'',pin:'',accordAuto:false};
 function ftReglages(){ let r={}; try{ r=JSON.parse(store('ftCfg')||'{}')||{}; }catch(e){ r={}; }
   return Object.assign({},FT_DEF,r); }
 function ftClient(){ let r={}; try{ r=JSON.parse(store('ftCli')||'{}')||{}; }catch(e){ r={}; }
@@ -5205,9 +5730,8 @@ function wifiCanaux(){
     + `<line x1="${x0-8}" y1="${y}" x2="${x1+8}" y2="${y}" class="wfax"/>${g}`
     + `<text x="${x0-8}" y="${y+28}" class="wfc">2,412 GHz</text><text x="${x1+8}" y="${y+28}" text-anchor="end" class="wfc">2,472 GHz</text></svg>`;
 }
-// Les tableaux larges se replient en fiches sur téléphone : chaque ligne devient un bloc
-// titré, chaque cellule garde son intitulé. Plus besoin de faire défiler l'écran en travers.
 const tbl=(cols,rows)=>'<div class="tbl nettbl"><table><thead><tr>'+cols.map(function(c){ return '<th>'+esc(c)+'</th>'; }).join('')+
+  // Les tableaux larges se replient en fiches sur téléphone : chaque cellule garde son intitulé (data-l).
   '</tr></thead><tbody>'+rows.map(function(r){ return '<tr>'+r.map(function(v,i){
     return '<td data-l="'+esc(cols[i]||'')+'">'+v+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table></div>';
 const defs=l=>'<div class="tbl ctt"><table><tbody>'+l.map(function(r){ return '<tr><td>'+esc(r[0])+'</td><td>'+r[1]+'</td></tr>'; }).join('')+'</tbody></table></div>';
@@ -5310,44 +5834,15 @@ function netDoc(sec,hote){
   }
 }
 
-function netGrille(){
-  return '<section class="card usicard"><h2>Informatique</h2>'+
-  '<p class="hint" style="margin:0">Les outils et les repères qui n\'ont pas besoin d\'un atelier.</p>'+
-  '<p class="usiaide">Appui long sur une icône puis glisser : tu la mets où tu veux.</p>'+
-  '<div class="usig">'+ordreMenu('netOrdre',NET_SECS).map(function(x){
-    return '<button class="usit" data-nsec="'+x[0]+'"><span class="usii">'+NET_IC[x[0]]+'</span>'+
-      '<b>'+esc(x[1])+'</b><i>'+esc(x[2])+'</i></button>'; }).join('')+'</div></section>';
-}
-function netEntete(sec){
-  const x=NET_SECS.filter(function(y){ return y[0]===sec; })[0];
-  return '<div class="usihead"><button class="usiback" aria-label="Revenir aux outils informatiques">‹ Informatique</button>'+
-    '<span class="usii sm">'+NET_IC[sec]+'</span><b>'+esc(x[1])+'</b></div>';
-}
-function renderNet(view){
-  const sec=NET.sec;
-  view.dataset.sec=sec||'';
-  if(!NET_SECS.some(function(x){ return x[0]===sec; })){ view.append(el(netGrille()));
-    grilleDeplacable(view.querySelector('.usig'),'netOrdre','data-nsec');
-    view.addEventListener('click',function(e){ const b=e.target.closest('[data-nsec]'); if(!b) return;
-      NET.sec=b.dataset.nsec; store('netSec',NET.sec); show('net'); window.scrollTo(0,0); });
-    return; }
-  view.append(el(netEntete(sec)));
-  view.querySelector('.usiback').addEventListener('click',function(){ NET.sec=''; store('netSec',''); show('net'); window.scrollTo(0,0); });
-  if(sec==='ecran'){ ECR.monter(view); return; }
-  if(sec==='num'){ numMonter(view); return; }
-  if(sec==='codes'){ codesMonter(view); return; }
-  if(sec==='fiches'){ codesMonter(view); CODES_VUE.fiches(); return; }
-  if(sec!=='ft'){ netDoc(sec,view); return; }
-  view.append(el(ftCard()));
-  ftBind(view);
-}
+
 
 function ftCard(){
-  const dispo=typeof NB!=='undefined'&&NB&&typeof NB.ftpDemarrer==='function';
+  const dispo=!!ftPont('ftpDemarrer');
   const c=ftReglages(), k=ftClient();
   const champ=(id,lib,val,type,ph)=>'<label class="ccf" for="'+id+'"><span class="ccl">'+esc(lib)+'</span>'+
     '<input id="'+id+'" type="'+(type||'text')+'" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(val==null?'':String(val))+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+'></label>';
   return '<section class="card" id="ftCard"><h2>Transfert de fichiers</h2>'+
+  '<div class="ftdem" id="ftDem" hidden></div>'+
   (dispo?'':'<p class="ccwarn">Cet écran a besoin de l\'application Android : seule elle peut ouvrir un partage sur le réseau. Dans le navigateur, les réglages se préparent mais le partage ne démarre pas.</p>')+
   '<div class="seg ftmode" role="group" aria-label="Sens du transfert">'+
     '<button data-md="rec" aria-pressed="true">Partager depuis ce téléphone</button>'+
@@ -5362,10 +5857,26 @@ function ftCard(){
     '<div class="ftetat" id="ftEtat"></div>'+
     '<button class="ftgo" id="ftGo" type="button"></button>'+
     '<div class="ftdiag" id="ftDiag"></div>'+
+    '<div class="ftls" id="ftLs" hidden>'+
+      '<div class="fthead"><h3>Appareils LocalSend à proximité</h3><button class="btn" type="button" data-a="lsChercher">Rechercher</button></div>'+
+      '<p class="note" id="ftLsQui"></p>'+
+      '<div class="ftliste" id="ftLsListe"></div>'+
+      '<p class="ftmsg" id="ftLsMsg"></p>'+
+      '<details class="sec ftsec"><summary>Appareil introuvable ou protégé par un code</summary><div class="secb">'+
+        '<div class="ccin">'+champ('ftLsIp','Adresse de l\'appareil','','text','192.168.1.30')+champ('ftLsPinD','PIN de l\'appareil (si demandé)','','text')+'</div>'+
+        '<div class="ftacts"><button class="btn" type="button" data-a="lsAjouter">Ajouter cet appareil</button></div>'+
+        '<p class="note">L\'adresse s\'affiche dans LocalSend sur l\'autre appareil (Réception, en touchant le nom). Le PIN n\'est utile que si l\'autre appareil en a mis un.</p>'+
+      '</div></details>'+
+    '</div>'+
     '<div class="ftmode-aide" id="ftAide"></div>'+
     '<details class="sec ftsec"><summary>Réglages du partage</summary><div class="secb">'+
       '<div class="ccin">'+champ('ftPort','Port',c.port)+champ('ftUser','Identifiant',c.utilisateur)+champ('ftPass','Mot de passe',c.motDePasse)+'</div>'+
       '<label class="ftcase"><input type="checkbox" id="ftEcr"'+(c.ecriture?' checked':'')+'> <span>Autoriser le dépôt de fichiers (sinon le partage est en lecture seule)</span></label>'+
+      '<p class="mh">LocalSend</p>'+
+      '<label class="ftcase"><input type="checkbox" id="ftLsOn"'+(c.localsend?' checked':'')+'> <span>Compatible LocalSend : les appareils qui ont l\'appli LocalSend voient ce téléphone</span></label>'+
+      '<div class="ccin">'+champ('ftLsNom','Nom sur le réseau',c.alias,'text','Nom du téléphone')+champ('ftLsPin','Code PIN (facultatif)',c.pin,'text')+'</div>'+
+      '<label class="ftcase"><input type="checkbox" id="ftLsAuto"'+(c.accordAuto?' checked':'')+'> <span>Accepter les envois LocalSend sans demander</span></label>'+
+      '<p class="note">Les réglages LocalSend s\'appliquent à la prochaine ouverture du partage. Avec un PIN, l\'appareil d\'en face doit le saisir avant d\'envoyer.</p>'+
       '<p class="note">Laisser l\'identifiant et le mot de passe vides ouvre le partage à tout le monde sur le réseau. Le port doit rester au-dessus de 1024.</p>'+
     '</div></details>'+
   '</div>'+
@@ -5396,17 +5907,24 @@ function ftCard(){
 
 function ftBind(view){
   const card=view.querySelector('#ftCard'); if(!card) return;
-  const dispo=typeof NB!=='undefined'&&NB&&typeof NB.ftpDemarrer==='function';
+  const dispo=!!ftPont('ftpDemarrer');
   const zEtat=card.querySelector('#ftEtat'), bGo=card.querySelector('#ftGo'), zAide=card.querySelector('#ftAide'),
         zListe=card.querySelector('#ftListe'), zLog=card.querySelector('#ftLog'), zDoss=card.querySelector('#ftDossier'),
-        zMsg=card.querySelector('#ftcMsg'), zDist=card.querySelector('#ftcDist');
+        zMsg=card.querySelector('#ftcMsg'), zDist=card.querySelector('#ftcDist'),
+        zDem=card.querySelector('#ftDem'), zLs=card.querySelector('#ftLs'), zLsListe=card.querySelector('#ftLsListe'),
+        zLsQui=card.querySelector('#ftLsQui'), zLsMsg=card.querySelector('#ftLsMsg');
+  let demVue=null;
   let mode=store('ftMode')==='env'?'env':'rec', etat=null, coches={};
 
   function lireReglages(){
     const c={port:Math.round(parse(card.querySelector('#ftPort').value))||FT_DEF.port,
       utilisateur:card.querySelector('#ftUser').value.trim(),
       motDePasse:card.querySelector('#ftPass').value,
-      ecriture:card.querySelector('#ftEcr').checked};
+      ecriture:card.querySelector('#ftEcr').checked,
+      localsend:card.querySelector('#ftLsOn').checked,
+      alias:card.querySelector('#ftLsNom').value.trim(),
+      pin:card.querySelector('#ftLsPin').value.trim(),
+      accordAuto:card.querySelector('#ftLsAuto').checked};
     if(c.port<1024||c.port>65535) c.port=FT_DEF.port;
     store('ftCfg',JSON.stringify(c)); return c;
   }
@@ -5468,8 +5986,39 @@ function ftBind(view){
           '<button class="btn" type="button" data-f="partager" data-n="'+esc(x.nom)+'">Partager</button>'+
           '<button class="btn danger" type="button" data-f="suppr" data-n="'+esc(x.nom)+'">Supprimer</button>')+'</span></div>';
     }).join(''):'<p class="hint" style="margin:0">Aucun fichier pour l\'instant.</p>';
+    rendreLocalSend(actif);
     const j=etat.journal||[];
     zLog.innerHTML=j.length?j.map(function(l){ return '<div class="ftlg">'+esc(l)+'</div>'; }).join(''):'<p class="hint" style="margin:0">Rien à signaler.</p>';
+  }
+
+  function rendreLocalSend(actif){
+    const l=etat&&etat.ls;
+    const d=l&&l.demande;
+    zDem.hidden=!d;
+    if(!d) demVue=null;
+    else if(demVue!==d.session){
+      demVue=d.session;
+      const f=d.fichiers||[];
+      zDem.innerHTML='<p class="ftdemt"><b>'+esc(d.alias)+'</b> veut t\'envoyer '+f.length+' fichier'+(f.length>1?'s':'')+' ('+octets(d.total)+')</p>'+
+        '<ul class="ftdeml">'+f.slice(0,5).map(function(x){ return '<li>'+esc(x.nom)+' <i>'+octets(x.taille)+'</i></li>'; }).join('')+
+        (f.length>5?'<li>… et '+(f.length-5)+' autre'+(f.length-5>1?'s':'')+'</li>':'')+'</ul>'+
+        '<div class="ftacts"><button class="btn" type="button" data-dem="0">Refuser</button>'+
+        '<button class="btn solid" type="button" data-dem="1">Accepter</button></div>'+
+        '<p class="note">Envoi LocalSend depuis '+esc(d.ip)+'. Sans réponse, il est refusé au bout de deux minutes.</p>';
+      haptic();
+    }
+    const voir=!!(actif&&l&&l.active);
+    zLs.hidden=!voir;
+    if(!voir) return;
+    zLsQui.textContent=l.actif?('Ce téléphone apparaît sous le nom « '+l.alias+' » dans LocalSend.'):'LocalSend démarre… (la première fois, la clé de sécurité se crée : quelques secondes).';
+    const a=l.appareils||[];
+    const sel=Object.keys(coches).filter(function(k){ return coches[k]; }).length;
+    zLsListe.innerHTML=a.length?a.map(function(x){
+      const genre={mobile:'Téléphone',desktop:'Ordinateur',web:'Navigateur',headless:'Serveur',server:'Serveur'}[x.type]||'Appareil';
+      return '<div class="ftf"><span class="ftfn">'+esc(x.alias)+'<i>'+esc(genre+(x.modele?' · '+x.modele:'')+' · '+x.ip)+'</i></span>'+
+        '<span class="ftfa"><button class="btn solid" type="button" data-ls="'+esc(x.empreinte)+'"'+(sel?'':' disabled')+'>'+
+        (sel?'Envoyer '+sel+' fichier'+(sel>1?'s':''):'Coche des fichiers')+'</button></span></div>';
+    }).join(''):'<p class="hint" style="margin:0">Aucun appareil pour l\'instant. Ouvre LocalSend sur l\'ordinateur ou l\'autre téléphone (même Wi-Fi), puis touche « Rechercher ».</p>';
   }
 
   function majMode(){
@@ -5491,9 +6040,28 @@ function ftBind(view){
       }
       rafraichir(); return;
     }
+    const dm=e.target.closest('[data-dem]');
+    if(dm){
+      const d=etat&&etat.ls&&etat.ls.demande; if(!d) return;
+      ftpAppel2('lsRepondre',d.session,dm.dataset.dem==='1');
+      toast(dm.dataset.dem==='1'?'Réception acceptée.':'Envoi refusé.');
+      zDem.hidden=true; setTimeout(rafraichir,400); return;
+    }
+    const ls=e.target.closest('[data-ls]');
+    if(ls){
+      const noms=Object.keys(coches).filter(function(k){ return coches[k]; });
+      if(!noms.length){ toast('Coche d\'abord les fichiers à envoyer.'); return; }
+      zLsMsg.textContent='Préparation de l\'envoi…'; zLsMsg.className='ftmsg';
+      ftpAppel('lsEnvoyer',JSON.stringify({empreinte:ls.dataset.ls,fichiers:noms,pin:card.querySelector('#ftLsPinD').value.trim()}));
+      return;
+    }
     const a=e.target.closest('[data-a]');
     if(a){
       const q=a.dataset.a;
+      if(q==='lsChercher'){ zLsMsg.textContent='Recherche des appareils LocalSend…'; zLsMsg.className='ftmsg'; ftpAppel('lsRechercher'); }
+      if(q==='lsAjouter'){ const ip=card.querySelector('#ftLsIp').value.trim();
+        if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)){ toast('Donne une adresse du genre 192.168.1.30.'); return; }
+        zLsMsg.textContent='Connexion à '+ip+'…'; zLsMsg.className='ftmsg'; ftpAppel('lsAjouter',ip); }
       if(q==='copier'){ const u=ftUrl(etat); if(u) clipCopy(u); }
       if(q==='ajouter'){ if(dispo) ftpAppel('ftpAjouter'); else toast('Disponible seulement dans l\'application Android.'); }
       if(q==='tester'){ lancerClient('ftpcLister'); }
@@ -5514,11 +6082,11 @@ function ftBind(view){
     }
   });
   card.addEventListener('change',function(e){
-    const c=e.target.closest('[data-ck]'); if(c){ coches[c.dataset.ck]=c.checked; return; }
-    if(e.target.id==='ftEcr') lireReglages();
+    const c=e.target.closest('[data-ck]'); if(c){ coches[c.dataset.ck]=c.checked; rendreLocalSend(!!(etat&&etat.actif)); return; }
+    if(e.target.id==='ftEcr'||e.target.id==='ftLsOn'||e.target.id==='ftLsAuto') lireReglages();
   });
   card.addEventListener('input',function(e){
-    if(e.target.closest('.ftvue[data-md="rec"] .ccin')) lireReglages();
+    if(e.target.closest('.ftvue[data-md="rec"] .ftsec .ccin')) lireReglages();
     if(e.target.closest('.ftvue[data-md="env"] .ccin')) lireClient();
   });
 
@@ -5533,6 +6101,9 @@ function ftBind(view){
       if(!e) ko('Réponse du service','L\'application répond au pont mais pas au service de partage. Ferme et rouvre l\'application.');
       else {
         ok('Réponse du service','État lu correctement.');
+        (e.manque||[]).forEach(function(m){ ko('Installation de l\'application',m); });
+        if(e.manque&&!e.manque.length) ok('Installation de l\'application','Manifeste et permissions en place.');
+        if(e.erreur) ko('Dernière erreur',e.erreur);
         const ad=e.adresses||[];
         if(!ad.length) ko('Adresse sur le réseau','Aucune adresse IPv4 : le téléphone n\'est pas sur un Wi-Fi, ou il est en partage de connexion. Connecte-le au même réseau que l\'autre appareil.');
         else ok('Adresse sur le réseau',ad.join(' · '));
@@ -5541,9 +6112,20 @@ function ftBind(view){
           if(!e.portWeb) ko('Page navigateur','Le port '+(e.port+1)+' est occupé : seul un logiciel FTP pourra se connecter. Change le port dans les réglages du partage.');
           else ok('Page navigateur','http://'+(ad[0]||'…')+':'+e.portWeb);
         } else ko('Partage ouvert','Le partage est fermé. Touche « Ouvrir le partage ».');
+        if(e.ls&&e.ls.active&&e.actif){
+          if(e.ls.actif) ok('LocalSend','Visible sous le nom « '+e.ls.alias+' » · '+(e.ls.appareils||[]).length+' appareil(s) vu(s).');
+          else ko('LocalSend','Pas démarré. Le journal dit pourquoi (souvent : l\'appli LocalSend est ouverte sur ce même téléphone et occupe le port 53317).');
+        }
         if(e.dossier) ok('Dossier partagé',e.dossier); else ko('Dossier partagé','Aucun dossier : l\'application n\'a pas pu créer son dossier de transfert.');
+        if(e.ecriture!=null) c.ecriture=e.ecriture;   // l'état réel du serveur prime sur les réglages
         if(c.ecriture) ok('Dépôt autorisé','L\'autre appareil peut déposer des fichiers.');
         else ko('Dépôt autorisé','Le partage est en lecture seule : personne ne peut t\'envoyer de fichier. Coche l\'option dans les réglages.');
+        // le téléphone se connecte à lui-même, comme l'appareil d'en face
+        const t=e.actif?ftpJson('ftpTester'):null;
+        if(t&&t.length){
+          t.forEach(function(x){ (x[0]?ok:ko)(x[1],x[2]); });
+          if(t.every(function(x){ return x[0]; })) ok('Si l\'autre appareil n\'y arrive pas','Le téléphone se joint lui-même : le code est hors de cause. Vérifie que les deux sont sur le même Wi-Fi (pas un réseau « invité ») et que la box n\'isole pas ses clients Wi-Fi.');
+        }
       }
     }
     z.innerHTML=L.map(function(l){ return '<div class="ftck'+(l[0]?' ok':' ko')+'"><span>'+(l[0]?'✓':'✗')+'</span><div><b>'+esc(l[1])+'</b><i>'+esc(l[2])+'</i></div></div>'; }).join('');
@@ -5572,6 +6154,18 @@ function ftBind(view){
     if(r.action==='progres'){ zMsg.textContent='Envoi de '+r.nom+' ('+(r.fait+1)+' sur '+r.total+')…'; zMsg.className='ftmsg'; }
     if(r.action==='fini'){ zMsg.textContent=r.fait+' fichier'+(r.fait>1?'s':'')+' envoyé'+(r.fait>1?'s':'')+'.'; zMsg.className='ftmsg ok'; }
   };
+  // réponses LocalSend (l'autre appareil doit accepter : ça peut prendre du temps)
+  window.__ls=function(r){
+    if(!card.isConnected) return;
+    if(r.ok===false){
+      zLsMsg.textContent=r.code===401?(r.erreur+' Saisis-le dans « Appareil introuvable ou protégé par un code ».'):r.erreur;
+      zLsMsg.className='ftmsg err'; return; }
+    if(r.action==='attente'){ zLsMsg.textContent='En attente de l\'accord de '+r.alias+'…'; zLsMsg.className='ftmsg'; }
+    if(r.action==='progres'){ zLsMsg.textContent='Envoi de '+r.nom+' ('+(r.fait+1)+' sur '+r.total+')…'; zLsMsg.className='ftmsg'; }
+    if(r.action==='fini'){ zLsMsg.textContent=r.fait+' fichier'+(r.fait>1?'s':'')+' envoyé'+(r.fait>1?'s':'')+' à '+r.alias+'.'; zLsMsg.className='ftmsg ok'; rafraichir(); }
+    if(r.action==='recherche'){ zLsMsg.textContent=r.trouves?(r.trouves+' appareil'+(r.trouves>1?'s':'')+' LocalSend visible'+(r.trouves>1?'s':'')+'.'):'Aucun appareil LocalSend trouvé. Vérifie que LocalSend est ouvert en face, sur le même Wi-Fi.'; zLsMsg.className='ftmsg'+(r.trouves?' ok':' err'); rafraichir(); }
+    if(r.action==='ajoute'){ zLsMsg.textContent=r.alias+' ajouté.'; zLsMsg.className='ftmsg ok'; rafraichir(); }
+  };
   window.__ftpAjout=function(k){
     if(!card.isConnected) return;
     toast(k>0?(k+' fichier'+(k>1?'s':'')+' ajouté'+(k>1?'s':'')+'.'):(k===0?'Aucun fichier ajouté.':'Sélection impossible.'));
@@ -5582,6 +6176,99 @@ function ftBind(view){
   // pendant que l'écran est ouvert, on suit l'activité du partage
   const minuteur=setInterval(function(){ if(!card.isConnected){ clearInterval(minuteur); return; }
     if(dispo&&document.visibilityState!=='hidden') rafraichir(); },2500);
+}
+/* TRANSFERT : fin */
+// ---------- INFORMATIQUE : transfert de fichiers ----------
+// Le partage est tenu par l'application Android (serveur FTP natif) : une page web ne peut pas
+// ouvrir de port. Hors APK, l'écran explique la situation au lieu de proposer un bouton inerte.
+const NET_SECS=[
+ ['ft','Transfert de fichiers','Recevoir ou envoyer des fichiers entre ce téléphone et un ordinateur, par le Wi-Fi.'],
+ ['ecran','Écran distant','Montrer cette appli en direct sur un ou plusieurs ordinateurs, par le Wi-Fi.'],
+ ['num','Numériser','Photographier un papier : bords repérés, page redressée et nettoyée, PDF de plusieurs pages.'],
+ ['fiches','Fiches contacts','Une personne ou une société : numéros étiquetés, société, secteur, machines, rencontre. Depuis un lien Google Maps, LinkedIn ou une capture.'],
+ ['nas','Sauvegarde sur le NAS','Copie chiffrée des réglages, de l\'historique et des fiches sur un disque du réseau, à la main ou à intervalles réguliers.'],
+ ['codes','Codes','Fabriquer et lire des QR codes, Data Matrix et codes-barres. Planches d\'étiquettes à imprimer.'],
+ ['rj45','Câblage RJ45','Codes de couleur, catégories, blindage, PoE et les erreurs qui font tomber un lien.'],
+ ['fibre','Fibre optique','Monomode et multimode, connecteurs, pertes et budget optique.'],
+ ['wifi','Wi-Fi','Normes 802.11, bandes, canaux qui ne se recouvrent pas, puissances autorisées.'],
+ ['radio','Radio longue portée','LoRa et Meshtastic : porter à plusieurs kilomètres sans réseau ni abonnement.'],
+ ['ip','Adressage et dépannage','Masques et plages privées, ports courants, la marche à suivre quand « ça ne marche pas ».']];
+const NET_IC={ft:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="17" height="12" rx="2"/><path d="M7 19 H14"/><path d="M10.5 15 V19"/><path d="M22 9 V21"/><path d="M18.5 12.5 L22 9 L25.5 12.5"/><path d="M27 21 H17"/></svg>',
+ ecran:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="14" rx="2"/><path d="M7 21h7"/><rect x="18" y="9" width="9" height="13" rx="2" fill="var(--chip)"/><path d="M22 19h1"/></svg>',
+ num:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4h7l4 4v12H10z"/><path d="M13 12h5M13 16h5"/><path d="M5 6V2h4M5 18v4h4M26 6V2h-4M26 18v4h-4"/></svg>',
+ fiches:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="24" height="18" rx="2"/><circle cx="11" cy="10" r="3"/><path d="M6 17c1-3 9-3 10 0M19 9h4M19 13h4"/></svg>',
+ nas:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="22" height="7" rx="1.5"/><rect x="4" y="13" width="22" height="7" rx="1.5"/><path d="M8 6.5h.01M8 16.5h.01M13 6.5h9M13 16.5h9"/></svg>',
+ codes:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="8" height="8"/><rect x="17" y="2" width="8" height="8"/><rect x="5" y="14" width="8" height="8"/><path d="M17 14h3v3M25 14v4M20 22h-3v-1M25 22h-1"/></svg>',
+ rj45:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h12v12l-3 3h-6l-3-3z"/><path d="M12 15v3M15 15v3M18 15v3" stroke-width="1.2"/><path d="M13 3V1.5h4V3"/><path d="M9 9H2"/></svg>',
+ fibre:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20C10 20 8 4 16 4"/><path d="M16 4h8v6h-8z"/><circle cx="26" cy="7" r="1.6" fill="currentColor" stroke="none"/><path d="M2 20h5" stroke-width="1.2"/></svg>',
+ wifi:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 9a16 16 0 0 1 22 0"/><path d="M8 13.5a10 10 0 0 1 14 0"/><path d="M11.5 18a5 5 0 0 1 7 0"/><circle cx="15" cy="21.5" r="1.4" fill="currentColor" stroke="none"/></svg>',
+ radio:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21V8"/><path d="M11 21h8"/><circle cx="15" cy="5.5" r="2.2"/><path d="M8.5 10a9 9 0 0 1 0-9"/><path d="M21.5 1a9 9 0 0 1 0 9"/><path d="M5 12.5a13 13 0 0 1 0-14" stroke-width="1.2"/><path d="M25 -1.5a13 13 0 0 1 0 14" stroke-width="1.2"/></svg>',
+ ip:'<svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="12" r="9.5"/><path d="M5.5 12h19"/><path d="M15 2.5c3 3.4 3 15.6 0 19M15 2.5c-3 3.4-3 15.6 0 19"/></svg>'}
+const NET={sec:store('netSec')||''};
+// ---------- Base documentaire informatique ----------
+// Les tableaux larges se replient en fiches sur téléphone : chaque ligne devient un bloc
+function netGrille(){
+  return '<section class="card usicard"><h2>Informatique</h2>'+
+  '<p class="hint" style="margin:0">Les outils et les repères qui n\'ont pas besoin d\'un atelier.</p>'+
+  '<p class="usiaide">Appui long sur une icône puis glisser : tu la mets où tu veux.</p>'+
+  '<div class="usig">'+ordreMenu('netOrdre',NET_SECS).map(function(x){
+    return '<button class="usit" data-nsec="'+x[0]+'"><span class="usii">'+NET_IC[x[0]]+'</span>'+
+      '<b>'+esc(x[1])+'</b><i>'+esc(x[2])+'</i></button>'; }).join('')+'</div></section>';
+}
+function netEntete(sec){
+  const x=NET_SECS.filter(function(y){ return y[0]===sec; })[0];
+  return '<div class="usihead"><button class="usiback" aria-label="Revenir aux outils informatiques">‹ Informatique</button>'+
+    '<span class="usii sm">'+NET_IC[sec]+'</span><b>'+esc(x[1])+'</b></div>';
+}
+// ---------- Sauvegarde sur le NAS (module transfert : NasSauvegarde, pont NBSauvegarde) ----------
+// La page range ses données (réglages, historique, fiches : le localStorage) dans un fichier que le
+// natif chiffre et envoie. Restaurer ajoute seulement ce qui manque : rien de ce qui est sur le téléphone n'est écrasé.
+function nasDonnees(){ const o={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.indexOf('debogage:')!==0) o[k]=localStorage.getItem(k); } }catch(e){}
+  return JSON.stringify({appli:'Caisse à Outils',version:(document.querySelector('.ver')||{}).textContent||'',date:new Date().toISOString(),cles:o}); }
+function nasEcrire(){ try{ return !!(window.NB&&NB.sauvegardeEcrire&&NB.sauvegardeEcrire(nasDonnees())); }catch(e){ return false; } }
+function nasRestaurer(r){
+  return new Promise(function(fin){
+    const mis=(r&&r.misDeCote||[]).filter(function(c){ return /caisse-a-outils\.json$/.test(c); })[0]||'';
+    let d=null; try{ d=JSON.parse(NB.sauvegardeLire(mis)); }catch(e){}
+    if(!d||!d.cles){ fin('aucune donnée de la Caisse dans cette sauvegarde'); return; }
+    let ajout=0, fiches=0;
+    Object.keys(d.cles).forEach(function(k){
+      let ici=null; try{ ici=localStorage.getItem(k); }catch(e){}
+      if(ici==null){ try{ localStorage.setItem(k,d.cles[k]); ajout++; }catch(e){} return; }
+      if(k==='codes.fiches'){ try{ const a=JSON.parse(ici)||[], b=JSON.parse(d.cles[k])||[], ids={};
+        a.forEach(function(x){ ids[x.id]=1; }); b.forEach(function(x){ if(x&&x.id&&!ids[x.id]){ a.push(x); fiches++; } });
+        if(fiches) localStorage.setItem(k,JSON.stringify(a)); }catch(e){} }
+    });
+    fin(ajout+' réglage'+(ajout>1?'s':'')+' et '+fiches+' fiche'+(fiches>1?'s':'')+' ajouté'+(ajout+fiches>1?'s':'')+(ajout+fiches?' ; l\'appli se recharge':''));
+    if(ajout+fiches) setTimeout(function(){ location.reload(); },3000);
+  });
+}
+function nasMonter(view){
+  const box=el('<section class="card" id="nasCard"></section>'); view.append(box);
+  if(!window.NasSauvegarde||!NasSauvegarde.dispo()){
+    box.innerHTML='<h2>Sauvegarde sur le NAS</h2><p>La sauvegarde passe par l\'application Android (Android 7 et plus) : une page web ne peut pas joindre un disque du réseau.</p>'+
+      '<p class="hint" style="margin:0">Elle copie, chiffrés par ton mot de passe, les réglages, l\'historique des calculs et les fiches contacts sur un partage Windows (SMB) de ton réseau.</p>'; return; }
+  nasEcrire();
+  NasSauvegarde.ouvrir(box,{appli:'Caisse à Outils',toast:toast,apresRestauration:nasRestaurer});
+}
+function renderNet(view){
+  const sec=NET.sec;
+  view.dataset.sec=sec||'';
+  if(!NET_SECS.some(function(x){ return x[0]===sec; })){ view.append(el(netGrille()));
+    grilleDeplacable(view.querySelector('.usig'),'netOrdre','data-nsec');
+    view.addEventListener('click',function(e){ const b=e.target.closest('[data-nsec]'); if(!b) return;
+      NET.sec=b.dataset.nsec; store('netSec',NET.sec); show('net'); window.scrollTo(0,0); });
+    return; }
+  view.append(el(netEntete(sec)));
+  view.querySelector('.usiback').addEventListener('click',function(){ NET.sec=''; store('netSec',''); show('net'); window.scrollTo(0,0); });
+  if(sec==='ecran'){ ECR.monter(view); return; }
+  if(sec==='num'){ numMonter(view); return; }
+  if(sec==='codes'){ codesMonter(view); return; }
+  if(sec==='nas'){ nasMonter(view); return; }
+  if(sec==='fiches'){ codesMonter(view); CODES_VUE.fiches(); return; }
+  if(sec!=='ft'){ netDoc(sec,view); return; }
+  view.append(el(ftCard()));
+  ftBind(view);
 }
 
 // ---------- CALCUL : calculatrice, fractions exactes, historique ----------
@@ -10448,6 +11135,8 @@ measure(); onScroll();
 
 initSearch();
 show(startOutil());
+// Sauvegarde automatique sur le NAS si elle est réglée et que c'est le moment (application Android seulement)
+setTimeout(function(){ try{ if(window.NasSauvegarde&&NasSauvegarde.dispo()&&nasEcrire()) NasSauvegarde.auto({appli:'Caisse à Outils',toast:toast}); }catch(e){} },5000);
 // on note l'heure de la dernière visite : c'est elle qui décide de la reprise au prochain lancement
 startVu();
 addEventListener('pagehide',startVu);

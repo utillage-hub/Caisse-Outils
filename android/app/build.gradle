@@ -56,6 +56,8 @@ android {
 }
 
 dependencies {
+    // Sauvegarde sur un NAS (partage Windows SMB 2/3) : module transfert, PontSauvegarde (Android 7 et plus)
+    implementation 'com.hierynomus:smbj:0.13.0'
     implementation 'androidx.webkit:webkit:1.11.0'
     implementation 'androidx.core:core:1.13.1'   // FileProvider : ouvrir un fichier reçu dans une autre appli
 }
