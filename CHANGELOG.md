@@ -1,5 +1,13 @@
 # Historique
 
+## v1.32
+- **Nouveau : onglet Visserie.** Classes de vis et d'écrous (4.6 à 12.9, inox A2 et A4) et comment les lire ;
+  quel écrou avec quelle vis ; dimensions de M3 à M36 (pas gros et fins, section résistante, perçage pour
+  tarauder, trous de passage, clés, têtes, écrous, rondelles) ; résistance d'une vis (rupture, limite, épreuve,
+  Eurocode 3 en traction et cisaillement) ; précharge et couple de serrage selon le frottement (VDI 2230) ;
+  longueur de filet en prise selon la matière taraudée.
+- Outil de débogage 1.3.1 : la bulle se déplace même après un appui un peu long et garde sa place.
+
 ## v1.31
 - **Nouveau : Informatique › Fiches contacts** (module commun `Appli-qr-code` 0.2.0). Une fiche pour une personne
   ou une société : téléphones et mails étiquetés (« Standard », « Pierre DUPONT »), adresses (siège, succursale),
