@@ -1,5 +1,8 @@
 # Historique
 
+## 0.5.0 — 26/12/2026
+- `Fichiers.java` : **appareil photo en direct** dans la page (`direct`, `accord`), pour lire un QR code sans prendre de photo. L'image seulement, jamais le micro. La photo classique demande l'accord si l'application déclare `CAMERA`. Compilé, pas encore essayé sur un téléphone.
+
 ## 0.4.0 — 25/12/2026
 - **Ressort commun** (`Socle.ressort`, `Socle.calme`), repris de la note de design de l'utilisateur : même mouvement dans toutes les applis, coupé si les animations sont réduites.
 

@@ -29,3 +29,9 @@ Sans lui, « choisir une image » et « enregistrer » ne font rien dans un APK.
 - `resultat(code, etat, donnees)` en tête de `onActivityResult` ; rend `true` si la réponse était pour lui.
 - `enregistrer(nom, mime, base64)`, `partager(nom, mime, base64)`, `copierImage(base64)` ; une `IOException` porte une phrase en français.
 - À déclarer : un `FileProvider` « (paquet).fichiers » avec `<cache-path name="echanges" path="echanges/" />`.
+
+### Appareil photo en direct (0.5.0, facultatif)
+Déclarer `<uses-permission android:name="android.permission.CAMERA" />` et
+`<uses-feature android:name="android.hardware.camera" android:required="false" />`, puis :
+- `direct(requete, "hote.de.la.page")` depuis `WebChromeClient.onPermissionRequest` ;
+- `accord(code)` depuis `onRequestPermissionsResult`.

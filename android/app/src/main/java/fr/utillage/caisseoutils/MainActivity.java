@@ -83,7 +83,7 @@ public class MainActivity extends Activity {
         r.setSupportZoom(false);
 
         vue.addJavascriptInterface(new Passerelle(), "NB");
-        // Module transfert de fichiers (VERSION_TRANSFERT 0.4.1) : partage, FTP, LocalSend, sauvegarde NAS
+        // Module transfert de fichiers (VERSION_TRANSFERT 0.5.0) : partage, FTP, LocalSend, sauvegarde NAS
         fr.utillage.transfert.ServiceFtp.ecranHote(MainActivity.class);
         File partage = dossierPartage();
         transfert = new fr.utillage.transfert.PontTransfert(this, vue, partage, !partage.getAbsolutePath().contains("/Download"));
@@ -103,6 +103,11 @@ public class MainActivity extends Activity {
             @Override
             public boolean onShowFileChooser(WebView v, android.webkit.ValueCallback<Uri[]> retour, FileChooserParams p) {
                 return fichiersPage.choisir(retour, p);
+            }
+
+            @Override
+            public void onPermissionRequest(android.webkit.PermissionRequest r) {
+                fichiersPage.direct(r, "appassets.androidplatform.net");
             }
         });
         vue.setWebViewClient(new WebViewClient() {
@@ -173,9 +178,16 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onRequestPermissionsResult(int demande, String[] quoi, int[] accords) {
+        super.onRequestPermissionsResult(demande, quoi, accords);
+        fichiersPage.accord(demande);
+    }
+
+    @Override
     protected void onActivityResult(int demande, int resultat, Intent donnees) {
         super.onActivityResult(demande, resultat, donnees);
         if (fichiersPage.resultat(demande, resultat, donnees)) return;
+        if (ecranDistant != null && ecranDistant.resultat(demande, resultat, donnees)) return;
         if (transfert != null && transfert.resultat(demande, resultat, donnees)) return;
         if (demande == DEMANDE_FICHIERS) {
             int copies = 0;

@@ -15,6 +15,13 @@
     <!-- Dépôt dans les Téléchargements : seulement jusqu'à Android 9, au-delà le dossier privé suffit -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 
+    <!-- Lire un QR code en direct -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Écran distant : tout le téléphone (service de projection, et bouton « Arrêter » par-dessus les autres applis) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
     <queries>
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
@@ -52,6 +59,12 @@
             android:name="fr.utillage.transfert.ServiceFtp"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+
+        <!-- Écran distant : montre tout le téléphone, avec une notification et un bouton pour arrêter -->
+        <service
+            android:name="fr.utillage.ecran.ServiceEcran"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
 
         <!-- Permet d'ouvrir ou d'envoyer un fichier reçu vers une autre application -->
         <provider

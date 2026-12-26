@@ -14,6 +14,7 @@ import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 
@@ -28,7 +29,8 @@ import java.io.OutputStream;
  * Interface commune : tout ce qui fait entrer ou sortir un fichier de la page.
  * Sans onShowFileChooser, un bouton « choisir une image » ne fait rien dans un WebView.
  * L'application déclare un FileProvider « (paquet).fichiers » avec un chemin cache « echanges/ ».
- * Aucune permission appareil photo : la photo est prise par l'appli photo du téléphone.
+ * Photo : prise par l'appli photo du téléphone, sans permission… sauf si l'application déclare CAMERA pour la vue en
+ * direct (lecture d'un QR code) : Android exige alors l'accord aussi pour la photo. C'est géré ici.
  */
 public class Fichiers {
     private final Activity ecran;
@@ -36,6 +38,8 @@ public class Fichiers {
     private final String dossier;
     private ValueCallback<Uri[]> attente;
     private File photo;
+    private WebChromeClient.FileChooserParams photoVoulue;   // la photo attend l'accord appareil photo
+    private PermissionRequest directVoulu;                   // la vue en direct attend le même accord
 
     /** dossier : nom du sous-dossier dans les Téléchargements. demande : numéro réservé pour onActivityResult. */
     public Fichiers(Activity ecran, int demande, String dossier) {
@@ -50,8 +54,16 @@ public class Fichiers {
     public boolean choisir(ValueCallback<Uri[]> retour, WebChromeClient.FileChooserParams p) {
         if (attente != null) attente.onReceiveValue(null);
         attente = retour;
+        if (p.isCaptureEnabled() && !cameraAccordee()) {
+            photoVoulue = p; ecran.requestPermissions(new String[]{android.Manifest.permission.CAMERA}, demande);
+            return true;
+        }
+        return ouvrir(p, p.isCaptureEnabled());
+    }
+
+    private boolean ouvrir(WebChromeClient.FileChooserParams p, boolean camera) {
         try {
-            ecran.startActivityForResult(p.isCaptureEnabled() ? appareilPhoto() : selecteur(p), demande);
+            ecran.startActivityForResult(camera ? appareilPhoto() : selecteur(p), demande);
             return true;
         } catch (ActivityNotFoundException | IOException | SecurityException e) {
             photo = null;
@@ -63,6 +75,42 @@ public class Fichiers {
                 return false;
             }
         }
+    }
+
+    // ---------- appareil photo en direct (0.5.0) ----------
+
+    /** Vrai si on peut s'en servir, ou si l'application ne déclare pas CAMERA (la photo passe alors par l'appli photo). */
+    private boolean cameraAccordee() {
+        if (Build.VERSION.SDK_INT < 23 || !cameraDeclaree()) return true;
+        return ecran.checkSelfPermission(android.Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean cameraDeclaree() {
+        try {
+            String[] l = ecran.getPackageManager().getPackageInfo(ecran.getPackageName(), PackageManager.GET_PERMISSIONS).requestedPermissions;
+            return l != null && java.util.Arrays.asList(l).contains(android.Manifest.permission.CAMERA);
+        } catch (PackageManager.NameNotFoundException e) { return false; }
+    }
+
+    /** À appeler depuis WebChromeClient.onPermissionRequest : l'image seulement, jamais le micro, et seulement pour notre page. */
+    public void direct(final PermissionRequest r, final String hote) {
+        ecran.runOnUiThread(new Runnable() { public void run() {
+            boolean image = java.util.Arrays.asList(r.getResources()).contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE);
+            if (!image || !cameraDeclaree() || !hote.equals(r.getOrigin().getHost())) { r.deny(); return; }
+            if (cameraAccordee()) { r.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE}); return; }
+            if (directVoulu != null) directVoulu.deny();
+            directVoulu = r; ecran.requestPermissions(new String[]{android.Manifest.permission.CAMERA}, demande);
+        } });
+    }
+
+    /** À appeler depuis onRequestPermissionsResult. */
+    public void accord(int code) {
+        if (code != demande) return;
+        boolean oui = cameraAccordee();
+        PermissionRequest r = directVoulu; directVoulu = null;
+        if (r != null) { if (oui) r.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE}); else r.deny(); }
+        WebChromeClient.FileChooserParams p = photoVoulue; photoVoulue = null;
+        if (p != null) ouvrir(p, oui);   // refusé : on laisse choisir une image
     }
 
     private Intent appareilPhoto() throws IOException {
