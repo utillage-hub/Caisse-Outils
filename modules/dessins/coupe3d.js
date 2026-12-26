@@ -31,20 +31,20 @@ function scenePercage(gen){ return (T,M)=>{
   const g=new T.Group(), R=1, H=5, L=8.4, P=3.4, D=3.6; g.add(blocCoupe(T,M,L,H,P,R));
   const outil=new T.Group(); g.add(outil); let hc=R/Math.tan(59*Math.PI/180), r0=0, tr=.62;
   if(gen==='sym') outil.add(outilHelice(T,M,{R,N:2,helice:30,Lb:7,Ls:1,ame:.18,pointe:118,zl:.07,nom:'Foret hélicoïdal'}));
+  if(gen==='carb'){ hc=R/Math.tan(70*Math.PI/180); outil.add(outilHelice(T,M,{R,N:2,helice:30,Lb:5.6,Ls:2.4,ame:.3,pointe:140,zl:.07,mat:'tin',matQ:'carbure',nom:'Foret carbure monobloc, revêtu'})); }
+  if(gen==='tete'){ const y0=1.05, pas=2*Math.PI*R/Math.tan(30*Math.PI/180); hc=R/Math.tan(70*Math.PI/180); outil.add(outilHelice(T,M,{R,N:2,helice:30,Lb:y0,Ls:.02,ame:.3,pointe:140,zl:.09,sortie:.02,mat:'tin',nom:'Tête en carbure, amovible'})); const c=outilHelice(T,M,{R:R*.965,N:2,helice:30,Lb:6,Ls:1,ame:.3,zl:.3,rl:1,mat:'acier',nom:'Corps en acier : il pince la tête et se garde'}); c.position.y=y0; c.rotation.y=y0/pas*2*Math.PI; outil.add(c); }
   if(gen==='asym'){ hc=.12; tr=.7; outil.add(outilHelice(T,M,{R:R*.97,N:2,helice:12,Lb:6.6,Ls:1,ame:.5,zl:.3,zd:.55,rl:1,mat:'sombre',nom:'Corps du foret'}));
     [[.62,0,1],[.3,Math.PI,.62]].forEach(p=>{ const q=new T.Group(), s=.56, m=new T.Mesh(new T.BoxGeometry(s,s,.16),M('tin')); m.userData.part=p[2]===1?'Plaquette périphérique':'Plaquette centrale'; const v=new T.Mesh(new T.CylinderGeometry(.12,.12,.05,18),M('sombre')); v.rotation.x=Math.PI/2; v.position.z=.1; q.add(m,v);
       q.position.set(p[0]*Math.cos(p[1])+(p[2]===1?.1:0),s/2-.1,.14*(p[1]?-1:1)); if(p[1]) q.rotation.y=Math.PI; outil.add(q); }); }
-  if(gen==='ale'){ hc=0; r0=.72; tr=.62; const b=new T.Mesh(new T.LatheGeometry([[0,.5],[.62,.5],[.62,1.4],[.5,1.7],[.5,7.4],[0,7.4]].map(p=>new T.Vector2(p[0],p[1])),40),M('sombre')); b.userData.part='Barre d\'alésage'; outil.add(b);
-    [0,Math.PI].forEach(a=>{ const q=new T.Group(), c=new T.Mesh(new T.BoxGeometry(.62,.62,.34),M('acier')), i=new T.Mesh(new T.CylinderGeometry(.24,.21,.1,3),M('tin')); c.position.set(.56,.55,-.1); c.userData.part='Cartouche réglable'; i.rotation.x=Math.PI/2; i.rotation.y=Math.PI/2; i.position.set(.8,.2,.1); i.userData.part='Plaquette'; q.add(c,i); q.rotation.y=a; outil.add(q); }); }
-  outil.add(porteOutil3D(T,M,R,gen==='ale'?6.6:7.1,4)); outil.children[outil.children.length-1].scale.set(.92,1,.92);
-  const n=noyau3D(T,M,R,H,hc,r0); g.add(n); const cop=copeauxTrou(T,M,g,R,{n:gen==='ale'?8:14});
+  outil.add(porteOutil3D(T,M,R,7.1,4)); outil.children[outil.children.length-1].scale.set(.92,1,.92);
+  const n=noyau3D(T,M,R,H,hc,r0); g.add(n); const cop=copeauxTrou(T,M,g,R,{n:14});
   const et=new T.Mesh(new T.BoxGeometry(L+1.6,.5,P+1.2),M('sombre')); et.position.set(0,-H-.25,-P/2); et.userData.part='Table'; g.add(et);
   let y=0; const cadre=new T.Mesh(new T.BoxGeometry(L+1,H+5.4,P+1)); cadre.position.set(0,-H/2+2.6,-P/2); cadre.updateMatrixWorld();
-  const anime=t=>{ const k=cyc(t,6.5,tr); const prof=-1.1+(D+1.1)*k; y=-prof; const rot=-t*(gen==='ale'?9:7); outil.position.y=y-hc*0; outil.rotation.y=rot;
+  const anime=t=>{ const k=cyc(t,6.5,tr); const prof=-1.1+(D+1.1)*k; y=-prof; const rot=-t*(7); outil.position.y=y-hc*0; outil.rotation.y=rot;
     const mx=(t%6.5)/6.5<tr+.06?prof:D; n.pose(Math.min(0,-Math.max(0,mx-hc))); if(mx<hc&&!r0) n.pose(0); const monte=(t%6.5)/6.5<tr; cop(t,Math.max(0,prof),rot,prof>.2&&monte); };
-  return {group:g,cadre,anime,depart:3.2,cotes:()=>[{k:'dc',t:'Dc',a:[-R,1.35,0],b:[R,1.35,0],dy:-8,fixe:1},{k:'d0',t:'d',a:[-r0,-H+.5,0],b:[r0,-H+.5,0],dy:-7,fixe:gen==='ale'},{k:'lp',t:'profondeur',a:[2.1,0,.05],b:[2.1,Math.min(-.01,y),.05],dx:42,fixe:1},
+  return {group:g,cadre,anime,depart:3.2,cotes:()=>[{k:'dc',t:'Dc',a:[-R,1.35,0],b:[R,1.35,0],dy:-8,fixe:1},{k:'d0',t:'d',a:[-r0,-H+.5,0],b:[r0,-H+.5,0],dy:-7,fixe:0},{k:'lp',t:'profondeur',a:[2.1,0,.05],b:[2.1,Math.min(-.01,y),.05],dx:42,fixe:1},
     {k:'f',t:'f',a:[-2.6,2.6,0],b:[-2.6,1.2,0],dx:-12,sens:1,fixe:1},{k:'vf',t:'vf',a:[-2.6,2.6,0],b:[-2.6,1.2,0],dx:-16,sens:1},{k:'n',t:'n ↻',a:[0,3.9,1.4]},{k:'vc',t:'vc au bord',a:[R,y+.5,.3],b:[R+.9,y+.5,1.1],dx:30,sens:1},{k:'pte',t:'angle de pointe',a:[-R,y+hc,0],b:[R,y+hc,0],dy:26},{k:'ap',t:'ap',a:[-R,-H+1.1,0],b:[-r0,-H+1.1,0],dy:-8}] }; }; }
-COUPE3.sym=scenePercage('sym'); COUPE3.asym=scenePercage('asym'); COUPE3.ale=scenePercage('ale');
+COUPE3.sym=scenePercage('sym'); COUPE3.asym=scenePercage('asym');
 
 // ----- taraudage : le filet apparaît au passage du taraud (deux moitiés de trou, séparées par un plan de coupe qui descend) -----
 function surfaceFilet(T,R,r1,p,H,demi,o){ // hélicoïde à droite ; demi : seulement la moitié arrière

@@ -18,7 +18,7 @@ with sync_playwright() as p:
     E("show('accueil')"); W(300); E("document.querySelector('[data-tir=bureau] .facade').click()"); W(900); y = E('scrollY'); E("document.querySelector('.ouvert [data-fn=codes]').click()"); W(400); E("document.getElementById('hRet').click()"); W(800)
     r = E("(()=>{const r=document.querySelector('.tiroir.ouvert').getBoundingClientRect();return [r.top,r.bottom,innerHeight,document.querySelector('.tiroir.ouvert').dataset.tir]})()"); v(y > 0 and abs(E('scrollY') - y) < 30 and r[3] == 'bureau' and r[0] < r[2] - 120, f'accueil : le tiroir ouvert est toujours sous les yeux (hauteur {y} puis {E("scrollY")})')
     E("aller('perc')"); W(500); E("[...document.querySelectorAll('.subnav button')].find(x=>/foret/.test(x.textContent)).click()"); W(700); E("scrollTo(0,520)"); W(200); E("document.querySelector('.voir button').click()"); W(400); E("coqRetour()"); W(900)
-    v(E("document.querySelector('.subnav [aria-selected=true]').textContent") == 'Le foret' and abs(E('scrollY') - 520) < 5, f'fonction : même onglet, même hauteur ({E("scrollY")})')
+    v(E("document.querySelector('.subnav [aria-selected=true]').textContent") == 'Les forets' and abs(E('scrollY') - 520) < 5, f'fonction : même onglet, même hauteur ({E("scrollY")})')
     E("aller('vdim')"); W(400); E("document.querySelector('.vis-ch').scrollLeft=300;scrollTo(0,700)"); W(200); E("aller('tva')"); W(200); E("coqRetour()"); W(800); v(abs(E('scrollY') - 700) < 5 and E("document.querySelector('.vis-ch').scrollLeft") > 200, 'visserie : hauteur et rangée défilée retrouvées')
     print('Déplacer par appui long')
     for nom, js, de, vers, s, a in [('onglets', "aller('perc')", '.subnav button:nth-of-type(1)', '.subnav button:nth-of-type(2)', '.subnav button', 't'), ('onglets des bennes', "aller('ben')", '.subnav button:nth-of-type(1)', '.subnav button[data-rg=reg]', '.subnav button', 'rg'), ('liens au-dessus de la barre', "aller('perc')", '.voir button:nth-of-type(1)', '.voir button:nth-of-type(3)', '.voir button', 'fn'), ('barre du bas', "aller('tva')", '#bas button:nth-of-type(2)', '#bas button:nth-of-type(4)', '#bas button', 'n'),
@@ -50,5 +50,10 @@ with sync_playwright() as p:
     with g.expect_download() as x: g.click('[data-s=dxf]')
     v(b'DECOUPE' in open(x.value.path(), 'rb').read() and x.value.suggested_filename.startswith('pochoir-') and 'ponts' in E("document.querySelector('.cq-fiche').textContent"), 'pochoir en DXF : ' + E("document.querySelector('.cq-fiche').textContent"))
     E("CODES_VUE.ouvrir('texte',{},'ean13')"); W(200); v('magasin' in E("document.querySelector('.cq-quoi').textContent") and '12 ou 13 chiffres' in E("document.querySelector('.cq-vue').textContent"), 'EAN-13 expliqué'); E("aller('tva')"); W(100); E('coqRetour()'); W(200)
+    print('Recherche')
+    def ch(q): return E("q=>{chercher(true);const i=document.getElementById('q');i.value=q;i.dispatchEvent(new Event('input',{bubbles:true}));const r=[...document.querySelectorAll('.sgt')].map(x=>x.textContent);chercher(false);return r}", q)
+    for q, veut in [('cémentation', 'Cémentation'), ('cimentation', 'Cémentation'), ('acier', 'Aciers'), ('taraudage', 'Taraudage'), ('alésage', 'Alésage'), ('fer', 'Fe · Fer'), ('tva', 'TVA'), ('wifi', 'Wi-Fi'), ('316l', 'AISI 316L'), ('transfert', 'Transfert de fichiers')]:
+        r = ch(q); v(r[:1] == [veut], f'« {q} » donne d\'abord {r[:1]}')
+    r = ch('acier'); v(any('émentation' in x for x in r) and 'émentation' not in r[0], 'acier : les aciers d\'abord, la cémentation ensuite')
     print('Vibration'); E("menuOpen('vib')"); W(100); E("VIB.length=0"); g.click('[data-hp="35"]'); v(E("VIB[0]") == '35' and E("store('haptic')") == '35', 'durée réglable, essayée au toucher'); v(not err, 'aucune erreur ' + str(err[:3])); b.close()
 print('Défauts :', ko); sys.exit(1 if ko else 0)

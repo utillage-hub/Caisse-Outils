@@ -1,5 +1,17 @@
 # Historique
 
+## v2.4 — 26/12/2026
+- **Transfert de fichiers** : onglet Transferts (en cours, reçus, envoyés), séparé des réglages (module 0.7.0).
+- **Recherche** : ce qui porte exactement le mot tapé d'abord, « Autres propositions » ensuite. Pluriels, accents et fautes compris
+  (« cimentation » trouve « cémentation »). Les lignes de tableau passent après les pages.
+- **Alésage**, rubrique à part entière : comprendre, ébauche, finition, **au choc**, conditions, lamage. Quatre animations 3D.
+  Repères tirés du catalogue Nikken E-NC303Ka.
+- **Perçage** rangé : les forets d'abord (HSS, carbure, tête interchangeable, plaquettes), puis conditions, anatomie, angles.
+  Conditions de coupe séparées pour les quatre familles.
+- **Porte-outils** : cônes BT, SK, HSK, Capto cotés, pinces et serrages, mandrins de perçage, queues d'outils communes, mandrins
+  et porte-outils de tour.
+- Effort d'avance en alésage calculé sur la passe réelle, et non plus sur tout le diamètre.
+
 ## v2.3 — 26/12/2026
 - **Revenir au même endroit** : tiroir ouvert, onglet et hauteur retrouvés.
 - **Tout se déplace par appui long** : réglages, menus, barre du bas, onglets, liens, listes. Réglages › Rangement remet tout.
