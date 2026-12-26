@@ -1,5 +1,26 @@
 # Historique
 
+## v2.2 — 26/12/2026
+- **Partager**, dans la barre du bas : transfert de fichiers, écran distant et lecture d'un code, à un toucher.
+- **Transfert de fichiers** : les fichiers d'abord, le partage tient sur une ligne. La page de l'ordinateur se met à jour
+  seule. Notification à icône fixe, avec « Arrêter le partage » (module 0.5.0).
+- **Écran distant** : la Caisse seulement, ou **tout le téléphone**. Accord d'Android à chaque fois, bouton « Arrêter »
+  par-dessus les autres applis, code à 6 chiffres inchangé (module 0.6.0).
+- **Lire un code** : la caméra s'ouvre et lit seule ; photo ou image enregistrée en secours (codes 0.3.0, socle 0.5.0).
+- **Recherche** dans tout le texte de l'appli : synonymes, fautes de frappe, passage trouvé surligné (`outils/indexer.py`).
+- **Usinage** : Perçage, Taraudage, Fraisage, Tournage séparés ; « Plaquettes et carbures » remplace « Outils coupants » ;
+  l'anatomie du foret et de la fraise est dans son métier. Animations de coupe refaites en 3D.
+- **Visserie** : vis en 3D, tête vraiment hexagonale ; toucher une vis montre ses couples ; unités sur les colonnes ;
+  « Comprendre la vis ».
+- **Traitements** : plus de 27 fiches rangées par famille, dont la cataphorèse ; « Que veux-tu obtenir ? ».
+- **Fiches matières et traitements** : bouton pour proposer une correction ou un ajout, rangé dans les notes de débogage.
+- **Bennes, conteneurs, camions, grue** : modèles 3D refaits, vue en haut, commandes dessous, types sur une ligne à déplier.
+- **TVA et Pourcentage** se répondent à côté de « Tout effacer ». Le lien vers Coût d'usinage est retiré de la TVA (la fonction reste dans Usinage).
+- **Écran toujours allumé** : partout, jamais, ou dans les fonctions choisies.
+- Outil de débogage 1.3.2 : glisser la bulle sur la croix la ferme sans l'ouvrir.
+- Nouvelles autorisations Android : appareil photo, projection de l'écran, affichage par-dessus les autres applis.
+- **Pas encore essayé sur un téléphone** : caméra et écran complet sont compilés ou simulés.
+
 ## v2.1 — 25/12/2026
 - **Ouverture sur la calculatrice** (règle de base rétablie). Retour, depuis la calculatrice, rend la main à Android.
 - **TVA** : touche TVA dans la calculatrice. Le montant courant arrive en HT, puis viennent la TVA et le TTC. La case du
