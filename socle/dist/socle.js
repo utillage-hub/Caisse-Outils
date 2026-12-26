@@ -1,8 +1,8 @@
-/* Socle d'interface 0.5.0. Fichier fabriqué : modifier src/ puis lancer outils/construire.py. */
+/* Socle d'interface 0.5.1. Fichier fabriqué : modifier src/ puis lancer outils/construire.py. */
 (function (racine) {
   'use strict';
   /* Base : petits outils du socle. Rien ici ne dépend d'une application. Chrome 78 (Android 7). */
-  const Socle = { VERSION: '0.5.0' };
+  const Socle = { VERSION: '0.5.1' };
   const styles = [];
   function poserStyles() {
     if (document.getElementById('socle-style')) return;
@@ -254,7 +254,7 @@ input.sc-cible{outline:2px solid var(--hl2,var(--red,#c0392b))!important;outline
     function bouge(x, y) {
       if (lp && Math.hypot(x - lp.x, y - lp.y) > (ligne ? 10 : 12)) annule();
       if (!drag) return true;
-      const autres = elements().filter(e => e !== drag.b); let cible = null;
+      const autres = elements().filter(e => e !== drag.b && e.getClientRects().length); let cible = null;
       for (let i = 0; i < autres.length; i++) {
         const r = autres[i].getBoundingClientRect();
         if (ligne ? x < r.left + r.width / 2 : (y < r.top || (y <= r.bottom && x < r.left + r.width / 2))) { cible = autres[i]; break; }
@@ -337,10 +337,10 @@ input.sc-cible{outline:2px solid var(--hl2,var(--red,#c0392b))!important;outline
     const m = VIB.ms; if (!m) return false;
     return lancer(genre === 'long' ? [m * 2, 40, m * 2, 40, m * 2] : genre === 'ok' ? [m, 30, m] : [m]);
   };
-  Socle.vibrer.regler = function (o) { if (o && 'ms' in o) VIB.ms = Math.max(0, Math.min(60, +o.ms || 0)); if (o && 'pont' in o) VIB.pont = o.pont; return Object.assign({}, VIB); };
+  Socle.vibrer.regler = function (o) { if (o && 'ms' in o) VIB.ms = Math.max(0, Math.min(150, +o.ms || 0)); if (o && 'pont' in o) VIB.pont = o.pont; return Object.assign({}, VIB); };
   Socle.vibrer.dispo = function () { const P = pontVib(); if (P) { try { return typeof P.peutVibrer === 'function' ? !!P.peutVibrer() : true; } catch (e) { return true; } } return !!navigator.vibrate; };
   Socle.vibrer.tester = function () { return lancer([160]); };
-  Socle.vibrer.NIVEAUX = [[0, 'Désactivé'], [4, 'Très léger'], [7, 'Léger'], [12, 'Moyen'], [20, 'Fort'], [35, 'Très fort']];
+  Socle.vibrer.NIVEAUX = [[0, 'Désactivé'], [4, 'Très léger'], [7, 'Léger'], [12, 'Moyen'], [20, 'Fort'], [35, 'Très fort'], [60, 'Maximum']];
   /* Thème : clair, sombre ou comme le téléphone, et couleur principale. La palette tirée de la couleur garde
      des textes lisibles même avec une couleur très claire ou très sombre.
      Socle.theme.mode('auto' | 'light' | 'dark') ; Socle.theme.sombre(mode) ;

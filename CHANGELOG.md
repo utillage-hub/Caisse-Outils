@@ -1,5 +1,18 @@
 # Historique
 
+## v2.3 — 26/12/2026
+- **Revenir au même endroit** : tiroir ouvert, onglet et hauteur retrouvés.
+- **Tout se déplace par appui long** : réglages, menus, barre du bas, onglets, liens, listes. Réglages › Rangement remet tout.
+- **Favoris** : « Favoris » et « Le reste » sur l'accueil, à activer dans les réglages. L'appli s'ouvre alors dessus.
+- **« Voir aussi »** : partout sur une ligne au-dessus de la barre du bas.
+- **Calculatrice** : résultat plus grand, une touche fait tourner décimales, fraction, les deux ; résultat en direct d'une autre couleur.
+- **Pourcentage** : effacer l'écart garde le pourcentage tapé.
+- **Résistance des vis** : un titre par choix, valeurs courantes marquées « courant ».
+- **Codes** 0.4.0 : JPEG, WebP, BMP, DXF, pochoir ; lecture par gros bouton, une seconde de confirmation, actions après lecture.
+- **Transfert** 0.6.0 : code d'accès, protection renforcée, Wi-Fi direct, appareils à bannir, fermeture automatique.
+- **Vibration** : durée réglable jusqu'à 120 ms (socle 0.5.1).
+- Nouvelles permissions Android pour le Wi-Fi direct : appareils à proximité (Android 13 et plus) ou position (avant).
+
 ## v2.2 — 26/12/2026
 - **Partager**, dans la barre du bas : transfert de fichiers, écran distant et lecture d'un code, à un toucher.
 - **Transfert de fichiers** : les fichiers d'abord, le partage tient sur une ligne. La page de l'ordinateur se met à jour

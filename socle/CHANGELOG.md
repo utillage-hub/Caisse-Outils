@@ -1,5 +1,9 @@
 # Historique
 
+## 0.5.1 — 26/12/2026
+- Vibration : durée jusqu'à 150 ms (60 avant), niveau « Maximum ».
+- Déplacer : un élément masqué dans la rangée ne fausse plus la place visée (onglets des bennes de la Caisse).
+
 ## 0.5.0 — 26/12/2026
 - `Fichiers.java` : **appareil photo en direct** dans la page (`direct`, `accord`), pour lire un QR code sans prendre de photo. L'image seulement, jamais le micro. La photo classique demande l'accord si l'application déclare `CAMERA`. Compilé, pas encore essayé sur un téléphone.
 
