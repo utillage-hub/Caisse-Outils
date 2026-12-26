@@ -5,7 +5,7 @@
 import json, os, re
 from playwright.sync_api import sync_playwright
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); P = os.path.join(R, 'index.html')
-SANS = {'calc', 'fiches', 'lire', 'per'}   # contenu personnel, ou déjà indexé pièce par pièce
+SANS = {'notes', 'calc', 'fiches', 'lire', 'per'}   # contenu personnel, ou déjà indexé pièce par pièce
 JS = r"""() => { const net=e=>{ const c=e.cloneNode(true); c.querySelectorAll('svg,script,style,button.r1b,.cvbar,.cvstage,.voir,.sgb,canvas,select,[hidden]').forEach(x=>x.remove()); c.querySelectorAll('td,th,li,p,b,small,button,h2,h3,span,div,i').forEach(x=>{ x.append(' '); x.prepend(' '); }); return c.textContent.replace(/\s+/g,' ').trim(); }, o=[];
   const pris=(t,x)=>{ t=t.replace(/\s+/g,' ').trim(); x=x.replace(/\s+/g,' ').trim(); if(t.length>1&&(x.length>12)) o.push([t.slice(0,90),x.slice(0,420)]); };
   document.querySelectorAll('#view section.card, #view details.sec').forEach(c=>{ if(!c.offsetParent) return; if(c.matches('details')) c.open=true;

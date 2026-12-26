@@ -1360,7 +1360,15 @@ button:focus{outline:none}
 /* en-tête d'une fonction */
 header{position:fixed;left:0;left:var(--cote);right:0;top:0;top:env(safe-area-inset-top,0px);z-index:5;height:64px;display:flex;align-items:center;box-sizing:border-box;background:var(--red);color:var(--on-red);padding:0 8px}
 .hb{flex:none;width:48px;height:48px;border:0;background:none;color:inherit;border-radius:24px;padding:0;display:grid;place-items:center;cursor:pointer}
-.hb svg{width:26px;height:26px}#hEp[aria-pressed="true"] svg{fill:currentColor}
+.hb svg{width:26px;height:26px}#hEp[aria-pressed="true"] svg{fill:currentColor}#hNo[hidden]{display:none}@media (max-width:480px){.ht b.l1{font-size:1.12rem;font-size:min(1.4rem,5.1vw)}.ht b.l2{font-size:.98rem;font-size:min(1.4rem,4.3vw);line-height:1.35}}#hNo{position:relative}#hNo b{position:absolute;top:4px;right:2px;min-width:20px;height:20px;box-sizing:border-box;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font:700 .76rem/20px var(--body)}
+.hmodal.nom{place-items:start center;padding-top:16px}.nom textarea{width:100%;box-sizing:border-box;min-height:104px;resize:vertical;border:1px solid var(--line);border-radius:16px;background:var(--field);color:var(--fg);font:400 1.05rem/1.45 var(--body);padding:12px 16px}.nom select{width:100%;min-height:48px;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--fg);font:500 1rem var(--body);padding:0 12px;text-overflow:ellipsis}
+.nob{display:flex}.nob .ftgo{flex:1 1 auto;width:auto;min-height:52px}.nob .btn{display:flex;align-items:center;min-height:52px;margin-right:8px}.nob .btn svg{width:22px;height:22px;margin-right:6px}.nolst:empty{display:none}.nolst h4{margin:16px 0 0;font:700 .95rem var(--display);color:var(--muted)}
+.noz{border-top:1px solid var(--line)}.nol{display:block;width:100%;min-height:56px;border:0;background:none;color:var(--fg);text-align:left;padding:12px 0;cursor:pointer;font:inherit;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.nol b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:500 1rem/1.45 var(--body);white-space:pre-line;overflow-wrap:anywhere}.nol b.ent{display:block}.nol i{display:block;margin-top:4px;font:400 .86rem/1.35 var(--body);color:var(--muted);overflow-wrap:anywhere}
+.noa{display:flex;flex-wrap:wrap;margin:-4px -4px 8px}.noa .btn{margin:4px;min-height:44px}.noa .btn.solid{color:var(--on-red)}.noz.dragging{background:var(--chip);border-radius:12px}
+.nobande{display:flex;align-items:center;width:0;min-width:100%;overflow:hidden;min-height:48px;box-sizing:border-box;border:0;border-radius:16px;background:var(--abricot);color:#2b0d22;padding:8px 16px;text-align:left;cursor:pointer;font:500 .95rem/1.35 var(--body);grid-column:1/-1}.nobande i{flex:none;line-height:0;margin-right:12px}.nobande i svg{width:22px;height:22px}.nobande span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nobande b{flex:none;margin-left:12px}
+.nocard{grid-column:1/-1}.nooutils{display:grid;grid-template-columns:minmax(0,1fr);grid-gap:12px;gap:12px}.nooutils[hidden]{display:none}.nofil:empty{display:none}.noch{width:100%;min-height:48px;box-sizing:border-box;border:1px solid var(--line);border-radius:24px;background:var(--field);color:var(--fg);font:400 1rem var(--body);padding:0 20px}.nogr{margin-top:16px}.nogr h3{display:flex;align-items:center;margin:0 0 8px;font:700 1.05rem/1.2 var(--display)}.nogr h3 svg{width:26px;height:26px;margin-right:12px;color:var(--calc-fg)}.nogr h3 small{display:block;font:400 .84rem var(--body);color:var(--muted);letter-spacing:0}
+.nofiche p{display:flex;background:var(--abricot);color:#2b0d22;border-radius:12px;padding:10px 12px;margin:0 0 8px}.nofiche p svg{flex:none;width:20px;height:20px;margin-right:10px}.nofiche p span{white-space:pre-line;overflow-wrap:anywhere;min-width:0}.nofiche .btn{min-height:44px;width:100%}
+.nobande:focus-visible,.nol:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .ht{flex:1 1 auto;min-width:0;height:56px;border:0;background:none;color:inherit;text-align:left;padding:0 8px;border-radius:16px;cursor:pointer}
 .ht small{display:block;font:500 .82rem/1.2 var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.9}
 .ht b{display:block;font:800 1.4rem/1.15 var(--display);letter-spacing:-.025em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1903,7 +1911,8 @@ main.st>.card:first-of-type>h2:first-child,main.st>.dpanels>.card:first-child>h2
 <header>
   <button type="button" class="hb" id="hRet" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.500 7.500 12l7.500 7.500"/></svg></button>
   <button type="button" class="ht" id="hTit" aria-expanded="false" aria-haspopup="dialog"><small id="hTir"></small><b id="hNom"></b></button>
-  <div class="brand"><h1>Caisse à Outils</h1><span class="ver">v2.4</span></div>
+  <div class="brand"><h1>Caisse à Outils</h1><span class="ver">v2.5</span></div>
+  <button type="button" class="hb" id="hNo" hidden></button>
   <button type="button" class="hb" id="hEp" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.800z"/></svg></button>
 </header>
 <div id="cherche" role="search" hidden><div class="chh"><button type="button" class="hb" id="chX" aria-label="Fermer la recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.500 7.500 12l7.500 7.500"/></svg></button><input id="q" type="text" enterkeyhint="search" placeholder="M8, 316L, IPE 200, 12×3,5…" autocomplete="off" spellcheck="false" aria-label="Recherche" role="combobox" aria-controls="sugg" aria-expanded="false" aria-autocomplete="list"></div><div id="sugg" role="listbox" aria-label="Résultats"></div></div>
@@ -4931,6 +4940,7 @@ const FN=[
  {id:'cont',t:'levage',n:'Conteneurs',d:'Dimensions, marquage ISO, accessoires',o:'cont',voir:['ben','poids'],ic:'<path d="M2.500 9 8 5.500h13.500v11L16 20H2.500zM2.500 9H16v11M16 9l5.500-3.500M6 12v5M9.200 12v5M12.500 12v5"/>'},
  // Documents et contacts
  {id:'num',t:'bureau',n:'Numériser',d:'Papier redressé et nettoyé, PDF',...parNet('num'),voir:['codes','ft'],ic:'<path d="M3 8V4.500A1.500 1.500 0 0 1 4.500 3H8M16 3h3.500A1.500 1.500 0 0 1 21 4.500V8M21 16v3.500a1.500 1.500 0 0 1-1.500 1.500H16M8 21H4.500A1.500 1.500 0 0 1 3 19.500V16M7.500 7.500h9v9h-9zM10 10.500h4M10 13.500h4"/>'},
+ {id:'notes',t:'bureau',n:'Mes notes',d:'Ton expérience, rubrique par rubrique',...parNet('notes'),voir:['fiches'],ic:'<path d="M5 3.500h14v12l-5 5H5z"/><path d="M14 20.500v-5h5M8.500 8h7M8.500 11.500h5"/>'},
  {id:'lire',t:'bureau',n:'Lire un code',d:'L\'appareil photo s\'ouvre et lit tout seul',...parNet('lire'),voir:['codes','fiches'],ic:'<path d="M3 8V4.500A1.500 1.500 0 0 1 4.500 3H8M16 3h3.500A1.500 1.500 0 0 1 21 4.500V8M21 16v3.500a1.500 1.500 0 0 1-1.500 1.500H16M8 21H4.500A1.500 1.500 0 0 1 3 19.500V16M3 12h18M7.500 8v2M12 8v2M16.500 8v2M7.500 14v2M12 14v2M16.500 14v2"/>'},
  {id:'codes',t:'bureau',n:'Créer un code',d:'QR, codes-barres, planches d\'étiquettes',...parNet('codes'),voir:['lire','fiches','num'],ic:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM6 6h1v1H6zM17 6h1v1h-1zM6 17h1v1H6zM14 14h3v3h-3zM21 14v3M17 21h4v-1M14 21v-1"/>'},
  {id:'fiches',t:'bureau',n:'Fiches contacts',d:'Personnes, sociétés, machines, rencontres',...parNet('fiches'),voir:['codes'],ic:'<rect x="2.500" y="4.500" width="19" height="15" rx="2"/><circle cx="8.500" cy="10.500" r="2.300"/><path d="M5 16.200a3.600 3.600 0 0 1 7 0M14.500 9.500h4M14.500 13h4"/>'},
@@ -4957,6 +4967,93 @@ const epingles=()=>listeDe('epingles',EPINGLES_DEF);
 const visible=f=>!COQ.filtre||COQ.filtre.indexOf(f.o)>=0||COQ.filtre.indexOf(f.id)>=0;
 function fnCourante(outil){ return FN.find(f=>f.o===outil&&(!f.si||f.si()))||null; }
 
+/* NOTES : début */
+// ---------- Notes : son expérience, posée là où elle sert ----------
+// Une note : { id, f fonction, k clé d'onglet, o onglet, s passage, c type d'opération, e fiche ouverte (nuance, profilé…), t texte, d créée, m modifiée }
+// Sans f : note générale. L'ordre du tableau est l'ordre choisi. Clé « notes » du localStorage, donc sauvegardée sur le NAS avec le reste.
+const NOTES=(()=>{
+  let N=null, plie='', tri=store('notesTri')||'lieu', cherche_='', filtre='';
+  const lire=()=>{ if(!N){ try{ N=JSON.parse(store('notes')||'[]')||[]; }catch(e){ N=[]; } } return N; };
+  const garder=()=>{ let bon=true; try{ localStorage.setItem('notes',JSON.stringify(N)); }catch(e){ bon=false; toast('Plus de place : la note n\'est pas enregistrée.'); } IDX=null; IDX_MOTS=null; bande(); return bon; };
+  const net=x=>x.replace(/\s+/g,' ').trim(), titre=x=>{ const c=x.cloneNode(true); c.querySelectorAll('.ftnb,.past,svg,small').forEach(y=>y.remove()); return net(c.textContent); };
+  const lieu=(n,court)=>{ if(!n.f) return 'Note générale'; const f=FNP[n.f]; return (court?[]:[f?f.n:n.f]).concat([n.o,n.c,n.e,n.s].filter(Boolean)).join(' › ')||'Toute la rubrique'; };
+  const quand=t=>{ const d=new Date(t), a=new Date(), j=Math.round((new Date(a.getFullYear(),a.getMonth(),a.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5); return j<=0?'aujourd\'hui':j===1?'hier':d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:d.getFullYear()===a.getFullYear()?undefined:'numeric'}); };
+  const onglet=()=>{ const b=document.querySelector('#view .subnav:not([hidden]) button[aria-selected="true"]:not([hidden])'); return b?{k:cleDe(b),o:titre(b)}:{k:'',o:''}; };
+  function cleDe(b){ const c=[].find.call(b.attributes,a=>/^data-(?!rg)/.test(a.name)); return c?c.value:''; }
+  const meme=(n,p)=>n.f===p.f&&(n.k||'')===(p.k||'')&&(n.o||'')===(p.o||'')&&(n.s||'')===(p.s||'')&&(n.c||'')===(p.c||'')&&(n.e||'')===(p.e||'');
+  // Tout ce à quoi une note peut se rattacher sur l'écran ouvert, du plus précis au plus large
+  function lieux(e,f0){ const f=COQ.f; if(e) return [{f:f0,e},{f:f0},{}]; if(!f||f.id==='notes') return [{}]; const g={f:f.id}, o=onglet(), b=o.o?Object.assign({},g,o):g, L=[];
+    const c=document.querySelector('#view .ccsub .chip.on'); if(c&&c.offsetParent) L.push(Object.assign({},b,{c:titre(c)}));
+    L.push(b); if(o.o) L.push(g);
+    const vu={}; document.querySelectorAll('#view h2,#view summary').forEach(x=>{ if(L.length>16||!x.offsetParent||x.closest('.nobande')) return; const s=titre(x); if(!s||vu[s]||s===o.o||s===f.n||s.length>70) return; vu[s]=1; L.push(Object.assign({},b,{s})); });
+    L.push({}); return L; }
+  const libelle=p=>!p.f?'Rien de précis (note générale)':p.e?p.e:p.c?p.c+' ('+p.o+')':p.s?'« '+p.s+' »':p.o?'L\'onglet « '+p.o+' »':'Toute la rubrique « '+((FNP[p.f]||{}).n||'')+' »';
+
+  // ----- écrire -----
+  const IC=ic24('<path d="M5 3.500h14v12l-5 5H5z"/><path d="M14 20.500v-5h5M8.500 8h7M8.500 11.500h5"/>'), IC_MIC=ic24('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>');
+  const ligne=(n,court)=>'<div class="noz"><button type="button" class="nol" data-no="'+n.id+'" aria-expanded="'+(plie===n.id)+'"><b'+(plie===n.id?' class="ent"':'')+'>'+esc(n.t)+'</b><i>'+esc(lieu(n,court))+' · '+quand(n.m||n.d)+'</i></button>'+(plie===n.id?'<div class="noa">'+(n.f&&FNP[n.f]?'<button type="button" class="btn solid" data-nq="aller">Aller à cet endroit</button>':'')+'<button type="button" class="btn" data-nq="modifier">Modifier</button><button type="button" class="btn" data-nq="partager">Partager</button><button type="button" class="btn" data-nq="suppr">Supprimer</button></div>':'')+'</div>';
+  function ouvrir(o){ o=o||{}; closeHelp(); const n=o.note, L=n?[n].concat(lieux().filter(p=>!meme(p,n))):lieux(o.e,o.f), f=o.f?FNP[o.f]:COQ.f&&COQ.f.id!=='notes'?COQ.f:null, br=!n&&store('noteBrouillon')||'';
+    if(n&&n.f&&!L.some(p=>!p.f)) L.push({});
+    const m=el('<div class="hmodal nom" role="dialog" aria-modal="true" aria-labelledby="noT"><div class="hbox"><button type="button" class="hx" aria-label="Fermer">×</button><h3 id="noT">'+(n?'Modifier la note':'Mes notes'+(f?' · '+esc(f.n):''))+'</h3>'+
+      '<textarea id="noTxt" rows="4" aria-label="Ta note" placeholder="Un réglage qui marche, un piège, une astuce…">'+esc(n?n.t:br)+'</textarea>'+
+      '<label class="ccf" for="noLieu"><span class="ccl">Cette note porte sur</span><select id="noLieu">'+L.map((p,i)=>'<option value="'+i+'">'+esc(n&&!i?lieu(n):libelle(p))+'</option>').join('')+'</select></label>'+
+      '<div class="nob">'+(window.NB&&NB.listen?'<button type="button" class="btn" data-nq="dicter">'+IC_MIC+'Dicter</button>':'')+'<button type="button" class="ftgo" data-nq="garder">Enregistrer</button></div><div class="nolst"></div></div></div>');
+    const T=m.querySelector('#noTxt'), z=m.querySelector('.nolst'), fin=()=>{ m.remove(); if(o.retour) o.retour(); };
+    const liste=()=>{ if(n||!f){ z.innerHTML=''; return; } const o_=o.e?{}:onglet(), ici=x=>o.e?x.e===o.e:!o_.o||x.o===o_.o, A=lire().filter(x=>x.f===f.id), a=A.filter(ici), b=A.filter(x=>!ici(x)); z.innerHTML=(a.length?a.map(x=>ligne(x,1)).join(''):'')+(b.length?'<h4>'+(a.length?'Ailleurs dans':'Dans')+' cette rubrique</h4>'+b.map(x=>ligne(x,1)).join(''):''); };
+    T.addEventListener('input',()=>{ if(!n) store('noteBrouillon',T.value); });
+    m.addEventListener('click',e=>{ if(e.target===m||e.target.closest('.hx')){ fin(); return; } const q=e.target.closest('[data-nq]'), q0=q&&q.dataset.nq;
+      if(q0==='garder'){ const t=T.value.trim(); if(!t){ T.focus(); toast('Écris d\'abord ta note.'); return; } const p=L[+m.querySelector('#noLieu').value], ha=Date.now(), P={f:p.f,k:p.k,o:p.o,s:p.s,c:p.c,e:p.e};
+        if(n) Object.assign(n,P,{t,m:ha}); else lire().unshift(Object.assign({id:'n'+ha.toString(36)+Math.random().toString(36).slice(2,5)},P,{t,d:ha,m:ha}));
+        if(!garder()){ if(!n) N.shift(); return; } if(!n) store('noteBrouillon',''); haptic('ok'); toast('Note enregistrée.'); fin(); page(); return; }
+      if(q0==='dicter'){ window.__nbEcoute=t=>{ if(t){ T.value=(T.value.trim()?T.value.trim()+' ':'')+t; T.dispatchEvent(new Event('input')); } }; NB.listen(); return; }
+      agir(e,liste); });
+    m.addEventListener('keydown',e=>{ if(e.key==='Escape') fin(); });
+    document.body.appendChild(m); liste(); if(n||innerWidth>=900||!z.children.length) T.focus({preventScroll:true}); else m.querySelector('.hx').focus({preventScroll:true}); }
+  // Un toucher sur une note : elle s'ouvre, puis ses gestes
+  function agir(e,redessine){ const l=e.target.closest('[data-no]'); if(l){ plie=plie===l.dataset.no?'':l.dataset.no; haptic('key'); redessine(); return true; }
+    const q=e.target.closest('.noa [data-nq]'); if(!q) return false; const n=lire().find(x=>x.id===plie); if(!n) return true; const q0=q.dataset.nq;
+    if(q0==='aller') aller_(n); if(q0==='modifier') ouvrir({note:n}); if(q0==='partager') sortir('Note de la Caisse à Outils',texte(n));
+    if(q0==='suppr'){ if(q.dataset.sur!=='1'){ q.dataset.sur='1'; q.classList.add('ftsur'); q.textContent='Supprimer ?'; setTimeout(()=>{ if(q.isConnected){ q.dataset.sur=''; q.classList.remove('ftsur'); q.textContent='Supprimer'; } },3500); return true; } N.splice(N.indexOf(n),1); plie=''; garder(); toast('Note supprimée.'); redessine(); }
+    return true; }
+  // Retour à l'endroit exact : fonction, onglet, type d'opération, fiche ou passage surligné
+  function aller_(n){ closeHelp(); aller(n.f); const b=[].find.call(document.querySelectorAll('#view .subnav button'),x=>n.k&&cleDe(x)===n.k&&!x.hidden)||[].find.call(document.querySelectorAll('#view .subnav button'),x=>n.o&&titre(x)===n.o); if(b&&b.getAttribute('aria-selected')!=='true') b.click();
+    if(n.c){ const c=[].find.call(document.querySelectorAll('#view .ccsub .chip'),x=>titre(x)===n.c); if(c) c.click(); }
+    if(n.e){ const h=buildIdx().find(x=>x.tool===(FNP[n.f]||{}).o&&(x.t===n.e||x.t.indexOf(n.e+' (')===0||x.t.split(' · ').indexOf(n.e)>=0)); if(h) h.fn(); }
+    if(n.s) setTimeout(()=>{ const x=[].find.call(document.querySelectorAll('#view h2,#view summary'),y=>titre(y)===n.s); if(!x) return; for(let d=x.closest('details');d;d=d.parentElement.closest('details')) d.open=true; scrollBy({top:x.getBoundingClientRect().top-innerHeight*.25,behavior:Socle.calme()?'auto':'smooth'}); x.classList.add('trouve'); setTimeout(()=>x.classList.remove('trouve'),2600); },220); }
+  const texte=n=>n.t+'\n('+lieu(n)+')';
+  function sortir(nom,t){ if(window.NB&&NB.share) NB.share(nom,t); else if(navigator.share) navigator.share({title:nom,text:t}).catch(e=>{ if(e&&e.name!=='AbortError') clipCopy(t); }); else clipCopy(t); }
+
+  // ----- sur l'écran où elle sert : une ligne sous les onglets, et le compte dans l'en-tête -----
+  function bande(){ const b=document.getElementById('hNo'), f=COQ.f, v=document.getElementById('view'); if(!b||!v) return; v.querySelectorAll('.nobande').forEach(x=>x.remove()); b.hidden=!f||f.id==='notes'; if(b.hidden) return;
+    const A=lire().filter(n=>n.f===f.id); b.innerHTML=IC+(A.length?'<b>'+(A.length>9?'9+':A.length)+'</b>':''); b.setAttribute('aria-label',A.length?A.length+(A.length>1?' notes':' note')+' sur '+f.n:'Ajouter une note sur '+f.n);
+    if(f.id==='calc'||f.id==='per') return;   // ces écrans remplissent la hauteur : le compte suffit
+    const o=onglet(), L=A.filter(n=>!n.e&&(!n.o||n.o===o.o)); if(!L.length) return;
+    const x=el('<button type="button" class="nobande" aria-label="Voir mes notes ici"><i>'+IC+'</i><span>'+esc(L[0].t)+'</span>'+(L.length>1?'<b>+ '+(L.length-1)+'</b>':'')+'</button>'), s=v.querySelector('.subnav:not([hidden])'), h=v.querySelector('.usihead'); x.onclick=()=>ouvrir();
+    if(s) s.after(x); else if(h&&h.parentNode===v) h.after(x); else v.prepend(x); }
+  document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#view .subnav button')) setTimeout(bande,0); });
+
+  // ----- toutes les notes -----
+  let hote=null;
+  function page(){ if(!hote||!hote.isConnected) return; const A=lire(), z=hote.querySelector('.nopage'), mots=nrm(cherche_).split(/\s+/).filter(Boolean), dom=n=>n.f&&FNP[n.f]?FNP[n.f].t:'';
+    const doms=[...new Set(A.map(dom))]; if(filtre&&doms.indexOf(filtre)<0) filtre=''; const L=A.filter(n=>(!filtre||dom(n)===filtre)&&mots.every(w=>nrm(n.t+' '+lieu(n)).indexOf(w)>=0));
+    hote.querySelector('.nooutils').hidden=!A.length; hote.querySelector('.nofil').innerHTML=doms.length>1?['',...doms.filter(Boolean)].map(d=>'<button type="button" class="chip" data-nd="'+d+'" aria-pressed="'+(filtre===d)+'">'+(d?esc(tirNom(d)):'Toutes')+'</button>').join(''):''; hote.querySelectorAll('[data-nt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.nt===tri));
+    if(!A.length){ z.innerHTML='<div class="ftvide">'+IC+'<b>Aucune note</b><p>Dans n\'importe quelle rubrique, touche ce dessin en haut à droite pour y noter ton expérience. Tout se retrouve ici.</p></div>'; return; }
+    if(!L.length){ z.innerHTML='<p class="hint">Aucune note ne correspond.</p>'; return; }
+    if(tri==='date'){ z.innerHTML='<div class="nogr">'+L.slice().sort((a,b)=>(b.m||b.d)-(a.m||a.d)).map(n=>ligne(n)).join('')+'</div>'; return; }
+    const G={}; L.forEach(n=>{ const k=n.f&&FNP[n.f]?n.f:''; (G[k]=G[k]||[]).push(n); }); const K=['',...FN.map(f=>f.id)].filter(k=>G[k]);
+    z.innerHTML=K.map(k=>'<section class="nogr" data-ng="'+k+'"><h3>'+(k?fnIc(FNP[k])+'<span>'+esc(FNP[k].n)+'<small>'+esc(tirNom(FNP[k].t))+'</small></span>':IC+'<span>Notes générales</span>')+'</h3>'+G[k].map(n=>ligne(n,1)).join('')+'</section>').join('');
+    if(!mots.length) z.querySelectorAll('.nogr').forEach(g=>Socle.deplacable(g,{attribut:'data-no2',sens:'grille',vibrer:()=>buzz(),fin:O=>{ const S=O.map(i=>N.find(n=>n.id===i)).filter(Boolean), P=S.map(n=>N.indexOf(n)).sort((a,b)=>a-b); P.forEach((p,i)=>{ N[p]=S[i]; }); garder(); }})); z.querySelectorAll('.noz').forEach(x=>x.setAttribute('data-no2',x.firstChild.dataset.no)); }
+  function monter(v){ plie=''; cherche_=''; filtre='';
+    hote=el('<section class="card nocard"><h2>Mes notes</h2><button type="button" class="ftgo" data-nq="neuve">Écrire une note</button><div class="nooutils"><input type="search" class="noch" placeholder="Chercher dans mes notes" aria-label="Chercher dans mes notes"><div class="chips mfam nofil" role="group" aria-label="Domaine"></div><div class="seg ftnet" role="group" aria-label="Classer"><button type="button" data-nt="lieu">Par rubrique</button><button type="button" data-nt="date">Récentes</button></div></div><div class="nopage"></div><button type="button" class="ftefface nopart" data-nq="tout">Partager toutes mes notes</button></section>'); v.append(hote);
+    hote.querySelector('.noch').addEventListener('input',e=>{ cherche_=e.target.value; page(); });
+    hote.addEventListener('click',e=>{ const t=e.target.closest('[data-nt]'), d=e.target.closest('[data-nd]'), q=e.target.closest('[data-nq]'); if(t){ tri=t.dataset.nt; store('notesTri',tri); page(); return; } if(d){ filtre=d.dataset.nd; page(); return; } if(q&&q.dataset.nq==='neuve'){ ouvrir(); return; }
+      if(q&&q.dataset.nq==='tout'){ if(!lire().length){ toast('Aucune note à partager.'); return; } sortir('Mes notes',['',...FN.map(f=>f.id)].map(k=>{ const G=N.filter(n=>(n.f&&FNP[n.f]?n.f:'')===k); return G.length?(k?FNP[k].n.toUpperCase():'NOTES GÉNÉRALES')+'\n'+G.map(n=>'- '+n.t+(k&&lieu(n,1)!=='Toute la rubrique'?' ('+lieu(n,1)+')':'')).join('\n'):''; }).filter(Boolean).join('\n\n')); return; }
+      agir(e,page); }); page(); }
+  // Dans une fiche ouverte (nuance, profilé, élément) : ses notes, et de quoi en ajouter une
+  function fiche(box,f,e,retour){ const L=lire().filter(n=>n.f===f&&n.e===e), t=box.querySelector('h3'), x=el('<div class="nofiche"><button type="button" class="btn">'+(L.length?'Mes notes sur ':'Ajouter une note sur ')+esc(e)+'</button></div>'); x.lastChild.onclick=ev=>{ ev.stopPropagation(); ouvrir({e,f,retour}); }; box.append(x); if(L.length) ((t.parentElement!==box&&t.closest('.perhd'))||t).after(el('<div class="nofiche">'+L.map(n=>'<p>'+IC+'<span>'+esc(n.t)+'</span></p>').join('')+'</div>')); }
+  return { ouvrir, monter, bande, fiche, liste:lire, lieu, voir:n=>{ plie=n.id; aller('notes'); plie=n.id; page(); requestAnimationFrame(()=>{ const x=document.querySelector('[data-no="'+n.id+'"]'); if(x) x.scrollIntoView({block:'center'}); }); } };
+})();
+/* NOTES : fin */
 let view=document.getElementById('view');
 // Ce qu'on avait sous les yeux : hauteur, volets ouverts, barres défilées. Rendu tel quel au retour.
 const COULE='.subnav,.chips,.vis-ch,.tbl,.cq-ong';
@@ -4988,7 +5085,7 @@ function coqMaj(f,avant,y){
   else if(avant&&avant!==f&&!COQ.retour){ COQ.hist.push({id:avant.id,y:y||0}); if(COQ.hist.length>20) COQ.hist.shift(); }
   COQ.f=f; const R=document.documentElement;
   R.classList.toggle('accueil',!f);
-  document.getElementById('hNom').textContent=f?f.n:''; document.getElementById('hTir').textContent=f?tirNom(f.t):'';
+  { const h=document.getElementById('hNom'); h.textContent=f?f.n:''; h.className=!f||f.n.length<15?'':f.n.length<19?'l1':'l2'; } document.getElementById('hTir').textContent=f?tirNom(f.t):'';
   coqEtoile(); if(typeof measure==='function'&&window.__CO_OK){ measure(); bandeau(); }
   document.querySelectorAll('#bas [data-n]').forEach(b=>{ const on=b.dataset.n==='accueil'?!f:b.dataset.n==='calc'?!!f&&f.id==='calc':false; if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   if(f){
@@ -5001,7 +5098,7 @@ function coqMaj(f,avant,y){
     const V=(f.voir||[]).map(k=>FNP[k]).filter(visible); coqLiens(V.length);
     if(V.length) view.append(el('<nav class="voir n'+Math.min(V.length,4)+'" aria-label="Voir aussi">'+V.map(x=>'<button type="button" data-fn="'+x.id+'"><i>'+fnIc(x)+'</i><b>'+esc(x.n)+'</b></button>').join('')+'</nav>'));
   }
-  coqCote(); if(window.__CO_OK) awakeApply();
+  coqCote(); NOTES.bande(); if(window.__CO_OK) awakeApply();
 }
 // Tout se range : onglets, liens, choix, barre du bas, réglages. L'ordre est gardé, « Rangement » dans les réglages le remet.
 const RANGER='#view .subnav,#view .voir,#view .cq-ong,#view .chips:not(.cvfaces):not(.perleg):not([data-r]):not([role=group])';
@@ -5087,6 +5184,7 @@ function pastille(sn){
   Socle.deplacable(document.getElementById('bas'),{attribut:'data-n',cle:'basOrdre',sens:'ligne',vibrer:()=>buzz()});
   document.getElementById('hRet').onclick=coqRetour;
   document.getElementById('hTit').onclick=()=>coqFeuille(!document.getElementById('feuille').classList.contains('on'));
+  document.getElementById('hNo').onclick=()=>NOTES.ouvrir();
   document.getElementById('hEp').onclick=()=>{ const L=epingles(), k=COQ.f.id, i=L.indexOf(k); if(i>=0) L.splice(i,1); else L.push(k); store('epingles',L.join(',')); haptic('ok'); coqEtoile(); const sv=document.querySelector('#hEp svg'); Socle.ressort(320,11,x=>{ sv.style.transform='scale('+(1+x/100)+')'; }).aller(0,i>=0?-160:320); toast(i>=0?'Retiré des favoris.':'Ajouté aux favoris, sur l\'accueil.'); };
   document.getElementById('feuille').addEventListener('click',e=>{ if(e.target.id==='feuille') coqFeuille(false); });
   document.addEventListener('keydown',e=>{ const pt=document.getElementById('partage'); if(e.key==='Escape'&&pt){ pt.remove(); return; } if(e.key!=='Escape'||coqFeuille(false)) return; const o=document.querySelector('#view .serv.haut .ouvert'); if(o){ o.bascule(false); COQ.ouvert=''; store('tiroir',''); } });
@@ -7354,6 +7452,7 @@ const NET_SECS=[
  ['ft','Transfert de fichiers','Recevoir ou envoyer des fichiers entre ce téléphone et un ordinateur, par le Wi-Fi.'],
  ['ecran','Écran distant','Montrer cette appli en direct sur un ou plusieurs ordinateurs, par le Wi-Fi.'],
  ['num','Numériser','Photographier un papier : bords repérés, page redressée et nettoyée, PDF de plusieurs pages.'],
+ ['notes','Mes notes','Ton expérience, rubrique par rubrique, avec le lien vers l\'endroit où elle sert.'],
  ['fiches','Fiches contacts','Une personne ou une société : numéros étiquetés, société, secteur, machines, rencontre. Depuis un lien Google Maps, LinkedIn ou une capture.'],
  ['nas','Sauvegarde sur le NAS','Copie chiffrée des réglages, de l\'historique et des fiches sur un disque du réseau, à la main ou à intervalles réguliers.'],
  ['lire','Lire un code','L\'appareil photo s\'ouvre et lit tout seul QR codes, Data Matrix et codes-barres.'],
@@ -7405,11 +7504,11 @@ function nasRestaurer(r){
     Object.keys(d.cles).forEach(function(k){
       let ici=null; try{ ici=localStorage.getItem(k); }catch(e){}
       if(ici==null){ try{ localStorage.setItem(k,d.cles[k]); ajout++; }catch(e){} return; }
-      if(k==='codes.fiches'){ try{ const a=JSON.parse(ici)||[], b=JSON.parse(d.cles[k])||[], ids={};
+      if(k==='codes.fiches'||k==='notes'){ let fiches0=fiches; try{ const a=JSON.parse(ici)||[], b=JSON.parse(d.cles[k])||[], ids={};
         a.forEach(function(x){ ids[x.id]=1; }); b.forEach(function(x){ if(x&&x.id&&!ids[x.id]){ a.push(x); fiches++; } });
-        if(fiches) localStorage.setItem(k,JSON.stringify(a)); }catch(e){} }
+        if(fiches>fiches0) localStorage.setItem(k,JSON.stringify(a)); }catch(e){} }
     });
-    fin(ajout+' réglage'+(ajout>1?'s':'')+' et '+fiches+' fiche'+(fiches>1?'s':'')+' ajouté'+(ajout+fiches>1?'s':'')+(ajout+fiches?' ; l\'appli se recharge':''));
+    fin(ajout+' réglage'+(ajout>1?'s':'')+' et '+fiches+(fiches>1?' fiches ou notes':' fiche ou note')+' ajouté'+(ajout+fiches>1?'s':'')+(ajout+fiches?' ; l\'appli se recharge':''));
     if(ajout+fiches) setTimeout(function(){ location.reload(); },3000);
   });
 }
@@ -7436,6 +7535,7 @@ function renderNet(view){
   if(sec==='codes'){ codesMonter(view); CODES_VUE.faire(); return; }
   if(sec==='lire'){ codesMonter(view); CODES_VUE.lire(true); return; }   // au retour, le dernier code lu est encore là ; l'appareil photo ne se rallume pas
   if(sec==='nas'){ nasMonter(view); return; }
+  if(sec==='notes'){ NOTES.monter(view); return; }
   if(sec==='fiches'){ codesMonter(view); CODES_VUE.fiches(); return; }
   if(sec!=='ft'){ netDoc(sec,view); return; }
   view.append(el(ftCard()));
@@ -8228,7 +8328,7 @@ function matDetail(fam,grp,g){
     ${iso?`<div class="miso ${iso[2]}" style="background:${iso[1]}"><b>${iso[0]}</b><span>Groupe d'usinage ISO ${iso[0]} : ${esc(iso[3])}</span></div>
       <button class="btn mgo">Outils et revêtements adaptés →</button>`:'<p class="note">Pas de groupe d\'usinage ISO standard : se reporter aux données du fournisseur.</p>'}
     </div></div>`);
-  document.body.appendChild(m); suggererBouton(m.querySelector('.hbox'),'Matières',main); m.querySelector('.hx').focus({preventScroll:true});
+  document.body.appendChild(m); suggererBouton(m.querySelector('.hbox'),'Matières',main); NOTES.fiche(m.querySelector('.hbox'),'nuances',main,()=>matDetail(fam,grp,g)); m.querySelector('.hx').focus({preventScroll:true});
   m.addEventListener('click',e=>{ if(e.target===m||e.target.closest('.hx')) closeHelp();
     if(e.target.closest('.mgo')){ closeHelp(); USI.sec='info'; store('usiSec','info'); store('infoTab','iso'); show('usi'); window.scrollTo({top:0}); } });
 }
@@ -8925,7 +9025,7 @@ function profDetail(f,r){
     <div class="tbl"><table><tbody>${vals.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}<tr><td>Masse</td><td><b>${fmt(kg,2)} kg/m</b></td></tr></tbody></table></div>
     <div class="pcalc"><label>Longueur (m)<input id="pL" inputmode="decimal" value="${defLen}"></label><label>Quantité<input id="pQ" inputmode="numeric" value="1"></label><div class="pres"><span>Masse totale</span><strong id="pM"></strong></div></div>
     <p class="note">${esc(f.len)}</p></div></div>`);
-  document.body.appendChild(m);
+  NOTES.fiche(m.querySelector('.hbox'),'prof',name,()=>profDetail(f,r)); document.body.appendChild(m);
   const up=()=>{ const l=parse(pL.value), q=parse(pQ.value)||1; pM.textContent=isFinite(l)?fmt(kg*l*q,1)+' kg':'—'; };
   m.querySelectorAll('input').forEach(i=>i.addEventListener('input',up)); up();
   m.addEventListener('click',e=>{ if(e.target===m||e.target.closest('.hx')) closeHelp(); });
@@ -10621,7 +10721,7 @@ function perDetail(sym){
     ${gr.length?`<h4 class="perh">Dans la base matières (${gr.length})</h4><div class="mg">${gr.slice(0,40).map(([n,k])=>`<button type="button" class="gch" data-mp="${k}"><b>${esc(n)}</b></button>`).join('')}</div>`:''}
     <p class="note">Données : <a href="${PT_SRC[1]}" target="_blank" rel="noopener">${PT_SRC[0]}</a>. Usages : synthèse indicative.</p>
     </div></div>`);
-  document.body.appendChild(m); m.querySelector('.hx').focus({preventScroll:true});
+  NOTES.fiche(m.querySelector('.hbox'),'per',e.n,()=>perDetail(sym)); document.body.appendChild(m); m.querySelector('.hx').focus({preventScroll:true});
   m.addEventListener('click',ev=>{ if(ev.target===m||ev.target.closest('.hx')) closeHelp();
     const b=ev.target.closest('[data-mp]'); if(b){ closeHelp(); store('matTab','base'); store('matFam','all'); store('matPick',b.dataset.mp); show('mat'); scrollTo({top:0}); } });
 }
@@ -11825,7 +11925,7 @@ function searchIdx(q){
     const V=W.map(w=>cherche([w]).length?w:corriger(w)); if(V.join()!==W.join()){ out=cherche(V); if(out.length){ CORRIGE=V.map(ecrit).join(' '); W=V; } } }
   if(!out.length&&W.length>1){ const S=W.map(w=>cherche([w])), n={}; S.forEach(L=>L.forEach(o=>{ (n[o.i]=n[o.i]||{it:o.it,i:o.i,r:0,c:0}).c++; n[o.i].r+=o.r; })); const V=Object.values(n), m=Math.max(0,...V.map(o=>o.c)); if(W.length<3||m>1) out=V.filter(o=>o.c===m).map(o=>({it:o.it,i:o.i,r:4+o.r/m/2})); }   // aucun écran n'a tous les mots : ceux qui en ont le plus
   // à rang égal : une fonction, puis un onglet ou un réglage, puis une fiche, puis un passage ; et le nom le plus court
-  const genre=h=>h.f?0:h.rg?1:h.p?3:2; out.sort((a,b)=>a.r-b.r||genre(a.it)-genre(b.it)||(a.r<4?a.it.mt.length-b.it.mt.length:0)||a.i-b.i);
+  const genre=h=>h.f?0:h.rg||h.no?1:h.p?3:2; out.sort((a,b)=>a.r-b.r||genre(a.it)-genre(b.it)||(a.r<4?a.it.mt.length-b.it.mt.length:0)||a.i-b.i);
   const vu={}, hits=out.filter(o=>{ const h=o.it, k=h.mt.join(' '); if(vu[k]&&(vu[k]===1||vu[k]===h.f0||h.p&&o.r>=4)) return false; vu[k]=h.p?h.f0:1; return true; }).slice(0,40).map(o=>{ o.it.juste=o.r<=1; return o.it; });
   // un calcul tapé dans la recherche : on propose le résultat
   if(/\d/.test(q)&&/[+\-*/×÷^√²−]/.test(q)){
@@ -11837,7 +11937,7 @@ function searchIdx(q){
 // Où mène un résultat : le tiroir et l'icône de sa fonction, sans dépendre du nom de l'outil
 const OUTIL_FN={calc:'calc',pct:'pct',trigo:'trigo',usi:'plaq',vis:'vcls',mat:'nuances',per:'per',prof:'prof',cont:'cont',ben:'ben',net:'ip'};
 const LIEN_FN={'Calcul':'calc','Grue auxiliaire':'grue','TVA':'tva','Pourcentage':'pct','Trigonométrie':'trigo','Certificats matière':'cert','Matières':'nuances','Transfert de fichiers':'ft','Écran sur l\'ordinateur':'ecran','Numériser un document':'num','Fiches contacts':'fiches','Codes et étiquettes':'codes','Informatique':'','Visserie':'vcls','Profilés':'prof','Classification périodique':'per','Conteneurs':'cont','Bennes':'ben','Foisonnement':'poids','Câblage RJ45':'rj45','Fibre optique':'fibre','Wi-Fi':'wifi','LoRa et Meshtastic':'radio','Adressage IP':'ip'};
-const FN_MOTS={ale:'alesage aleser alesoir barre tete micrometrique zmac nikken rac ebauche finition choc interrompue lamage lamer secant',po:'porte outil outils mandrin mandrins cone cones attachement bt30 bt40 bt50 sk40 sk50 it30 it40 it50 iso cat hsk capto pince er er32 frettage hydraulique weldon tirette morse vdi bmt mors queue',rj45:'brochage broche ethernet cable prise sertir sertissage t568a t568b fils couleurs reseau',ft:'partage partager envoyer recevoir fichier photo ordinateur ftp serveur localsend',ecran:'projeter montrer diffuser miroir ordinateur telephone',lire:'scanner flasher qr code barres camera appareil photo',num:'scanner scan papier document photo pdf',codes:'qr code barres etiquette datamatrix ean',grue:'levage calage stabilisateur patin moment tonne metre',ben:'benne camion ampliroll multibenne chantier crochet',cont:'container maritime',poids:'foisonnement gravats terre masse densite tonnes',trigo:'angle sinus cosinus tangente hypotenuse pythagore',vdim:'cle cles tete chc six pans passage percage pas gros fin rondelle ecrou',vcpl:'couple serrage precharge newton metre nm frottement',vres:'traction cisaillement eurocode charge epreuve',filet:'longueur implantation filet prise insert helicoidal taraudage',vcls:'boulon marquage qualite',cout:'cout prix revient piece lot taux horaire',nas:'sauvegarde nas backup disque restaurer',joa:'joaillerie or diamant pierre gemme carat bijou argent platine',trait:'traitement surface nitruration anodisation chimie',perc:'percage foret hss cobalt carbure sumocham logiq iscar tete interchangeable vitesse avance vc',frai:'fraisage fraise surfacage vitesse avance fz',tour:'tournage tour chariotage vitesse avance',plaq:'plaquette outil coupant carbure hss revetement nuance iso groupe matiere cnmg wnmg dnmg vnmg ccmt tnmg insert p25 rayon bec brise copeau',tar:'taraud filetage gun helicoidal borgne debouchant refouler percage avant'};
+const FN_MOTS={notes:'note notes commentaire commentaires experience remarque memo astuce carnet annoter noter',ale:'alesage aleser alesoir barre tete micrometrique zmac nikken rac ebauche finition choc interrompue lamage lamer secant',po:'porte outil outils mandrin mandrins cone cones attachement bt30 bt40 bt50 sk40 sk50 it30 it40 it50 iso cat hsk capto pince er er32 frettage hydraulique weldon tirette morse vdi bmt mors queue',rj45:'brochage broche ethernet cable prise sertir sertissage t568a t568b fils couleurs reseau',ft:'partage partager envoyer recevoir fichier photo ordinateur ftp serveur localsend',ecran:'projeter montrer diffuser miroir ordinateur telephone',lire:'scanner flasher qr code barres camera appareil photo',num:'scanner scan papier document photo pdf',codes:'qr code barres etiquette datamatrix ean',grue:'levage calage stabilisateur patin moment tonne metre',ben:'benne camion ampliroll multibenne chantier crochet',cont:'container maritime',poids:'foisonnement gravats terre masse densite tonnes',trigo:'angle sinus cosinus tangente hypotenuse pythagore',vdim:'cle cles tete chc six pans passage percage pas gros fin rondelle ecrou',vcpl:'couple serrage precharge newton metre nm frottement',vres:'traction cisaillement eurocode charge epreuve',filet:'longueur implantation filet prise insert helicoidal taraudage',vcls:'boulon marquage qualite',cout:'cout prix revient piece lot taux horaire',nas:'sauvegarde nas backup disque restaurer',joa:'joaillerie or diamant pierre gemme carat bijou argent platine',trait:'traitement surface nitruration anodisation chimie',perc:'percage foret hss cobalt carbure sumocham logiq iscar tete interchangeable vitesse avance vc',frai:'fraisage fraise surfacage vitesse avance fz',tour:'tournage tour chariotage vitesse avance',plaq:'plaquette outil coupant carbure hss revetement nuance iso groupe matiere cnmg wnmg dnmg vnmg ccmt tnmg insert p25 rayon bec brise copeau',tar:'taraud filetage gun helicoidal borgne debouchant refouler percage avant'};
 function initSearch(){
   const zone=document.getElementById('cherche'), qIn=document.getElementById('q'), sugg=document.getElementById('sugg'); let hits=[], act=0;
   const deFn=f=>({t:f.n,s:tirNom(f.t)+' · '+f.d,f:f,fn:()=>aller(f.id)});
@@ -11848,7 +11948,7 @@ function initSearch(){
     // tout le texte de l'appli, relevé par outils/indexer.py
     const P=IDX_TEXTE.filter(x=>FNP[x[0]]&&visible(FNP[x[0]])).map(x=>({t:x[2]||FNP[x[0]].n,s:FNP[x[0]].n+(x[1]?' › '+x[1]:'')+' · '+x[3],tool:FNP[x[0]].o,f0:x[0],p:1,h:nrm(x[2]),x:nrm(x[2]+' '+x[3]+' '+x[1]+' '+FNP[x[0]].n).split(/[\s·,;:()«»'’\/]+/),fn:()=>allerPassage(x[0],x[1],x[2])}));
     const RG=[['Apparence','Couleur, clair ou sombre, police','look','couleur theme sombre clair nuit police coins'],['Vibration','Durée à chaque touche','vib','vibration vibreur retour tactile haptique duree force'],['Favoris','Choisir, et ouvrir dessus','fav','favori etoile preference accueil raccourci'],['Rangement','Déplacer par appui long','rang','deplacer ordre ranger trier appui long glisser'],['Écran toujours allumé','Choisir dans quelles fonctions','veille','veille allume verrouillage ecran luminosite'],['À l\'ouverture','Écran d\'ouverture, reprise','start','demarrage ouverture reprendre'],['Débogage','Notes, captures, export','debug','bug note signaler erreur probleme bulle']].map(x=>({t:x[0],s:'Réglages · '+x[1],tool:'',rg:1,h:nrm(x[0]),x:nrm(x[0]+' '+x[1]+' reglage reglages menu '+x[3]).split(/\s+/),fn:()=>menuOpen(x[2])}));
-    const T=F.concat(RG,L,P); T.forEach(h=>{ h.mt=MOTS(h.t); h.ligne=!!h.p&&/ · /.test(h.t); h.tete=h.ligne?MOTS(h.t.split(' · ')[0]):h.mt; h.noms=h.ligne?[]:[h.t].concat(h.p?[]:h.t.split(' · ')).map(x=>MOTS(x).join(' ')).filter(Boolean); h.m=[].concat(...h.x.map(MOTS)); }); return T;
+    const NO=NOTES.liste().map(n=>({t:n.t.length>70?n.t.slice(0,68).replace(/\s\S*$/,'')+'…':n.t,s:'Ma note · '+NOTES.lieu(n),tool:'',f0:'notes',no:1,h:nrm(n.t),x:nrm(n.t+' '+NOTES.lieu(n)+' note notes').split(/\s+/),fn:()=>NOTES.voir(n)})), T=F.concat(RG,NO,L,P); T.forEach(h=>{ h.mt=MOTS(h.t); h.ligne=!!h.p&&/ · /.test(h.t); h.tete=h.ligne?MOTS(h.t.split(' · ')[0]):h.mt; h.noms=h.ligne?[]:[h.t].concat(h.p?[]:h.t.split(' · ')).map(x=>MOTS(x).join(' ')).filter(Boolean); h.m=[].concat(...h.x.map(MOTS)); }); return T;
   }
   const ligne=(h,i)=>{ const f=h.rg?{ic:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'}:h.f||FNP[h.f0]||(/^Taraud/.test(h.t)?FNP.tar:FNP[OUTIL_FN[h.tool]])||FN[0]; return `<button type="button" class="sg" role="option" id="sg${i}" data-i="${i}" aria-selected="${i===act&&!!qIn.value.trim()}"><i>${fnIc(f)}</i><span><b class="sgt">${esc(h.t)}</b><span class="sgs">${esc(h.s||'')}</span></span></button>`; };
   function paint(){

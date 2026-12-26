@@ -1,5 +1,12 @@
 # Historique
 
+## v2.5 — 26/12/2026
+- **Notes** : un bouton dans l'en-tête de chaque rubrique. La note se rattache à la rubrique, à l'onglet, au type d'opération, à un
+  passage, ou à la nuance, au profilé, à l'élément ouvert. Elle se voit ensuite sur place.
+- **Mes notes** (Documents et contacts) : toutes les notes, par rubrique ou récentes, filtre, recherche, « Aller à cet endroit »,
+  modifier, partager une note ou toutes, ordre par appui long. Trouvées aussi par la recherche générale.
+- Gardées sur le téléphone (clé `notes`), comprises dans la sauvegarde NAS ; la restauration ajoute les manquantes.
+
 ## v2.4 — 26/12/2026
 - **Transfert de fichiers** : onglet Transferts (en cours, reçus, envoyés), séparé des réglages (module 0.7.0).
 - **Recherche** : ce qui porte exactement le mot tapé d'abord, « Autres propositions » ensuite. Pluriels, accents et fautes compris
