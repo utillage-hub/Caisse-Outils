@@ -71,7 +71,7 @@ if __name__ == '__main__':
             ok(v[:1] + [str(x).replace(',00', '') for x in v[1:4]] + v[4:] == ['tva', '250', '50', '300', False], f'{T} TVA {v}')
             g.fill('#tvH', '80'); g.evaluate("()=>{aller('calc');aller('tva')}"); ok(g.input_value('#tvH') == '80', f'{T} TVA : le montant tapé reste {g.input_value("#tvH")}')
             # recherche : la fonction arrive en premier, une seule fois
-            for q, but in (('taraudage', 'Taraudage'), ('tva', 'TVA'), ('cle', 'Dimensions et clés'), ('couple', 'Couples de serrage'), ('nas', 'Sauvegarde NAS'), ('foisonnement', 'Volume et poids'), ('bijou', 'Or, diamant, pierres')):
+            for q, but in (('taraudage', 'Taraudage'), ('tva', 'TVA'), ('cle', 'Dimensions et clés'), ('couple', 'Couples de serrage'), ('nas', 'Sauvegarde NAS'), ('foisonnement', 'Masses volumiques et foisonnement'), ('bijou', 'Or, diamant, pierres')):
                 g.evaluate('chercher(true)'); g.fill('#q', q); g.wait_for_timeout(60); L = g.evaluate("[...document.querySelectorAll('.sgt')].map(x=>x.textContent)")
                 ok(L and L[0] == but and L.count(but) == 1, f'{T} recherche « {q} » {L[:4]}'); g.evaluate('chercher(false)')
             if w < 700:
