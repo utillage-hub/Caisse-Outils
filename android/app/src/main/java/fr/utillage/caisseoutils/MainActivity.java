@@ -83,7 +83,7 @@ public class MainActivity extends Activity {
         r.setSupportZoom(false);
 
         vue.addJavascriptInterface(new Passerelle(), "NB");
-        // Module transfert de fichiers (VERSION_TRANSFERT 0.7.0) : partage, FTP, LocalSend, sauvegarde NAS
+        // Module transfert de fichiers (VERSION_TRANSFERT 0.8.0) : partage, FTP, LocalSend, sauvegarde NAS
         fr.utillage.transfert.ServiceFtp.ecranHote(MainActivity.class);
         File partage = dossierPartage();
         transfert = new fr.utillage.transfert.PontTransfert(this, vue, partage, !partage.getAbsolutePath().contains("/Download"));

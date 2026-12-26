@@ -5,7 +5,7 @@
 import os, re
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 p = os.path.join(R, 'index.html'); s = open(p, encoding='utf-8').read()
-for nom, f in [('DESSINS', ['modules/dessins/' + f for f in ('scene3d.js', 'coupe3d.js', 'alesage3d.js', 'vis3d.js', 'camions3d.js', 'visionneuse.js')]), ('NOTES', 'modules/notes.js'), ('USINAGE PAGES', 'modules/usinage.js'), ('SOCLE', 'socle/dist/socle.js'), ('CODES', 'modules/codes.js'), ('NUMERISATION', 'modules/numerisation.js'), ('CANAL', 'modules/canal-telephone.js'), ('LECTEUR', 'modules/codes-lecteur.js'),
+for nom, f in [('DESSINS', ['modules/dessins/' + f for f in ('scene3d.js', 'coupe3d.js', 'alesage3d.js', 'vis3d.js', 'camions3d.js', 'visionneuse.js')]), ('NOTES', 'modules/notes.js'), ('USINAGE PAGES', 'modules/usinage.js'), ('RADIO', 'modules/radio.js'), ('SOCLE', 'socle/dist/socle.js'), ('CODES', 'modules/codes.js'), ('NUMERISATION', 'modules/numerisation.js'), ('CANAL', 'modules/canal-telephone.js'), ('LECTEUR', 'modules/codes-lecteur.js'),
                  ('TRANSFERT', 'modules/transfert/transfert.js'), ('TRANSFERT CSS', 'modules/transfert/transfert.css'),
                  ('NAS', 'modules/transfert/sauvegarde-reseau.js'), ('NAS CSS', 'modules/transfert/sauvegarde-reseau.css')]:
     d = '\n'.join(open(os.path.join(R, x), encoding='utf-8').read().rstrip('\n') for x in (f if isinstance(f, list) else [f])).replace('</script', '<\\/script')

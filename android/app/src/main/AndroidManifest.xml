@@ -17,6 +17,10 @@
 
     <!-- Wi-Fi direct : créer un réseau pour partager des fichiers. Avant Android 13, Android exige pour ça l'accord « position » -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <!-- Rejoindre le Wi-Fi d'un autre téléphone, pour l'appli seule (Android 10+) -->
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <!-- Allumer le point d'accès : demandée une fois, seulement si on choisit de donner aussi Internet -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" xmlns:tools="http://schemas.android.com/tools" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" android:usesPermissionFlags="neverForLocation" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" android:maxSdkVersion="32" />
@@ -38,6 +42,7 @@
     </queries>
 
     <application
+        android:usesCleartextTraffic="true"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"

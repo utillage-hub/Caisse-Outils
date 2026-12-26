@@ -1,5 +1,15 @@
 # Historique
 
+## v2.6 — 26/12/2026
+- **Transfert de fichiers** (module 0.8.0) : voir une photo, un PDF, une vidéo ou un texte **avant de le télécharger**, sur l'appareil
+  d'en face comme dans la Caisse. **Rejoindre un autre téléphone** : un seul code pour le Wi-Fi et les fichiers, en gardant son
+  Internet. **Donner aussi Internet** : la Caisse allume le point d'accès quand le téléphone l'accepte, sinon elle mène au réglage
+  et continue toute seule.
+- **Liaisons sans fil** (`modules/radio.js`, remplace « Radio longue portée ») : quelle liaison prendre (17 comparées), Meshtastic,
+  LoRa, LoRaWAN, protocoles de fichiers. Message suivi de relais en relais ; calculs de durée d'émission, puissance rayonnée,
+  horizon radio et temps de transfert.
+- Manifeste : `CHANGE_NETWORK_STATE` et `WRITE_SETTINGS`.
+
 ## v2.5 — 26/12/2026
 - **Notes** : un bouton dans l'en-tête de chaque rubrique. La note se rattache à la rubrique, à l'onglet, au type d'opération, à un
   passage, ou à la nuance, au profilé, à l'élément ouvert. Elle se voit ensuite sur place.
